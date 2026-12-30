@@ -13,6 +13,8 @@
   const HAGEZI_TIERS = ['hagezi-light', 'hagezi-normal', 'hagezi-pro', 'hagezi-pro-plus', 'hagezi-ultimate'];
   const GAMBLING_TIERS = ['hagezi-gambling-mini', 'hagezi-gambling-medium', 'hagezi-gambling'];
   const LOG_REFRESH_MS = 5000;
+  const SAVED_PROFILES_KEY = 'wdns.profiles.v1';
+  const MAX_SAVED_PROFILES = 25;
 
   const $ = (id) => document.getElementById(id);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -247,6 +249,123 @@
     return li;
   }
 
+  // ---------- browser-saved profiles ----------
+
+  function loadSavedProfiles() {
+    try {
+      const raw = localStorage.getItem(SAVED_PROFILES_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list.filter((p) => p && typeof p.id === 'string' && typeof p.admin === 'string');
+    } catch {
+      return [];
+    }
+  }
+
+  function writeSavedProfiles(list) {
+    try {
+      localStorage.setItem(SAVED_PROFILES_KEY, JSON.stringify(list.slice(0, MAX_SAVED_PROFILES)));
+    } catch {}
+  }
+
+  function rememberProfile(id, admin, name) {
+    if (!id || !admin) return;
+    const list = loadSavedProfiles();
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const existing = list.find((p) => p.id === id);
+    if (existing) {
+      existing.admin = admin;
+      existing.name = cleanName;
+    } else {
+      list.push({ id, admin, name: cleanName });
+    }
+    writeSavedProfiles(list);
+    renderProfileSwitcher();
+  }
+
+  function forgetProfile(id) {
+    const list = loadSavedProfiles().filter((p) => p.id !== id);
+    writeSavedProfiles(list);
+    renderSavedProfiles();
+    renderProfileSwitcher();
+  }
+
+  function openSavedProfile(p) {
+    const sw = $('profile-switcher');
+    if (sw) sw.open = false;
+    state.justCreated = false;
+    location.hash = `${p.id}:${p.admin}`;
+  }
+
+  function renderSavedProfiles() {
+    const section = $('saved-profiles-section');
+    const box = $('saved-profiles-list');
+    if (!section || !box) return;
+    const list = loadSavedProfiles();
+    section.hidden = list.length === 0;
+    box.replaceChildren(...list.map((p) => {
+      const li = el('li', undefined, 'row-item');
+      const main = el('div', undefined, 'row-main');
+      main.append(el('span', p.name || 'Unnamed Profile', 'row-title'));
+      main.append(el('span', p.id, 'row-detail mono'));
+      const actions = el('div', undefined, 'row-actions');
+      const openBtn = el('button', 'Open');
+      openBtn.type = 'button';
+      openBtn.addEventListener('click', () => openSavedProfile(p));
+      const forgetBtn = el('button', 'Forget');
+      forgetBtn.type = 'button';
+      forgetBtn.addEventListener('click', () => {
+        forgetProfile(p.id);
+        toast('Removed from this browser.');
+      });
+      actions.append(openBtn, forgetBtn);
+      li.append(main, actions);
+      return li;
+    }));
+  }
+
+  function renderProfileSwitcher() {
+    const menu = $('profile-menu');
+    const label = $('profile-switcher-label');
+    if (!menu || !label) return;
+    const list = loadSavedProfiles();
+    label.textContent = list.length > 1 ? `Profiles (${list.length})` : 'Profiles';
+    const items = list.map((p) => {
+      const btn = el('button');
+      btn.type = 'button';
+      if (p.id === state.id) btn.className = 'is-current';
+      btn.append(el('span', p.name || 'Unnamed Profile', 'profile-menu-name'));
+      btn.append(el('span', p.id, 'profile-menu-id'));
+      btn.addEventListener('click', () => {
+        if (p.id === state.id) {
+          $('profile-switcher').open = false;
+          return;
+        }
+        openSavedProfile(p);
+      });
+      return btn;
+    });
+    if (items.length) items.push(el('div', undefined, 'menu-sep'));
+    const addBtn = el('button', '+ New Profile');
+    addBtn.type = 'button';
+    addBtn.addEventListener('click', () => {
+      $('profile-switcher').open = false;
+      leave();
+      const target = !$('invite-field').hidden ? $('invite-code') : $('create-btn');
+      if (target) target.focus();
+    });
+    const openLinkBtn = el('button', 'Open Saved Link…');
+    openLinkBtn.type = 'button';
+    openLinkBtn.addEventListener('click', () => {
+      $('profile-switcher').open = false;
+      leave();
+      $('open-card').hidden = false;
+      $('open-input').focus();
+    });
+    items.push(addBtn, openLinkBtn);
+    menu.replaceChildren(...items);
+  }
+
   // ---------- routing ----------
 
   function route() {
@@ -284,6 +403,7 @@
     state.linkSaved = false;
     $('dashboard').hidden = true;
     $('landing').hidden = false;
+    renderSavedProfiles();
     const gen = state.loadGen;
     $('create-btn').disabled = true;
     api('/api/info', { auth: false }).then((info) => {
@@ -308,6 +428,7 @@
     const profileId = state.id;
     $('landing').hidden = true;
     $('dashboard').hidden = false;
+    renderProfileSwitcher();
     say($('landing-flash'), '');
     say($('dash-error'), '');
     $('bookmark-note').hidden = !(state.justCreated && !state.linkSaved);
@@ -419,6 +540,7 @@
   function renderAll() {
     if (!state.profile || !state.info) return;
     const name = cfg('name') || '';
+    rememberProfile(state.id, state.admin, name);
     document.title = name ? `${name} · wDNS Everywhere` : 'wDNS Everywhere';
     $('profile-badge').textContent = state.id;
     const linked = (state.profile.linked_ips || []).length;
@@ -1151,6 +1273,7 @@
         await api(`/api/profiles/${profileId}`, { method: 'DELETE', token: admin });
         delete state.linkUrls[profileId];
         delete state.saveQueues[profileId];
+        forgetProfile(profileId);
         if (state.id === profileId && state.loadGen === gen) {
           leave('Profile deleted. You can create a new one anytime.');
         }
@@ -1182,6 +1305,8 @@
   document.addEventListener('click', (e) => {
     const pm = $('pause-menu');
     if (pm && pm.open && !pm.contains(e.target)) pm.open = false;
+    const ps = $('profile-switcher');
+    if (ps && ps.open && !ps.contains(e.target)) ps.open = false;
     const node = e.target.closest('button');
     if (!node) return;
     const d = node.dataset;

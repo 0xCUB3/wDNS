@@ -54,6 +54,14 @@
       <p class="error" id="open-error" role="alert" hidden></p>
     </div>
 
+    <div class="section" id="saved-profiles-section" hidden>
+      <h2 class="section-title">Your Profiles</h2>
+      <div class="card">
+        <ul class="rows" id="saved-profiles-list"></ul>
+      </div>
+      <p class="footnote">Saved only in this browser. Bookmark each profile link to open it on another device.</p>
+    </div>
+
     <div class="section">
       <h2 class="section-title">Apps and wDNS Everywhere</h2>
       <div class="stat-grid two">
@@ -76,6 +84,12 @@
   <!-- Dashboard -->
   <section id="dashboard" hidden>
     <header class="profile-bar">
+      <div class="profile-bar-top">
+        <details class="menu-button profile-switcher" id="profile-switcher">
+          <summary id="profile-switcher-label">Profiles</summary>
+          <div class="menu-list profile-menu" id="profile-menu"></div>
+        </details>
+      </div>
       <label class="sr" for="profile-name">Profile name</label>
       <input id="profile-name" data-config="name" maxlength="40" placeholder="Name this profile" autocomplete="off">
       <p class="profile-meta" id="profile-meta"></p>
@@ -209,6 +223,7 @@
                 <div class="field" data-panel="ios visionos mac" hidden>
                   <label for="exclude-wifi">Exclude Wi-Fi Networks (comma-separated)</label>
                   <input id="exclude-wifi" placeholder="Home Wi-Fi, Office" autocomplete="off" spellcheck="false">
+                  <p class="hint">Excluded Wi-Fi names are baked into the downloaded profile, so changing them requires reinstalling it. To edit Wi-Fi rules anytime without reinstalling, use the DoH URL, DoT hostname, and server IPs below in an encrypted DNS app instead.</p>
                 </div>
                 <div class="copy-field" data-panel="ios mac visionos" hidden><span class="copy-label">DoH URL</span><div class="copy-well"><code class="break" data-field="doh"></code><button type="button" data-copy="doh">Copy</button></div></div>
                 <div class="copy-field" data-panel="ios mac visionos" hidden><span class="copy-label">DoT Hostname</span><div class="copy-well"><code class="break" data-field="host"></code><button type="button" data-copy="host">Copy</button></div></div>

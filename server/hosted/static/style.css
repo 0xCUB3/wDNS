@@ -188,6 +188,15 @@ footer a { color: var(--muted); }
 
 /* Dashboard Header & Medallion Hero */
 .profile-bar { padding-top: 1.25rem; text-align: center; }
+.profile-bar-top { display: flex; justify-content: center; margin-bottom: 0.45rem; }
+.profile-switcher summary { font-size: 0.8125rem; padding: 0.3rem 0.75rem; }
+.profile-menu { min-width: 220px; max-width: min(300px, calc(100vw - 2rem)); }
+.profile-menu button { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; }
+.profile-menu-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.profile-menu-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; color: var(--muted); flex-shrink: 0; }
+.profile-menu button.is-current .profile-menu-name::before { content: "\2713  "; color: var(--accent); font-weight: 600; }
+.menu-sep { height: 0.5px; background: var(--hairline); margin: 4px 6px; }
+.row-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
 .profile-bar input {
   font-size: 1.5rem;
   font-weight: 600;
