@@ -1,0 +1,8 @@
+xn--bcher-kva.example
+xn--r8jz45g.jp
+xn--mnchen-3ya.de
+example.com
+www-ads.example.org
+_dmarc.example.net
+a.b.c.d.e.f.g.h.example.com
+x.co

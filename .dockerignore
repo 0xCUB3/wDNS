@@ -1,0 +1,22 @@
+# Docker builds use only these (server/deploy/Dockerfile.pir and Dockerfile.hosted).
+*
+!catalog/dns-lists.json
+!catalog/compat-exceptions.json
+!core/Cargo.toml
+!core/Cargo.lock
+!core/src
+!core/ffi
+!core/daemon
+!core/android
+!core/tests
+!server/hosted/Cargo.toml
+!server/hosted/Cargo.lock
+!server/hosted/src
+!server/hosted/static
+!server/pir/patches
+!server/pir/canary/Package.swift
+!server/pir/canary/Package.resolved
+!server/pir/canary/Sources
+!server/pir/ohttp-probe/Cargo.toml
+!server/pir/ohttp-probe/Cargo.lock
+!server/pir/ohttp-probe/src

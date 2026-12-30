@@ -1,0 +1,586 @@
+# XcodeGen spec: `xcodegen generate` in app/ writes wDNS.xcodeproj.
+#
+# Configurations:
+#   Debug    Apple Development, automatic signing, App Store entitlement values
+#            (development profiles carry the unsuffixed NE values).
+#   Release  Developer ID (direct download), -systemextension NE values.
+#   AppStore Mac App Store, unsuffixed NE values.
+name: wDNS
+options:
+  bundleIdPrefix: skula
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+configs:
+  Debug: debug
+  Release: release
+  AppStore: release
+settings:
+  base:
+    DEVELOPMENT_TEAM: DNP7DGUB7B
+    # The one place a fork changes its identity (see README.md):
+    # bundle IDs, the app group (group.<this>), the iOS use case
+    # (<this>.url.filtering) and the extension's XPC name derive from it.
+    WDNS_BUNDLE_ID: skula.wDNS
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "115"
+    # YES in the build that launches: the URL filter then needs the plan
+    # (Shared/Plan.swift). YES from 1.0, NO in 0.x, or testers lose blocking.
+    WDNS_PLAN_REQUIRED: "NO"
+    # NO leaves the free version (Local DNS, a packet tunnel) out of the
+    # iPhone app, in case Apple doesn't allow it: no extension, no
+    # entitlement, and nothing in the app mentions it. The Mac isn't affected.
+    WDNS_IPHONE_FREE: "YES"
+    # NO hides wDNS Everywhere in published 1.0 builds and restores whole-site
+    # lists even for alpha testers who opted in. Debug and testflight.sh keep
+    # it YES for alpha testing.
+    WDNS_EVERYWHERE: "NO"
+    WDNS_EVERYWHERE_FLAG_YES: WDNS_EVERYWHERE_ENABLED
+    WDNS_EVERYWHERE_FLAG_NO: ""
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(WDNS_EVERYWHERE_FLAG_$(WDNS_EVERYWHERE))"
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    # A string that isn't in every language fails the build (scripts/localize.py,
+    # CONTRIBUTING.md). `allow` makes that a warning in Debug builds, for
+    # work in progress.
+    WDNS_UNTRANSLATED: ""
+    DEAD_CODE_STRIPPING: YES
+  configs:
+    Debug:
+      WDNS_EVERYWHERE: "YES"
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG $(WDNS_EVERYWHERE_FLAG_$(WDNS_EVERYWHERE))"
+aggregateTargets:
+  # Builds core/build/WDNS.xcframework before anything compiles against it.
+  wdns-core:
+    buildScripts:
+      - name: Build wdns-core
+        script: |
+          "$SRCROOT/../core/scripts/build-xcframework.sh"
+        basedOnDependencyAnalysis: false
+targets:
+  wDNSNetwork:
+    type: system-extension
+    platform: macOS
+    sources:
+      - Localization
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Network
+        excludes: [Info.plist]
+      - path: Shared
+        excludes: [Intents.swift, WidgetIntents.swift, WidgetState.swift, ProviderClient.swift, Plan.swift]
+      - path: ../catalog
+        buildPhase: resources
+    dependencies:
+      - target: wdns-core
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).network
+        PRODUCT_NAME: $(WDNS_BUNDLE_ID).network
+        PRODUCT_MODULE_NAME: wDNSNetwork
+        INFOPLIST_FILE: Network/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Entitlements/Network-AppStore.entitlements
+          CODE_SIGN_IDENTITY: Apple Development
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Entitlements/Network-Direct.entitlements
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Developer ID Application
+          PROVISIONING_PROFILE_SPECIFIER: wDNS Network Developer ID
+        AppStore:
+          CODE_SIGN_ENTITLEMENTS: Entitlements/Network-AppStore.entitlements
+          CODE_SIGN_IDENTITY: Apple Distribution
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: wDNS Network App Store
+  wDNS:
+    type: application
+    postBuildScripts:
+      - name: Check translations
+        script: python3 "$SRCROOT/scripts/localize.py" build
+        basedOnDependencyAnalysis: false
+    platform: macOS
+    sources:
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: wDNS
+        excludes: [Info.plist]
+      - Shared
+      - SharedUI
+      - Localization
+      - path: ../catalog
+        buildPhase: resources
+      - path: AppIcon.icon
+        buildPhase: resources
+    dependencies:
+      - target: wdns-core
+      - target: wDNSNetwork
+        embed: true
+        codeSign: true
+      - target: wDNSWidgets
+        embed: true
+        codeSign: true
+      - target: wDNSURLFilterMac
+        embed: true
+        codeSign: true
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+      - sdk: SystemExtensions.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID)
+        PRODUCT_NAME: wDNS
+        INFOPLIST_FILE: wDNS/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        WDNS_PIR_URL: http://Alexanders-MacBook-Pro.local:8080
+        WDNS_ISSUER_URL: http://Alexanders-MacBook-Pro.local:8080
+        WDNS_DOWNLOADS_URL: http://Alexanders-MacBook-Pro.local:8081
+        WDNS_SUBMIT_URL: http://Alexanders-MacBook-Pro.local:8083/submit
+        WDNS_ACCESS_TOKEN: ""
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Entitlements/App-Debug.entitlements
+          CODE_SIGN_IDENTITY: Apple Development
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Entitlements/App-Direct.entitlements
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Developer ID Application
+          PROVISIONING_PROFILE_SPECIFIER: wDNS Developer ID
+          WDNS_PIR_URL: https://pir.wdns.app
+          WDNS_ISSUER_URL: https://pirissuer.wdns.app
+          WDNS_DOWNLOADS_URL: https://dl.wdns.app
+          WDNS_SUBMIT_URL: https://pir.wdns.app/submit
+          WDNS_ACCESS_TOKEN: "iBh2RMQhygy0FiXEMrfjmBfnuzDr2AWE"
+        AppStore:
+          CODE_SIGN_ENTITLEMENTS: Entitlements/App-AppStore.entitlements
+          CODE_SIGN_IDENTITY: Apple Distribution
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: wDNS App Store
+          WDNS_PIR_URL: https://pir.wdns.app
+          WDNS_ISSUER_URL: https://pirissuer.wdns.app
+          WDNS_DOWNLOADS_URL: https://dl.wdns.app
+          WDNS_SUBMIT_URL: https://pir.wdns.app/submit
+          WDNS_ACCESS_TOKEN: "iBh2RMQhygy0FiXEMrfjmBfnuzDr2AWE"
+  # Opt-in zero-MITM URL-path filtering on macOS 26+ (reuses URLFilterControlProvider).
+  wDNSURLFilterMac:
+    type: extensionkit-extension
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - Localization
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: URLFilter
+        excludes: [Info.plist]
+      - Shared/GroupIdentifier.swift
+      - Shared/Prefilter.swift
+      - Shared/Saved.swift
+      - Shared/ProviderLog.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).urlfilter
+        PRODUCT_NAME: wDNSURLFilter
+        INFOPLIST_FILE: URLFilter/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/URLFilter-Mac.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: Apple Development
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Developer ID Application
+          PROVISIONING_PROFILE_SPECIFIER: wDNS URL Filter Developer ID
+        AppStore:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: wDNS URL Filter App Store
+  # Widgets and controls. On the Mac their intents run in this process, so
+  # it sends settings to the system extension itself (SettingsSync).
+  wDNSWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Widgets
+        excludes: [Info.plist]
+      - Shared/GroupIdentifier.swift
+      - Shared/Settings.swift
+      - Shared/StateMachines.swift
+      - Shared/Modes.swift
+      - Shared/WDNS.swift
+      - Shared/IPC.swift
+      - Shared/LookupLog.swift
+      - Shared/ConnectionLog.swift
+      - Shared/Catalog.swift
+      - Shared/ProviderClient.swift
+      - Shared/WidgetIntents.swift
+      - Shared/WidgetState.swift
+      - Shared/BlockCounts.swift
+      - Localization
+    dependencies:
+      - target: wdns-core
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).widgets
+        PRODUCT_NAME: wDNSWidgets
+        INFOPLIST_FILE: Widgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/Widgets-Mac.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: Apple Development
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Developer ID Application
+        AppStore:
+          CODE_SIGN_IDENTITY: Apple Distribution
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: wDNS Widgets App Store
+  wDNSWidgetsiOS:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Widgets
+        excludes: [Info.plist]
+      - Shared/GroupIdentifier.swift
+      - Shared/Settings.swift
+      - Shared/StateMachines.swift
+      - Shared/Modes.swift
+      - Shared/WDNS.swift
+      - Shared/WidgetIntents.swift
+      - Shared/WidgetState.swift
+      - Shared/BlockCounts.swift
+      - Localization
+    dependencies:
+      - target: wdns-core
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).widgets
+        PRODUCT_NAME: wDNSWidgets
+        INFOPLIST_FILE: Widgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/Widgets-iOS.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+  # Lifts a timed mode's Screen Time shields when it ends, with wDNS closed.
+  wDNSModeMonitor:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - Localization
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: ModeMonitor
+        excludes: [Info.plist]
+      - iOS/ModeShields.swift
+      - Shared/Saved.swift
+      - Shared/GroupIdentifier.swift
+      - Shared/Settings.swift
+      - Shared/StateMachines.swift
+      - Shared/Modes.swift
+      - Shared/WDNS.swift
+    dependencies:
+      - target: wdns-core
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+      - sdk: DeviceActivity.framework
+      - sdk: FamilyControls.framework
+      - sdk: ManagedSettings.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).modemonitor
+        PRODUCT_NAME: wDNSModeMonitor
+        INFOPLIST_FILE: ModeMonitor/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/ModeMonitor.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+  wDNSURLFilter:
+    type: extensionkit-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - Localization
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: URLFilter
+        excludes: [Info.plist]
+      - Shared/GroupIdentifier.swift
+      - Shared/Prefilter.swift
+      - Shared/Saved.swift
+      - Shared/ProviderLog.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).urlfilter
+        PRODUCT_NAME: wDNSURLFilter
+        INFOPLIST_FILE: URLFilter/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/URLFilter.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        SKIP_INSTALL: YES
+  wDNSShare:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - Localization
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Share
+        excludes: [Info.plist]
+      - Shared/GroupIdentifier.swift
+      - Shared/Settings.swift
+      - Shared/StateMachines.swift
+      - Shared/Modes.swift
+      - Shared/WDNS.swift
+    dependencies:
+      - target: wdns-core
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).share
+        PRODUCT_NAME: wDNSShare
+        INFOPLIST_FILE: Share/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/Share.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        SKIP_INSTALL: YES
+  # Opt-in 100% local-only DNS packet tunnel for iOS (disabled by default;
+  # never initialized unless Settings.localOnly is enabled under Advanced).
+  wDNSLocalDNS:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: LocalDNS
+        excludes: [Info.plist]
+      - Shared/GroupIdentifier.swift
+      - Shared/Settings.swift
+      - Shared/StateMachines.swift
+      - Shared/Modes.swift
+      - Shared/WDNS.swift
+      - Shared/ProviderLog.swift
+      - Shared/ProtectionState.swift
+      - Shared/LocalDNSAlert.swift
+      - Shared/Saved.swift
+      - Shared/TunnelPacket.swift
+      - Localization
+    dependencies:
+      - target: wdns-core
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).localdns
+        PRODUCT_NAME: wDNSLocalDNS
+        INFOPLIST_FILE: LocalDNS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/LocalDNS.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+  wDNS-iOS:
+    type: application
+    postBuildScripts:
+      - name: Check translations
+        script: python3 "$SRCROOT/scripts/localize.py" build
+        basedOnDependencyAnalysis: false
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: iOS
+        excludes: [Info.plist]
+      - Shared/GroupIdentifier.swift
+      - Shared/Prefilter.swift
+      - Shared/Saved.swift
+      - Shared/ProviderLog.swift
+      - Shared/Settings.swift
+      - Shared/StateMachines.swift
+      - Shared/Modes.swift
+      - Shared/Catalog.swift
+      - Shared/WDNS.swift
+      - Shared/Intents.swift
+      - Shared/WidgetIntents.swift
+      - Shared/WidgetState.swift
+      - Shared/BlockCounts.swift
+      - Shared/RelayCheck.swift
+      - Shared/ListLookup.swift
+      - Shared/PageRequest.swift
+      - Shared/CloudSync.swift
+      - Shared/LicenseParagraph.swift
+      - Shared/LiveTest.swift
+      - Shared/Plan.swift
+      - Shared/ProtectionState.swift
+      - Shared/LocalDNSAlert.swift
+      - SharedUI
+      - Localization
+      - path: ../catalog
+        buildPhase: resources
+      - path: AppIcon.icon
+        buildPhase: resources
+    dependencies:
+      - target: wdns-core
+      - target: wDNSURLFilter
+        embed: true
+        codeSign: true
+      - target: wDNSShare
+        embed: true
+        codeSign: true
+      - target: wDNSWidgetsiOS
+        embed: true
+        codeSign: true
+      - target: wDNSModeMonitor
+        embed: true
+        codeSign: true
+      - target: wDNSLocalDNS
+        embed: true
+        codeSign: true
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+      - sdk: FamilyControls.framework
+      - sdk: ManagedSettings.framework
+      - sdk: DeviceActivity.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID)
+        PRODUCT_NAME: wDNS
+        INFOPLIST_FILE: iOS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Entitlements/App-iOS$(WDNS_ENTITLEMENTS_FREE_$(WDNS_IPHONE_FREE)).entitlements
+        WDNS_ENTITLEMENTS_FREE_NO: "-PlusOnly"
+        EXCLUDED_SOURCE_FILE_NAMES: $(WDNS_EXCLUDED_FREE_$(WDNS_IPHONE_FREE))
+        WDNS_EXCLUDED_FREE_NO: wDNSLocalDNS.appex
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Debug builds use the development server on this Mac (serve.sh);
+        # override on the command line.
+        WDNS_PIR_URL: http://Alexanders-MacBook-Pro.local:8080
+        WDNS_ISSUER_URL: http://Alexanders-MacBook-Pro.local:8080
+        WDNS_DOWNLOADS_URL: http://Alexanders-MacBook-Pro.local:8081
+        WDNS_SUBMIT_URL: http://Alexanders-MacBook-Pro.local:8083/submit
+        WDNS_ACCESS_TOKEN: ""
+      configs:
+        # Release and AppStore builds use production (server/deploy). The
+        # access token is the one user token the app ships until payments
+        # bring per-install tokens; it's server/pir/build/dev-token.
+        Release: &production
+          WDNS_PIR_URL: https://pir.wdns.app
+          WDNS_ISSUER_URL: https://pirissuer.wdns.app
+          WDNS_DOWNLOADS_URL: https://dl.wdns.app
+          WDNS_SUBMIT_URL: https://pir.wdns.app/submit
+          WDNS_ACCESS_TOKEN: "iBh2RMQhygy0FiXEMrfjmBfnuzDr2AWE"
+        AppStore: *production
+  # Purchases against Apple's local StoreKit test server; needs a Simulator.
+  wDNSPlanTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - TestsIOS
+    dependencies:
+      - target: wDNS-iOS
+      - sdk: StoreKitTest.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).plantests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/wDNS.app/wDNS
+        BUNDLE_LOADER: $(TEST_HOST)
+  wDNSTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Localization
+      - Tests
+      - ../catalog/dns-lists.json
+      - path: ../catalog/licenses
+        buildPhase: resources
+      - ../catalog/url-lists.json
+      - Shared/Settings.swift
+      - Shared/StateMachines.swift
+      - Shared/Modes.swift
+      - Shared/GroupIdentifier.swift
+      - Shared/WDNS.swift
+      - Shared/Prefilter.swift
+      - Shared/Saved.swift
+      - Shared/ProviderLog.swift
+      - Shared/LookupLog.swift
+      - Shared/ConnectionLog.swift
+      - Shared/IPC.swift
+      - Shared/Catalog.swift
+      - Shared/ProviderClient.swift
+      - Shared/WidgetState.swift
+      - Shared/BlockCounts.swift
+      - Shared/RelayCheck.swift
+      - Shared/ListLookup.swift
+      - Shared/PageRequest.swift
+      - Shared/CloudSync.swift
+      - Shared/LicenseParagraph.swift
+      - Shared/LiveTest.swift
+      - Shared/Plan.swift
+      - Shared/ProtectionState.swift
+      - Shared/LocalDNSAlert.swift
+      - Shared/TunnelPacket.swift
+    dependencies:
+      - target: wdns-core
+      - framework: ../core/build/WDNS.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(WDNS_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  wDNS-iOS:
+    build:
+      targets:
+        wDNS-iOS: all
+    run:
+      config: Debug
+      # Purchases from Xcode go to the local test server, not the App Store.
+      storeKitConfiguration: TestsIOS/Plan.storekit
+      commandLineArguments:
+        "-wdns-plan-required": true
+    test:
+      targets: [wDNSPlanTests]
+  wDNS:
+    build:
+      targets:
+        wDNS: all
+    run:
+      config: Debug
+    test:
+      targets: [wDNSTests]
+    archive:
+      config: Release

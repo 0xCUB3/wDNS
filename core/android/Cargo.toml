@@ -1,0 +1,20 @@
+[package]
+name = "wdns-android"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "wDNS for Android: the VPN interface's DNS packets answered by wdns-daemon, over JNI"
+
+[lib]
+name = "wdns_android"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wdns-daemon = { path = "../daemon" }
+wdns-core = { path = ".." }
+jni = "0.21"
+libc = "0.2"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>wDNS Everywhere</title>
+<meta name="description" content="Cloud DNS profiles for any device or router. No account required.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="site wrap">
+  <a class="brand" href="https://wdns.app">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.8 8.3 4.5 4.5 0 0 0 6.5 19Z"/></svg>
+    <span>wDNS</span>
+    <span class="capsule">Everywhere</span>
+  </a>
+  <nav>
+    <a href="https://wdns.app">Apps</a>
+    <a href="https://wdns.app/privacy">Privacy</a>
+    <a href="mailto:support@wdns.app">Support</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <noscript><p class="callout warn">wDNS Everywhere needs JavaScript to manage a profile.</p></noscript>
+
+  <!-- Landing -->
+  <section id="landing" hidden>
+    <div class="landing-hero">
+      <h1>Cloud DNS for any device or router.</h1>
+      <p class="lede">Block ads and trackers everywhere, with nothing to install. No account required.</p>
+      <form class="hero-actions" id="create-form" method="post">
+        <label id="invite-field" hidden>Invite code
+          <input id="invite-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" disabled required>
+        </label>
+        <button type="submit" class="primary" id="create-btn" disabled>Create a Profile</button>
+        <button type="button" class="link-button" id="toggle-open">Open a Saved Profile</button>
+      </form>
+      <p class="error" id="create-error" role="alert" hidden></p>
+    </div>
+
+    <p class="callout" id="landing-flash" role="status" hidden></p>
+
+    <div class="card" id="open-card" hidden>
+      <form id="open-form" class="inline-form">
+        <label class="sr" for="open-input">Bookmark link</label>
+        <input id="open-input" placeholder="Paste your saved bookmark link" autocomplete="off" spellcheck="false">
+        <button type="submit" class="primary">Open</button>
+      </form>
+      <p class="error" id="open-error" role="alert" hidden></p>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">Apps and wDNS Everywhere</h2>
+      <div class="stat-grid two">
+        <div class="choice-card active"><strong>wDNS Everywhere</strong><span>Cloud DNS for Apple TV, routers, phones, computers, TVs, and consoles.</span><em>You're here</em></div>
+        <a class="choice-card" href="https://wdns.app"><strong>Native wDNS Apps</strong><span>On-device filtering for Apple devices and Android with per-app rules, modes, and URL paths.</span><em>Get the apps &rarr;</em></a>
+      </div>
+      <p class="footnote">Settings here at my.wdns.app stay separate from the native apps.</p>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">Privacy</h2>
+      <div class="stat-grid three">
+        <div class="info-card"><strong>Sees Lookups</strong><span>This server answers DNS lookups, so it sees them while resolving.</span></div>
+        <div class="info-card"><strong>Zero Logs by Default</strong><span>Logging stays off unless enabled, and lives in memory only.</span></div>
+        <div class="info-card"><strong>No Account</strong><span>Your bookmark link is the only key back to this profile.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashboard" hidden>
+    <header class="profile-bar">
+      <label class="sr" for="profile-name">Profile name</label>
+      <input id="profile-name" data-config="name" maxlength="40" placeholder="Name this profile" autocomplete="off">
+      <p class="profile-meta" id="profile-meta"></p>
+      <p class="error" id="dash-error" role="alert" hidden></p>
+    </header>
+
+    <div class="callout" id="bookmark-note" hidden>
+      <div>
+        <strong>Save your link</strong>
+        <p>No accounts. Bookmark or copy this link to get back to this profile.</p>
+      </div>
+      <button type="button" class="primary" id="copy-bookmark">Copy Link</button>
+    </div>
+
+    <section class="hero-card" id="state-card" data-state="on">
+      <div class="medallion" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
+      </div>
+      <p class="hero-title" id="state-text" aria-live="polite">Loading</p>
+      <p class="hero-sub" id="state-sub"></p>
+      <div class="hero-controls">
+        <button type="button" class="primary" id="hero-turn-on" hidden>Turn On</button>
+        <details class="menu-button" id="pause-menu">
+          <summary>Pause</summary>
+          <div class="menu-list">
+            <button type="button" data-pause="300">For 5 Minutes</button>
+            <button type="button" data-pause="3600">For 1 Hour</button>
+            <button type="button" data-pause="until-tomorrow">Until Tomorrow</button>
+          </div>
+        </details>
+        <button type="button" class="primary" id="resume" hidden>Resume</button>
+      </div>
+      <div class="stat-grid three stats-row">
+        <div class="stat"><span class="stat-label">Queries</span><span class="stat-value" id="stat-queries">0</span></div>
+        <div class="stat"><span class="stat-label">Blocked</span><span class="stat-value" id="stat-blocked">0</span></div>
+        <div class="stat"><span class="stat-label">Rate</span><span class="stat-value" id="stat-rate">0%</span></div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Profile sections" id="tabs">
+      <button type="button" role="tab" id="tab-devices" data-tab="devices" aria-controls="panel-devices" aria-selected="true">Devices</button>
+      <button type="button" role="tab" id="tab-blocking" data-tab="blocking" aria-controls="panel-blocking" aria-selected="false" tabindex="-1">Blocking</button>
+      <button type="button" role="tab" id="tab-activity" data-tab="activity" aria-controls="panel-activity" aria-selected="false" tabindex="-1">Activity</button>
+      <button type="button" role="tab" id="tab-settings" data-tab="settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
+    </nav>
+
+    <!-- Tab 1: Devices -->
+    <section id="panel-devices" role="tabpanel" data-tabpanel="devices" aria-labelledby="tab-devices">
+      <div class="section">
+        <h2 class="section-title">What Are You Setting Up?</h2>
+        <div class="card stack-sm">
+          <div class="device-grid" role="group" aria-label="Device type">
+            <button type="button" class="device" data-platform="ios" aria-pressed="true">iPhone &amp; iPad</button>
+            <button type="button" class="device" data-platform="mac" aria-pressed="false">Mac</button>
+            <button type="button" class="device" data-platform="appletv" aria-pressed="false">Apple TV</button>
+            <button type="button" class="device" data-platform="visionos" aria-pressed="false">visionOS</button>
+            <button type="button" class="device" data-platform="android" aria-pressed="false">Android</button>
+            <button type="button" class="device" data-platform="windows" aria-pressed="false">Windows 11</button>
+            <button type="button" class="device" data-platform="linux" aria-pressed="false">Linux</button>
+            <button type="button" class="device" data-platform="router" aria-pressed="false">Router</button>
+            <button type="button" class="device" data-platform="tv" aria-pressed="false">Smart TV &amp; Console</button>
+          </div>
+          <p class="hint" id="app-tip">Works on its own or alongside the <a href="https://wdns.app">native wDNS app</a>. Settings here stay separate from the apps.</p>
+          <details class="disclosure" data-panel="ios mac" hidden>
+            <summary>Using the wDNS app too?</summary>
+            <div class="stack-sm">
+              <p class="muted"><strong>Here</strong>: whole-site block lists and shared rules. <strong>In the app</strong>: Ad &amp; Tracker URLs and Focus Modes.</p>
+              <p class="hint" data-panel="ios" hidden>With Block More Ads on, open Settings &rarr; wDNS Everywhere in the app and turn on Use with wDNS Everywhere so whole sites aren&rsquo;t blocked twice. With Block Ad Sites on, paste the DoH URL below into Settings &rarr; Blocking &rarr; DNS Provider &rarr; Custom DNS over HTTPS.</p>
+              <p class="hint" data-panel="mac" hidden>With Block More Ads and Work with VPNs on, open Settings &rarr; wDNS Everywhere in the app and turn on Use with wDNS Everywhere. Otherwise, paste the DoH URL below into Settings &rarr; DNS Provider &rarr; Custom DNS over HTTPS.</p>
+              <div class="copy-field"><span class="copy-label">DoH URL</span><div class="copy-well"><code class="break" data-field="doh"></code><button type="button" data-copy="doh">Copy</button></div></div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+        <div class="section" data-panel="router" hidden>
+          <h2 class="section-title">Router Setup</h2>
+          <div class="card stack-sm">
+            <div class="copy-field"><span class="copy-label">DNS-over-HTTPS (DoH) URL</span><div class="copy-well"><code class="break" data-field="doh"></code><button type="button" data-copy="doh">Copy</button></div></div>
+            <div class="copy-field"><span class="copy-label">DNS-over-TLS (DoT) Hostname</span><div class="copy-well"><code class="break" data-field="host"></code><button type="button" data-copy="host">Copy</button></div></div>
+            <ol>
+              <li>Paste either the DoH URL or DoT hostname into your router's encrypted DNS settings.</li>
+              <li>If your router only supports plain DNS, link this network below and use the server IPv4 address.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="section" data-panel="appletv tv router" hidden>
+          <h2 class="section-title">Manual DNS Setup</h2>
+          <div class="card stack-sm">
+            <p class="muted">Link this network first, then enter the server IPv4 address on your device.</p>
+            <div class="inline-between">
+              <div>
+                <span class="row-label">Detected Network IP</span>
+                <code id="client-ip">Detecting</code>
+              </div>
+              <button type="button" class="primary" id="link-ip">Link This Network</button>
+            </div>
+            <div class="copy-field"><span class="copy-label">Server IPv4</span><div class="copy-well"><code data-field="ipv4"></code><button type="button" data-copy="ipv4">Copy</button></div></div>
+            <ol data-panel="appletv" hidden>
+              <li>On Apple TV, open Settings, then Network, then Wi-Fi or Ethernet.</li>
+              <li>Choose Configure DNS, then Manual.</li>
+              <li>Enter the server IPv4 address above.</li>
+            </ol>
+            <ol data-panel="tv" hidden>
+              <li>Open your TV or console network settings and switch DNS to Manual.</li>
+              <li>Enter the server IPv4 address above.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="section" data-panel="visionos ios mac appletv" hidden>
+          <h2 class="section-title">Apple Configuration File</h2>
+          <div class="card stack-sm">
+            <p class="muted" data-panel="appletv" hidden>Optional: install via Apple Configurator on a Mac to use encrypted DNS on any network without linking your IP.</p>
+            <div class="field">
+              <label for="device-name">Name This Device (optional)</label>
+              <input id="device-name" placeholder="living-room-tv" maxlength="32" autocomplete="off" spellcheck="false">
+            </div>
+            <details class="disclosure">
+              <summary>Advanced Options</summary>
+              <div class="stack-sm">
+                <div>
+                  <span class="copy-label">Protocol</span>
+                  <div class="seg" role="group" aria-label="Protocol">
+                    <button type="button" data-proto="doh" aria-pressed="true">HTTPS (DoH)</button>
+                    <button type="button" data-proto="dot" aria-pressed="false">TLS (DoT)</button>
+                  </div>
+                </div>
+                <div class="field" data-panel="ios visionos mac" hidden>
+                  <label for="exclude-wifi">Exclude Wi-Fi Networks (comma-separated)</label>
+                  <input id="exclude-wifi" placeholder="Home Wi-Fi, Office" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="copy-field" data-panel="ios mac visionos" hidden><span class="copy-label">DoH URL</span><div class="copy-well"><code class="break" data-field="doh"></code><button type="button" data-copy="doh">Copy</button></div></div>
+                <div class="copy-field" data-panel="ios mac visionos" hidden><span class="copy-label">DoT Hostname</span><div class="copy-well"><code class="break" data-field="host"></code><button type="button" data-copy="host">Copy</button></div></div>
+              </div>
+            </details>
+            <div><button type="button" class="primary" data-mobileconfig>Download Configuration File</button></div>
+            <p class="hint" data-panel="ios" hidden>If Safari saves the file instead of prompting, tap it in Downloads or Files.</p>
+            <ol data-panel="appletv" hidden>
+              <li>Install the downloaded file on Apple TV using Apple Configurator on a Mac.</li>
+              <li>Confirm the profile appears in Apple TV Settings.</li>
+            </ol>
+            <ol data-panel="ios visionos" hidden>
+              <li>Tap Download, then tap Allow.</li>
+              <li>Open Settings, tap Profile Downloaded, and tap Install ("Not Signed" is expected).</li>
+            </ol>
+            <ol data-panel="mac" hidden>
+              <li>Double-click the downloaded file, then open System Settings &rarr; General &rarr; Device Management and click Install.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="section" data-panel="android" hidden>
+          <h2 class="section-title">Android Private DNS</h2>
+          <div class="card stack-sm">
+            <div class="copy-field"><span class="copy-label">Private DNS Hostname</span><div class="copy-well"><code class="break" data-field="host"></code><button type="button" data-copy="host">Copy</button></div></div>
+            <ol>
+              <li>Open Settings &rarr; Network &amp; internet &rarr; Private DNS.</li>
+              <li>Choose Private DNS provider hostname, paste the value above, and tap Save.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="section" data-panel="windows" hidden>
+          <h2 class="section-title">Windows 11 Encrypted DNS</h2>
+          <div class="card stack-sm">
+            <div class="copy-field"><span class="copy-label">DoH URL</span><div class="copy-well"><code class="break" data-field="doh"></code><button type="button" data-copy="doh">Copy</button></div></div>
+            <div class="copy-field"><span class="copy-label">Server IPv4</span><div class="copy-well"><code data-field="ipv4"></code><button type="button" data-copy="ipv4">Copy</button></div></div>
+            <ol>
+              <li>Open Settings &rarr; Network &amp; internet &rarr; your Wi-Fi or Ethernet connection &rarr; DNS server assignment &rarr; Edit.</li>
+              <li>Set Manual IPv4 Preferred DNS to the server IPv4 above, enable DNS over HTTPS with manual template, and paste the DoH URL.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="section" data-panel="linux" hidden>
+          <h2 class="section-title">Linux systemd-resolved</h2>
+          <div class="card stack-sm">
+            <div class="copy-field"><span class="copy-label">/etc/systemd/resolved.conf</span><div class="copy-well"><pre data-field="linux"></pre><button type="button" data-copy="linux">Copy</button></div></div>
+            <ol>
+              <li>Add the snippet above to <code>/etc/systemd/resolved.conf</code>.</li>
+              <li>Run <code>sudo systemctl restart systemd-resolved</code>.</li>
+            </ol>
+          </div>
+        </div>
+
+      <div class="section">
+        <h2 class="section-title">Linked Networks</h2>
+        <div class="card stack-sm">
+          <ul class="rows" id="linked-ips"></ul>
+          <details class="disclosure">
+            <summary>If Your Home IP Changes</summary>
+            <div class="stack-sm">
+              <p class="muted">Open this refresh link once from your network (or run it on a router cron job) whenever your ISP changes your IP.</p>
+              <div class="copy-field"><span class="copy-label">Refresh Link</span><div class="copy-well"><code class="break" data-field="linkUrl"></code><button type="button" data-copy="linkUrl">Copy</button></div></div>
+              <div class="copy-field"><span class="copy-label">Cron Command</span><div class="copy-well"><code class="break" data-field="curl"></code><button type="button" data-copy="curl">Copy</button></div></div>
+              <div><button type="button" id="rotate-link">Reset Refresh Link</button></div>
+            </div>
+          </details>
+        </div>
+        <div class="card inline-between">
+          <div>
+            <span class="row-label">Check This Browser's Device</span>
+            <span id="conn-status" class="muted">Not checked yet</span>
+          </div>
+          <button type="button" id="check-conn">Check</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Blocking -->
+    <section id="panel-blocking" role="tabpanel" data-tabpanel="blocking" aria-labelledby="tab-blocking" hidden>
+      <div class="section">
+        <h2 class="section-title">Check a Domain</h2>
+        <div class="card">
+          <form id="explain-form" class="inline-form">
+            <label class="sr" for="explain-domain">Domain</label>
+            <input id="explain-domain" placeholder="ads.example.com" autocomplete="off" spellcheck="false">
+            <button type="submit">Check</button>
+          </form>
+          <div class="result" id="explain-result" aria-live="polite" hidden></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="inline-between">
+          <h2 class="section-title">Block Lists</h2>
+          <button type="button" id="use-recommended" hidden>Use Recommended</button>
+        </div>
+        <p class="callout warn" id="list-overlap" role="status" hidden>Multiple all-in-one lists overlap. One is usually enough.</p>
+        <ul class="catalog" id="catalog"></ul>
+        <p class="footnote">These block whole sites. The native wDNS app can also block ads inside sites. Changes save right away.</p>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Your Rules</h2>
+        <div class="card stack-sm">
+          <div class="seg" role="group" aria-label="Rule type">
+            <button type="button" data-rule-kind="blocked" aria-pressed="true">Blocked (<span id="block-count">0</span>)</button>
+            <button type="button" data-rule-kind="allowed" aria-pressed="false">Allowed (<span id="allow-count">0</span>)</button>
+          </div>
+          <label class="sr" for="rule-input">Domains</label>
+          <textarea id="rule-input" rows="3" spellcheck="false" placeholder="ads.example.com&#10;0.0.0.0 tracker.example.net"></textarea>
+          <div class="inline-between">
+            <button type="button" class="primary" id="rule-add">Add to Blocked</button>
+            <span class="hint" id="rule-hint">Accepts domains, hosts lines, or adblock lines.</span>
+          </div>
+          <p class="error" id="rule-notice" hidden></p>
+          <ul class="rows" id="rule-list"></ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <details class="card disclosure-card">
+          <summary>Advanced Blocking (Custom Lists, Network Names &amp; Export)</summary>
+          <div class="stack">
+            <div class="stack-sm">
+              <strong class="subhead">Custom Filter Lists (<span id="custom-list-count">0</span>)</strong>
+              <p class="hint">Any remote HTTPS hosts, domain, dnsmasq, or adblock list (up to 10 lists, 10 MB each, refreshed daily).</p>
+              <form id="custom-list-form" class="inline-form">
+                <label class="sr" for="custom-list-url">Custom filter list HTTPS URL</label>
+                <input id="custom-list-url" type="url" placeholder="https://example.com/hosts.txt" autocomplete="off" spellcheck="false">
+                <button type="submit" class="primary" id="custom-list-add">Add List</button>
+              </form>
+              <p class="error" id="custom-list-error" hidden></p>
+              <ul class="rows" id="custom-list-rows"></ul>
+            </div>
+
+            <div class="stack-sm">
+              <strong class="subhead">Names on Your Network</strong>
+              <p class="hint">Point a name like <code>nas.home</code> at an IPv4 or IPv6 address on your network.</p>
+              <form id="rewrite-form" class="inline-form">
+                <label class="sr" for="rewrite-domain">Domain</label>
+                <input id="rewrite-domain" placeholder="nas.home" autocomplete="off" spellcheck="false">
+                <label class="sr" for="rewrite-ip">IP address</label>
+                <input id="rewrite-ip" placeholder="192.168.1.10" autocomplete="off" spellcheck="false" inputmode="decimal">
+                <button type="submit">Add</button>
+              </form>
+              <ul class="rows" id="rewrite-rows"></ul>
+            </div>
+
+            <div class="stack-sm">
+              <strong class="subhead">Export Your Rules</strong>
+              <p class="hint">Exports only the domains you added under Your Rules, not the block lists above.</p>
+              <div class="pill-row">
+                <button type="button" data-export="blocked" data-format="plain">Blocked (Plain)</button>
+                <button type="button" data-export="blocked" data-format="hosts">Blocked (Hosts)</button>
+                <button type="button" data-export="allowed" data-format="plain">Allowed (Plain)</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Tab 3: Activity -->
+    <section id="panel-activity" role="tabpanel" data-tabpanel="activity" aria-labelledby="tab-activity" hidden>
+      <div class="section">
+        <div class="card empty-state" id="log-off" hidden>
+          <strong>Activity Log Is Off</strong>
+          <p class="muted">Nothing is recorded while off. When enabled, recent lookups stay in memory only, are never written to disk, and clear on server restart.</p>
+          <button type="button" class="primary" id="log-enable-btn">Turn On Activity Log</button>
+        </div>
+
+        <div id="log-on" hidden>
+          <div class="card stack-sm">
+            <div class="inline-between">
+              <label class="check"><input type="checkbox" switch data-config="log_enabled"> Record Activity (In Memory Only)</label>
+              <button type="button" id="log-clear">Clear</button>
+            </div>
+            <div class="log-controls">
+              <label class="sr" for="log-filter">Filter activity</label>
+              <input id="log-filter" type="search" placeholder="Filter by domain, device, or reason" autocomplete="off" spellcheck="false">
+              <div class="seg" role="group" aria-label="Filter status">
+                <button type="button" data-log-kind="all" aria-pressed="true">All</button>
+                <button type="button" data-log-kind="blocked" aria-pressed="false">Blocked</button>
+              </div>
+            </div>
+            <p class="error" id="log-status" hidden></p>
+            <ul class="rows" id="log-rows"></ul>
+            <p class="muted" id="log-empty" hidden></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Settings -->
+    <section id="panel-settings" role="tabpanel" data-tabpanel="settings" aria-labelledby="tab-settings" hidden>
+      <div class="section">
+        <h2 class="section-title">Filtering</h2>
+        <div class="card">
+          <div class="option">
+            <label class="check"><input type="checkbox" switch data-config="enabled"> Enable Filtering</label>
+            <p class="hint">Turns ad and tracker blocking on or off for this profile.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Protection</h2>
+        <div class="card">
+          <div class="option"><label class="check"><input type="checkbox" switch data-config="uncloak_cnames"> Reveal Hidden Trackers</label><p class="hint">CNAME uncloaking: blocks first-party aliases pointing to a blocked tracker.</p></div>
+          <div class="option"><label class="check"><input type="checkbox" switch data-config="block_rebinding"> Block Rebinding Attacks</label><p class="hint">Refuses public names that resolve to private addresses on your home network.</p></div>
+          <div class="option"><label class="check"><input type="checkbox" switch data-config="stop_bypasses"> Stop DNS Bypasses</label><p class="hint">Blocks browser built-in DoH so lookups stay on this profile.</p></div>
+          <div class="option" id="keep-relay-option">
+            <label class="check"><input type="checkbox" switch data-config="keep_apple_relay"> Keep Apple's Relay Working</label>
+            <p class="hint">Keep on if iPhones, iPads, or Macs here use the wDNS app or iCloud Private Relay.</p>
+            <p class="callout warn" id="keep-relay-warn" role="status" hidden>With this off, the wDNS app's URL Filter and iCloud Private Relay will stop working on this network.</p>
+          </div>
+          <div class="option"><label class="check"><input type="checkbox" switch data-config="exceptions_enabled"> Keep Apple Services Working</label><p class="hint">Lets core Apple domains through even when they appear on a block list.</p></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Upstream DNS</h2>
+        <div class="card">
+          <label class="sr" for="upstream">Upstream resolver</label>
+          <select id="upstream" data-config="upstream">
+            <option value="cloudflare">Cloudflare (1.1.1.1)</option>
+            <option value="quad9">Quad9 (9.9.9.9)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 class="section-title">Profile</h2>
+        <div class="card">
+          <div class="row-item"><span>Profile ID</span><span class="badge" id="profile-badge"></span></div>
+          <div class="row-item"><span>Bookmark Link</span><button type="button" id="settings-copy-link">Copy Link</button></div>
+          <div class="row-item"><span>Backup</span><button type="button" id="settings-backup">Save Backup</button></div>
+          <div class="row-item"><span>Switch Profile</span><button type="button" id="switch-profile">Open Another Profile</button></div>
+          <div class="row-item"><span>Delete Profile</span><button type="button" class="danger-btn" id="delete-start">Delete…</button></div>
+        </div>
+        <p class="footnote">Deleting permanently removes this profile's lists, rules, and linked networks.</p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p class="muted" id="confirm-body"></p>
+  <div class="dialog-actions">
+    <button type="button" id="confirm-cancel">Cancel</button>
+    <button type="button" class="danger-btn" id="confirm-ok"></button>
+  </div>
+</dialog>
+
+<footer class="wrap">
+  <p>wDNS Everywhere is in alpha. <a href="https://wdns.app">Apps</a> &middot; <a href="https://wdns.app/privacy">Privacy</a> &middot; <a href="mailto:support@wdns.app">Support</a></p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

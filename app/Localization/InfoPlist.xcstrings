@@ -1,0 +1,395 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Allow in wDNS"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "skula.wDNS.network"
+          }
+        }
+      }
+    },
+    "Newline-Delimited JSON" : {},
+    "NSHumanReadableCopyright" : {
+      "comment" : "Copyright (human-readable)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "GPL-3.0"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Only development builds reach a server on this network",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "wDNS reaches the development server on your network."
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSLocationUsageDescription" : {
+      "comment" : "Privacy - Location Usage Description",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ wDNS اسم شبكة Wi-Fi لإيقاف نفسه على الشبكات التي اخترتها. لا يُستخدم موقعك أو يُخزّن."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS liest den WLAN-Namen, um sich in gewählten Netzwerken auszuschalten. Dein Standort wird weder genutzt noch gespeichert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το wDNS διαβάζει το όνομα του δικτύου Wi-Fi για να απενεργοποιείται στα δίκτυα που επιλέξατε. Η τοποθεσία σας δεν χρησιμοποιείται ούτε αποθηκεύεται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS reads the Wi-Fi network's name to turn itself off on the networks you chose. Your location isn't used or stored."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS lee el nombre de la red Wi-Fi para desactivarse en las redes que elegiste. Tu ubicación no se usa ni se almacena."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS نام شبکه Wi-Fi را می‌خواند تا در شبکه‌هایی که انتخاب کرده‌اید خاموش شود. از موقعیت مکانی شما استفاده یا ذخیره‌سازی نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS lit le nom du réseau Wi-Fi pour se désactiver sur les réseaux choisis. Votre position n’est ni utilisée ni enregistrée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A wDNS kiolvassa a Wi-Fi hálózat nevét, hogy kikapcsolhasson a kiválasztott hálózatokon. A helyadatait nem használjuk és nem tároljuk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS legge il nome della rete Wi-Fi per disattivarsi sulle reti che hai scelto. La tua posizione non viene usata né salvata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNSは選択したネットワークで自動的にオフにするためにWi-Fiネットワーク名を読み取ります。位置情報は使用・保存されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS는 선택한 네트워크에서 자동으로 끄기 위해 Wi-Fi 네트워크 이름을 읽습니다. 위치 정보는 사용하거나 저장하지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS odczytuje nazwę sieci Wi-Fi, aby wyłączać się w wybranych sieciach. Twoja lokalizacja nie jest używana ani zapisywana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O wDNS lê o nome da rede Wi-Fi para se desativar nas redes que você escolheu. Sua localização não é usada nem armazenada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS citește numele rețelei Wi-Fi pentru a se dezactiva pe rețelele alese. Locația dvs. nu este utilizată sau stocată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS читает название сети Wi-Fi, чтобы выключаться в выбранных сетях. Ваша геопозиция не используется и не сохраняется."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS, seçtiğiniz ağlarda kendini kapatmak için Wi-Fi ağının adını okur. Konumunuz kullanılmaz veya saklanmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS 读取 Wi-Fi 网络名称，以便在你选择的网络上自动关闭。不会使用或存储你的位置信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS 會讀取 Wi-Fi 網路名稱，以便在你選擇的網路上自動關閉。不會使用或儲存你的位置資訊。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ wDNS اسم شبكة Wi-Fi لإيقاف نفسه على الشبكات التي اخترتها. لا يُستخدم موقعك أو يُخزّن."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS liest den WLAN-Namen, um sich in gewählten Netzwerken auszuschalten. Dein Standort wird weder genutzt noch gespeichert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το wDNS διαβάζει το όνομα του δικτύου Wi-Fi για να απενεργοποιείται στα δίκτυα που επιλέξατε. Η τοποθεσία σας δεν χρησιμοποιείται ούτε αποθηκεύεται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS reads the Wi-Fi network's name to turn itself off on the networks you chose. Your location isn't used or stored."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS lee el nombre de la red Wi-Fi para desactivarse en las redes que elegiste. Tu ubicación no se usa ni se almacena."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS نام شبکه Wi-Fi را می‌خواند تا در شبکه‌هایی که انتخاب کرده‌اید خاموش شود. از موقعیت مکانی شما استفاده یا ذخیره‌سازی نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS lit le nom du réseau Wi-Fi pour se désactiver sur les réseaux choisis. Votre position n’est ni utilisée ni enregistrée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A wDNS kiolvassa a Wi-Fi hálózat nevét, hogy kikapcsolhasson a kiválasztott hálózatokon. A helyadatait nem használjuk és nem tároljuk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS legge il nome della rete Wi-Fi per disattivarsi sulle reti che hai scelto. La tua posizione non viene usata né salvata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNSは選択したネットワークで自動的にオフにするためにWi-Fiネットワーク名を読み取ります。位置情報は使用・保存されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS는 선택한 네트워크에서 자동으로 끄기 위해 Wi-Fi 네트워크 이름을 읽습니다. 위치 정보는 사용하거나 저장하지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS odczytuje nazwę sieci Wi-Fi, aby wyłączać się w wybranych sieciach. Twoja lokalizacja nie jest używana ani zapisywana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O wDNS lê o nome da rede Wi-Fi para se desativar nas redes que você escolheu. Sua localização não é usada nem armazenada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS citește numele rețelei Wi-Fi pentru a se dezactiva pe rețelele alese. Locația dvs. nu este utilizată sau stocată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS читает название сети Wi-Fi, чтобы выключаться в выбранных сетях. Ваша геопозиция не используется и не сохраняется."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS, seçtiğiniz ağlarda kendini kapatmak için Wi-Fi ağının adını okur. Konumunuz kullanılmaz veya saklanmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS 读取 Wi-Fi 网络名称，以便在你选择的网络上自动关闭。不会使用或存储你的位置信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS 會讀取 Wi-Fi 網路名稱，以便在你選擇的網路上自動關閉。不會使用或儲存你的位置資訊。"
+          }
+        }
+      }
+    },
+    "NSSystemExtensionUsageDescription" : {
+      "comment" : "Privacy - System Extension Usage Description",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحظر wDNS الإعلانات وأدوات التتبع للتطبيقات على جهاز Mac هذا، ويحظر الوصول إلى الإنترنت للتطبيقات التي تختارها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS blockiert Werbung und Tracker für Apps auf diesem Mac und sperrt den Internetzugang für gewählte Apps."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το wDNS αποκλείει διαφημίσεις και ιχνηλάτες για εφαρμογές σε αυτό το Mac και διακόπτει την πρόσβαση στο ίντερνετ για όσες επιλέγετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS blocks ads and trackers for apps on this Mac, and blocks internet access for apps you choose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS bloquea anuncios y rastreadores para las apps de este Mac, y bloquea el acceso a internet de las apps que elijas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS تبلیغات و ردیاب‌ها را برای برنامه‌های روی این Mac مسدود می‌کند و دسترسی به اینترنت را برای برنامه‌هایی که انتخاب می‌کنید می‌بندد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS bloque les pubs et traqueurs des apps sur ce Mac et coupe l’accès Internet des apps choisies."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A wDNS hirdetéseket és nyomkövetőket tilt ezen a Macen az alkalmazások számára, és blokkolja a kiválasztott alkalmazások internetelérését."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS blocca annunci e tracker per le app su questo Mac e blocca l’accesso a internet per le app che scegli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNSはこのMacのアプリで広告やトラッカーをブロックし、選択したアプリのインターネットアクセスを遮断します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS는 이 Mac의 앱에서 광고와 추적기를 차단하고 선택한 앱의 인터넷 연결을 차단합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS blokuje reklamy i trackery dla aplikacji na tym Macu oraz blokuje dostęp do internetu dla wybranych aplikacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O wDNS bloqueia anúncios e rastreadores para os apps deste Mac e bloqueia o acesso à internet dos apps que você escolher."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS blochează reclame și trackere pentru aplicațiile de pe acest Mac și blochează accesul la internet pentru aplicațiile alese."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS блокирует рекламу и трекеры в приложениях на этом Mac, а также доступ в интернет для выбранных приложений."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS bu Mac'teki uygulamalar için reklamları ve izleyicileri engeller ve seçtiğiniz uygulamaların internet erişimini keser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS 会为此 Mac 上的 App 拦截广告和跟踪器，并阻止你选择的 App 访问互联网。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS 會為這部 Mac 上的 App 封鎖廣告與追蹤器，並阻斷你選擇的 App 連上網際網路。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wDNS privacy policy</title>
+<meta name="description" content="What wDNS sees, keeps, and never collects.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a href="/">wDNS</a>
+  <nav><a href="/everywhere">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
+</header>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="lede">There are no accounts, ads, or analytics in wDNS, and it never decrypts your traffic or installs a root certificate.</p>
+  <p class="muted">Last updated December 30, 2026.</p>
+
+  <h2>Free version</h2>
+  <p>In the free version of wDNS, all filtering happens on your device and no filtering checks are sent to my servers. Allowed lookups go straight to the DNS provider you pick (Cloudflare by default), and block lists download directly from the people who maintain them, which means a host like GitHub can see your IP address and which list you fetched. Separate open-source local builds for Android, Linux, and Windows filter locally in the same way.</p>
+
+  <h2>Paid version</h2>
+  <p>The paid version uses Apple's URL filter. Your device checks each address locally against your lists first, and when something might match, it sends an encrypted check to my server using Private Information Retrieval so I can't tell what you're asking. A relay run by Apple sits in front of my server to hide your IP address and can't read the check either. On iPhone and iPad, and on a Mac when Work with VPNs is turned on, wDNS doesn't handle your DNS at all. On a Mac with Work with VPNs off, wDNS filters DNS locally and sends allowed lookups to whichever DNS provider you choose, just like the free version.</p>
+  <ul>
+    <li><b>Keys.</b> The server keeps a copy of your encryption key under a random identifier for up to 14 days after you last use it.</li>
+    <li><b>Tokens.</b> Your device fetches blind-signed anonymous tokens from a wDNS server that sees your IP address when issuing them, with no way to link a token back to any lookup.</li>
+    <li><b>Your additions.</b> On iPhone and iPad with the paid version, and on Mac when Work with VPNs is enabled, rules you block (including URL paths if you enter them, and Mac Focus Mode sites) and custom lists you add are sent to the server so it can confirm matches, along with an Apple-signed App Store subscription proof when available so the server can verify the request comes from an active subscription (the proof and transaction ID are verified in memory and never logged or stored). They're stored without your IP address or any device ID and expire from the submission store 30 days after the last submission. Submitted entries are also merged unlabeled into the combined list every device downloads (leaving out entries that look private, such as local network names or paths with emails or tokens), and custom lists are compiled into downloadable files with nothing tying them to a person. Published copies can remain downloadable for about five nightly releases plus up to a day of caching after an entry expires. Nothing you allow is ever sent.</li>
+    <li><b>Downloads.</b> Filter data downloads from dl.wdns.app via Cloudflare R2 with access logging disabled on my bucket, subject to Cloudflare's privacy policy.</li>
+  </ul>
+
+  <h2>On your devices</h2>
+  <p>If you turn on Sync with iCloud, your lists, rules, and Focus Modes stay in your own iCloud storage so your devices match without wDNS seeing them, though a blocked rule synced to a device using the URL filter alone can then be submitted by that device. When you check a broken page with Something Not Working?, the page loads directly on your device and is checked against your lists locally, and Mac Activity stays only on your Mac.</p>
+
+  <h2>wDNS Everywhere</h2>
+  <p>When it launches, <a href="/everywhere">wDNS Everywhere</a> runs as a DNS server, so it has to see which domains your devices look up, though query logging stays off by default. If you turn logging on, it keeps up to 500 recent lookups in memory per server node, with device names and no IP addresses, and turning it off or deleting your profile clears them right away.</p>
+  <p>Each profile is stored under a random ID with your settings, lists, rules, hashes of your two access tokens, and up to five linked IP addresses that you can remove anytime (unused linked IP addresses expire automatically), plus in-memory counts of lookups and blocks. If you voluntarily enter a profile name or send a support email, I only use it for that purpose. Allowed lookups go out to Cloudflare or Quad9 from my server's IP address, nothing else is shared, and I never sell your data.</p>
+
+  <h2>Servers, payments, and updates</h2>
+  <p>Hetzner hosts my servers in Germany in the EU. I don't keep request logs, only error logs stripped of the websites you visit along with daily totals of lookups and devices. Encrypted server backups older than 30 days are pruned whenever a new backup runs (while keeping the latest backup for each server), so removed submissions or deleted profiles can remain inside an encrypted backup until then.</p>
+  <p>Apple handles all payments. On your device, wDNS checks your subscription status, product, and expiration date locally through Apple's store framework. Separately, Apple shares only anonymized sales and subscription reports with me, never your name, email address, or payment details. I don't require accounts or payment details, and I don't knowingly collect personal information from children.</p>
+  <p>If a valid legal order requires me to disclose data I hold, I share only what I'm legally required to provide. Whenever this policy changes, I post the new version here with an updated date.</p>
+
+  <h2>Contact and legal</h2>
+  <p>Email <a href="mailto:support@wdns.app">support@wdns.app</a> for general questions or privacy requests. For abuse reports or takedown notices, email <a href="mailto:abuse@wdns.app">abuse@wdns.app</a>. See the <a href="/terms">terms of service</a> for acceptable use and legal details.</p>
+</main>
+<footer>Alexander Skula · <a href="/terms">Terms</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
+</body>
+</html>

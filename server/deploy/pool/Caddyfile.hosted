@@ -1,0 +1,58 @@
+# DNS over HTTPS on a wDNS Everywhere server autoscale.py added. The portal
+# stays on the primary, and so does getting certificates: this server uses the
+# one setup-dot-cert.sh makes, which autoscale.py copies here.
+{
+	auto_https disable_redirects
+	log {
+		level WARN
+	}
+	servers {
+		timeouts {
+			read_body 30s
+			read_header 10s
+			write 60s
+			idle 120s
+		}
+	}
+}
+
+# DNS_HOST names every server, so Let's Encrypt may ask this one about the
+# certificate the primary's Caddy is renewing.
+http://{$DNS_HOST} {
+	handle /.well-known/acme-challenge/* {
+		reverse_proxy {$PRIMARY_IPV4}:80
+	}
+	handle {
+		redir https://{host}{uri} permanent
+	}
+}
+
+{$DNS_HOST} {
+	tls /certs/fullchain.pem /certs/privkey.pem
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		Strict-Transport-Security "max-age=31536000"
+	}
+	@doh {
+		method GET POST
+		path_regexp doh ^/(dns-query/)?[a-z0-9]{6,12}(/[^/]+)?$
+	}
+	handle @doh {
+		request_body {
+			max_size 4KB
+		}
+		reverse_proxy hosted:8080 {
+			header_up X-Real-IP {remote_host}
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 30s
+			}
+		}
+	}
+	handle {
+		respond 404
+	}
+}

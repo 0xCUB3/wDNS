@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "note": "Apple compatibility exceptions (build plan \u00a710.5): names a list may block that macOS needs for updates, push, activation and certificate checks. Each passes unless the user blocks it or turns the exception off in Settings > Advanced. A name covers its subdomains.",
+  "exceptions": [
+    {
+      "domain": "mesu.apple.com",
+      "reason": "Software Update catalog"
+    },
+    {
+      "domain": "swscan.apple.com",
+      "reason": "Software Update catalog"
+    },
+    {
+      "domain": "swdist.apple.com",
+      "reason": "Software Update downloads"
+    },
+    {
+      "domain": "swcdn.apple.com",
+      "reason": "Software Update downloads"
+    },
+    {
+      "domain": "updates.cdn-apple.com",
+      "reason": "Software Update downloads"
+    },
+    {
+      "domain": "gdmf.apple.com",
+      "reason": "Software Update metadata"
+    },
+    {
+      "domain": "push.apple.com",
+      "reason": "Push notifications"
+    },
+    {
+      "domain": "albert.apple.com",
+      "reason": "Device activation"
+    },
+    {
+      "domain": "gs.apple.com",
+      "reason": "Update signing"
+    },
+    {
+      "domain": "ocsp.apple.com",
+      "reason": "Certificate revocation checks"
+    },
+    {
+      "domain": "ocsp2.apple.com",
+      "reason": "Certificate revocation checks"
+    },
+    {
+      "domain": "valid.apple.com",
+      "reason": "Certificate revocation lists"
+    },
+    {
+      "domain": "captive.apple.com",
+      "reason": "Captive Wi-Fi detection"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "note": "iOS NEURLFilter URL-path lists. Compiled nightly on the PIR build host by `wdns url-compile` from GPL-3.0 upstream sources plus catalog/url-paths-curated.txt and catalog/path-exceptions.txt. Kept separate from catalog/dns-lists.json so DNS-only platforms (Mac Local, Linux, Windows, Android, wDNS Everywhere) never receive path rules they cannot enforce.",
+  "lists": [
+    {
+      "id": "url-paths",
+      "name": "URL & Tracker Paths",
+      "flavor": "Specific ad & tracker paths",
+      "url": "https://dl.wdns.app/lists/url-paths.txt",
+      "recommended": true,
+      "maintainer": "EasyList · AdGuard · uBO · wDNS",
+      "license": "GPL-3.0",
+      "homepage": "https://wdns.app",
+      "cadence": "daily",
+      "format": "url-paths",
+      "redistribution": "Compiled under GPL-3.0 from EasyList, EasyPrivacy, AdGuard Base/Tracking/Mobile, uAssets and wDNS curated first-party paths."
+    }
+  ],
+  "sources": [
+    {
+      "id": "easylist",
+      "url": "https://easylist.to/easylist/easylist.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "easyprivacy",
+      "url": "https://easylist.to/easylist/easyprivacy.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-base",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/2_without_easylist.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-tracking",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/3.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-mobile",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/11.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "ubo-filters",
+      "url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "ubo-privacy",
+      "url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "ubo-badware",
+      "url": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-german",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/6.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-french",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/16.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-spanish",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/9.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-japanese",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/7.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-russian",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/1.txt",
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "adguard-chinese",
+      "url": "https://filters.adtidy.org/extension/ublock/filters/224.txt",
+      "license": "GPL-3.0"
+    }
+  ]
+}

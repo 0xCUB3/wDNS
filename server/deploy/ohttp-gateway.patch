@@ -1,0 +1,92 @@
+diff --git a/src/config.rs b/src/config.rs
+index 1952e0f..0b7e630 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
+ use std::collections::HashSet;
+ use std::time::Duration;
+ 
+-#[derive(Clone, Debug, Deserialize, Serialize)]
++#[derive(Clone, Deserialize, Serialize)]
+ pub struct AppConfig {
+     // Server configuration
+     pub port: String,
+@@ -32,6 +32,34 @@ pub struct AppConfig {
+     pub seed_secret_key: Option<String>,
+ }
+ 
++// Manual Debug on AppConfig (below) redacts the seed; the rest derive it.
++impl std::fmt::Debug for AppConfig {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("AppConfig")
++            .field("port", &self.port)
++            .field("backend_url", &self.backend_url)
++            .field("request_timeout", &self.request_timeout)
++            .field("max_body_size", &self.max_body_size)
++            .field("key_rotation_interval", &self.key_rotation_interval)
++            .field("key_retention_period", &self.key_retention_period)
++            .field("key_rotation_enabled", &self.key_rotation_enabled)
++            .field("allowed_target_origins", &self.allowed_target_origins)
++            .field("target_rewrites", &self.target_rewrites)
++            .field("rate_limit", &self.rate_limit)
++            .field("metrics_enabled", &self.metrics_enabled)
++            .field("debug_mode", &self.debug_mode)
++            .field("log_format", &self.log_format)
++            .field("log_level", &self.log_level)
++            .field("custom_request_type", &self.custom_request_type)
++            .field("custom_response_type", &self.custom_response_type)
++            .field(
++                "seed_secret_key",
++                &self.seed_secret_key.as_ref().map(|_| "[REDACTED]"),
++            )
++            .finish()
++    }
++}
++
+ #[derive(Clone, Debug, Deserialize, Serialize)]
+ pub struct TargetRewriteConfig {
+     pub rewrites: std::collections::HashMap<String, TargetRewrite>,
+@@ -234,3 +262,23 @@ impl AppConfig {
+             .and_then(|config| config.rewrites.get(host))
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn debug_output_redacts_seed() {
++        let seed = "ab".repeat(32);
++        let config = AppConfig {
++            seed_secret_key: Some(seed.clone()),
++            ..Default::default()
++        };
++        let debug = format!("{config:?}");
++        assert!(
++            debug.contains(r#"seed_secret_key: Some("[REDACTED]")"#),
++            "{debug}"
++        );
++        assert!(!debug.contains(&seed));
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 9c7f781..9e9ebad 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -4,7 +4,6 @@ use std::net::SocketAddr;
+ use std::time::Duration;
+ use tokio::net::TcpListener;
+ use tokio::signal;
+-use tower_http::compression::CompressionLayer;
+ use tower_http::cors::{Any, CorsLayer};
+ use tower_http::timeout::TimeoutLayer;
+ use tower_http::trace::TraceLayer;
+@@ -108,7 +107,6 @@ fn create_router(app_state: AppState, cors: CorsLayer) -> Router {
+         tower::ServiceBuilder::new()
+             // Outer layers (executed first on request, last on response)
+             .layer(TraceLayer::new_for_http())
+-            .layer(CompressionLayer::new())
+             .layer(TimeoutLayer::new(Duration::from_secs(60)))
+             // Security middleware
+             .layer(axum_middleware::from_fn_with_state(

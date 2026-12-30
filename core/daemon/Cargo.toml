@@ -1,0 +1,29 @@
+[package]
+name = "wdns-daemon"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "wDNS for Linux, Windows and Android: a local DNS filter on top of wdns-core's filter"
+
+[lib]
+name = "wdns_daemon"
+
+[[bin]]
+name = "wdnsd"
+path = "src/main.rs"
+
+[dependencies]
+wdns-core = { path = ".." }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+sha2 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "0.8"
+
+[dev-dependencies]
+tempfile = "3"

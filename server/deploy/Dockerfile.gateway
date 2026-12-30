@@ -1,0 +1,19 @@
+# The OHTTP gateway Apple's relay talks to (gruberb/ohttp-gateway, pinned).
+# Built for a generic CPU: upstream's Dockerfile uses target-cpu=native.
+#   docker build -f server/deploy/Dockerfile.gateway -t wdns-gateway server/deploy
+FROM rust:1.88-slim AS build
+ARG GATEWAY_COMMIT=01a9b0742834c5db1e05cfd809e69ce28dd3451d
+RUN apt-get update && apt-get install -y --no-install-recommends git pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
+RUN git clone -q https://github.com/gruberb/ohttp-gateway.git /src && git -C /src checkout -q "$GATEWAY_COMMIT"
+# Drops CompressionLayer and redacts SEED_SECRET_KEY in the startup log.
+COPY ohttp-gateway.patch /tmp/ohttp-gateway.patch
+RUN git -C /src apply /tmp/ohttp-gateway.patch
+RUN cd /src && cargo build --release
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libssl3 && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10002 gateway
+COPY --from=build /src/target/release/ohttp-gateway /usr/local/bin/
+USER gateway
+EXPOSE 8082
+ENTRYPOINT ["ohttp-gateway"]

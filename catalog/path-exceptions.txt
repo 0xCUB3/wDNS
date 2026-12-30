@@ -1,0 +1,47 @@
+# Fast-path kill switch for the iOS URL-path compiler (`wdns url-compile`).
+# Every entry here (host or host/path) is pre-tainted in Pass 1: it can never
+# be emitted, and no broader ancestor prefix can be collapsed across it.
+# Keep Apple/iCloud essentials, shipping/music tracking, OAuth/SSO and checkout safe.
+
+# Apple & iCloud essentials (never break auth, updates, push, App Store or iCloud)
+icloud.com
+mzstatic.com
+push.apple.com
+mesu.apple.com
+swscan.apple.com
+gdmf.apple.com
+gsa.apple.com
+appleid.apple.com
+idmsa.apple.com/appleauth
+accounts.google.com
+login.microsoftonline.com
+login.live.com
+auth0.com
+mfasa.chase.com/auth
+unite.nike.com/auth
+auth.services.adobe.com/signin
+
+# Context-colliding benign paths (/track on carriers & music, /ads on classifieds)
+ups.com/track
+fedex.com/fedextrack
+tools.usps.com/go
+dhl.com/us-en/home/tracking
+soundcloud.com/tracks
+open.spotify.com/track
+music.apple.com/us/album
+craigslist.org/ads
+kijiji.ca/ads
+
+# Core video playback & messaging endpoints that must never be shadowed
+youtube.com/watch
+youtube.com/embed
+youtube.com/youtubei/v1/player/heartbeat
+facebook.com/messages
+facebook.com/login
+instagram.com/accounts/login
+reddit.com/login
+reddit.com/svc/shreddit/events
+reddit.com/svc/shreddit/perfmetrics
+reddit.com/timings
+amazon.com/gp/buy
+amazon.com/gp/cart

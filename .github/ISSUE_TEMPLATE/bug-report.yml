@@ -1,0 +1,83 @@
+name: Bug Report
+description: Report a bug in wDNS on iPhone, iPad, Mac, Linux, Windows, Android, or wDNS Everywhere.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iPhone
+        - iPad
+        - Mac
+        - wDNS Everywhere
+        - Linux / Windows / Android
+    validations:
+      required: true
+
+  - type: dropdown
+    id: filtering-mode
+    attributes:
+      label: Filtering mode
+      options:
+        - Block Ad Sites (Free / Local DNS)
+        - Block More Ads (Paid / URL Filter)
+        - Both (Mac Local DNS + URL Filter)
+        - Paid + Work with VPNs
+        - wDNS Everywhere
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: e.g. iOS 26.2, macOS 26.2, Ubuntu 24.04
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: wDNS version & build
+      placeholder: e.g. 0.1.0 (115)
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Briefly describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Tap or click...
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Open Settings > Advanced > Diagnostics & Logs > Copy and paste here. Remove anything you don't want public.
+      render: text
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Troubleshooting checklist
+      options:
+        - label: I tapped `Apply Changes` if wDNS showed it.
+        - label: I checked the site in `Filters` (and tried allowing it if blocked).
+        - label: I turned off other VPNs, DNS apps, and ad blockers while testing.
+        - label: For a list or blocked site I added in URL Filter mode, I waited for the next nightly update.
+        - label: I restarted the device. (Optional)

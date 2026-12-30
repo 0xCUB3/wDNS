@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wDNS</title>
+<meta name="description" content="Fewer ads in Safari and many of your apps on iPhone, iPad, and Mac, with no account needed.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a href="/">wDNS</a>
+  <nav><a href="/everywhere">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
+</header>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></symbol><symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol><symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="cut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol><symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4"/></symbol><symbol id="wifi" viewBox="0 0 24 24"><path d="M3 9c5-5 13-5 18 0M6 13c3-3 9-3 12 0M9.500 16.500c1.500-1.500 3.500-1.500 5 0M12 20h0"/></symbol></svg>
+  <h1>Fewer ads in Safari and many of your apps.</h1>
+  <p class="lede">wDNS blocks ads and trackers in Safari and many apps that use Apple's networking on iPhone, iPad, and Mac, with no account needed. It can't remove most ads baked into video apps or social feeds, because blocking those streams usually breaks the app. Looking for non-Apple devices? <a href="/everywhere">wDNS Everywhere</a> is a separate hosted DNS service coming soon.</p>
+
+  <div class="get">
+    <p><a class="button" href="https://apps.apple.com/app/id6832267361">Download for iPhone and iPad</a><small>Needs iOS 26</small></p>
+    <p><a class="button" href="https://apps.apple.com/app/id6832267361">Download for Mac</a><small>Needs macOS 14, or macOS 26 for the paid version</small></p>
+  </div>
+
+  <h2 id="dns">Block Ad Sites or Block More Ads</h2>
+  <p>A regular DNS blocker only sees a site's domain name, so it has to block the whole site or let an ad served from the same domain through. The paid version of wDNS uses Apple's URL filter to check full addresses, which lets it block an ad path and leave the rest of the page alone.</p>
+
+  <div class="cards">
+    <section>
+    <h3>Block Ad Sites <span>Free</span></h3>
+    <p class="url">news.example</p>
+    <svg class="page" viewBox="0 0 260 150" role="img" aria-label="An article with a Buy now banner still visible in the middle.">
+      <rect class="node" x="1" y="1" width="258" height="148" rx="12"/>
+      <rect class="ink" x="18" y="18" width="150" height="10" rx="5"/>
+      <rect class="soft" x="18" y="38" width="224" height="6" rx="3"/><rect class="soft" x="18" y="50" width="196" height="6" rx="3"/>
+      <rect class="slot" x="18" y="66" width="224" height="42" rx="8"/><text class="slottext" x="130" y="92">Buy now!</text>
+      <rect class="soft" x="18" y="118" width="224" height="6" rx="3"/><rect class="soft" x="18" y="130" width="140" height="6" rx="3"/>
+    </svg>
+    <ul>
+      <li><svg class="i" aria-hidden="true"><use href="#shield"/></svg>Blocks known ad and tracker domains locally</li>
+      <li><svg class="i" aria-hidden="true"><use href="#sliders"/></svg>All lists, custom rules, and Focus Modes</li>
+      <li class="off"><svg class="i" aria-hidden="true"><use href="#lock"/></svg>Not alongside Private Relay or some VPNs</li>
+    </ul>
+    </section>
+    <section>
+    <h3>Block More Ads <span>$0.99 a month or $9.99 a year</span></h3>
+    <p class="url">news.example<s>/ads/banner</s></p>
+    <svg class="page" viewBox="0 0 260 150" role="img" aria-label="The same article with the banner blocked.">
+      <rect class="node" x="1" y="1" width="258" height="148" rx="12"/>
+      <rect class="ink" x="18" y="18" width="150" height="10" rx="5"/>
+      <rect class="soft" x="18" y="38" width="224" height="6" rx="3"/><rect class="soft" x="18" y="50" width="196" height="6" rx="3"/>
+      <rect class="gone" x="18" y="66" width="224" height="42" rx="8"/><text class="gonetext" x="130" y="91">Blocked</text>
+      <rect class="soft" x="18" y="118" width="224" height="6" rx="3"/><rect class="soft" x="18" y="130" width="140" height="6" rx="3"/>
+    </svg>
+    <ul>
+      <li><svg class="i" aria-hidden="true"><use href="#shield"/></svg>Everything in the free version</li>
+      <li><svg class="i" aria-hidden="true"><use href="#globe"/></svg>Blocks specific ad addresses inside websites</li>
+      <li><svg class="i" aria-hidden="true"><use href="#lock"/></svg>Works with Private Relay and most VPNs</li>
+    </ul>
+    </section>
+  </div>
+  <p class="muted">You can test the paid version during setup before subscribing, and new subscribers get a 3-day free trial. One plan covers every iPhone, iPad, and Mac signed in to your Apple Account, and a family plan is also available on the <a href="/costs">costs page</a>. On a Mac, turn on Work with VPNs to use it alongside Private Relay or a VPN.</p>
+
+  <h2>Can I keep my DNS provider?</h2>
+  <p>With the paid version on iPhone and iPad, yes. It doesn't replace your DNS server at all, so lookups stay on your internet provider, VPN, or whichever fast DNS provider you already use instead of going through a third-party blocking server. On a Mac, that's also true whenever Work with VPNs is on. Otherwise, and in the free version on any Apple device, wDNS filters domain names locally and forwards allowed lookups to the DNS provider you pick. On iPhone, the free version asks for Apple's VPN permission so it can check domain names locally, though there is no VPN server and only DNS lookups go through it. If your current DNS setup already does everything you need, keep using it.</p>
+
+  <h2>Only on Mac</h2>
+  <ul class="tiles">
+      <li><svg class="i" aria-hidden="true"><use href="#eye"/></svg>See what each app contacts</li>
+      <li><svg class="i" aria-hidden="true"><use href="#cut"/></svg>Cut an app off from the internet</li>
+      <li><svg class="i" aria-hidden="true"><use href="#bell"/></svg>Get a warning about new trackers</li>
+      <li><svg class="i" aria-hidden="true"><use href="#wifi"/></svg>Turn off on Wi-Fi networks you pick</li>
+  </ul>
+  <p class="muted">All four come with both the free and paid versions, and the first three turn off while Work with VPNs is on.</p>
+
+  <h2 id="devices">Other devices and Safari extras</h2>
+  <p>The wDNS app is built for iPhone, iPad, and Mac. For routers, Apple TV, smart TVs, consoles, Android, Windows, and Linux, <a href="/everywhere">wDNS Everywhere</a> will be a separate hosted DNS service that works without the app. If you also want cosmetic cleanup inside Safari, including lots of video ads, my free extension <a href="https://wblock.app">wBlock</a> pairs well with wDNS.</p>
+
+  <h2>What if a site breaks?</h2>
+  <p>Open wDNS and choose Something Not Working? to see what's being blocked on that page and allow it with one tap.</p>
+
+  <h2>Can you see what I do?</h2>
+  <p>The free version never sends filtering checks to my servers. The paid version sends encrypted checks through a relay run by Apple. The relay can't read them, and my server can't read them or see the IP address they came from. The <a href="/privacy">privacy policy</a> covers the exact details, including how custom rules and downloads work.</p>
+
+  <h2>Why isn't it all free?</h2>
+  <p>Running private lookup servers costs money, though most of what you pay goes toward my time fixing bugs, keeping up with new iOS and macOS releases, and making sure sites don't break. If you only want site-level blocking, the free version stays free. <a href="/costs">See the cost breakdown</a>.</p>
+</main>
+<footer>Alexander Skula · <a href="/terms">Terms</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
+</body>
+</html>

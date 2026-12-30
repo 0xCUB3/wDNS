@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSLocationUsageDescription</key>
+	<string>wDNS reads the Wi-Fi network's name to turn itself off on the networks you chose. Your location isn't used or stored.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>wDNS reads the Wi-Fi network's name to turn itself off on the networks you chose. Your location isn't used or stored.</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>wDNS</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>AGPL-3.0</string>
+	<key>NSPIRConfiguration</key>
+	<dict>
+		<key>PIRServerURL</key>
+		<string>$(WDNS_PIR_URL)</string>
+		<key>PrivacyPassIssuerURL</key>
+		<string>$(WDNS_ISSUER_URL)</string>
+	</dict>
+	<key>WDNSAccessToken</key>
+	<string>$(WDNS_ACCESS_TOKEN)</string>
+	<key>WDNSBundleID</key>
+	<string>$(WDNS_BUNDLE_ID)</string>
+	<key>WDNSDownloadsURL</key>
+	<string>$(WDNS_DOWNLOADS_URL)</string>
+	<key>WDNSSubmitURL</key>
+	<string>$(WDNS_SUBMIT_URL)</string>
+	<key>WDNSTeamID</key>
+	<string>$(DEVELOPMENT_TEAM)</string>
+	<key>WDNSPlanRequired</key>
+	<string>$(WDNS_PLAN_REQUIRED)</string>
+</dict>
+</plist>

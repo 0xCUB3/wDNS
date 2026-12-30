@@ -1,0 +1,96 @@
+! Curated first-party & iOS SDK ad/telemetry host/path endpoints for NEURLFilter.
+! Every entry is an exact host/path prefix (depth 1..=4, no wildcards, no queries)
+! on a major first-party or shared host that DNS cannot block whole.
+! License: GPL-3.0. Audited against EasyList, EasyPrivacy, AdGuard, uAssets and public SDK repos.
+
+! Google & YouTube
+google.com/pagead
+google.com/adsense/search/ads.js
+youtube.com/pagead
+youtube.com/api/stats/ads
+youtube.com/pcs/activeview
+youtube.com/youtubei/v1/player/ad_break
+youtube.com/youtubei/v1/log_event
+youtubei.googleapis.com/youtubei/v1/log_event
+firebaselogging-pa.googleapis.com/v1/firelog
+
+! Meta (Facebook & Instagram)
+facebook.com/tr
+facebook.com/ajax/bz
+facebook.com/network_ads_common
+facebook.com/adnw_request
+facebook.com/brandlift.php
+graph.facebook.com/network_ads_common
+instagram.com/api/v1/injected_story_units
+instagram.com/paid_ads
+instagram.com/logging_client_events
+instagram.com/ajax/bz
+graph.instagram.com/logging_client_events
+i.instagram.com/api/v1/ads
+
+! X / Twitter
+x.com/1.1/attribution
+x.com/1.1/jot
+x.com/i/api/1.1/jot
+x.com/1.1/graphql/user_flow.json
+x.com/1.1/graphql/error_log.json
+api.x.com/live_pipeline/events
+twitter.com/1.1/jot
+twitter.com/scribe
+twitter.com/jot.html
+platform.twitter.com/impressions.js
+
+! Reddit
+reddit.com/api/request_promo.json
+reddit.com/static/pixel.png
+alb.reddit.com/rp
+alb.reddit.com/rp.gif
+
+! Amazon
+amazon.com/cdp/getvideoads
+amazon.com/aan
+amazon.com/cs/uedata
+amazon.com/1/action-impressions
+amazon.com/e/xsp/imp
+
+! LinkedIn
+linkedin.com/tscp-serving
+linkedin.com/collect
+linkedin.com/platform-telemetry
+linkedin.com/sensorcollect
+linkedin.com/li/track
+
+! Spotify
+spclient.wg.spotify.com/ads
+spclient.wg.spotify.com/ad-logic
+
+! TikTok
+tiktok.com/api/ad
+tiktok.com/web/report
+tiktok.com/captcha/report
+
+! Microsoft
+browser.events.data.microsoft.com/onecollector
+copilot.microsoft.com/fd/ls
+admin.microsoft.com/api/instrument/logclient
+
+! Yahoo
+yahoo.com/bidrequest
+yahoo.com/m/gemini_api
+yahoo.com/pdarla
+yahoo.com/sdarla
+yahoo.com/sync/casale
+
+! Mobile game ad SDK paths (AdGuard Mobile Ads)
+cloud.rovio.com/ads
+apps.outfit7.com/rest/ad
+cdn.outfit7.com/promo-nc
+mobilityware.com/adparams
+
+! Kleinanzeigen (Liberty / Platinum first-party ad gateway)
+gateway.kleinanzeigen.de/fp-pla-kaos
+gateway.kleinanzeigen.de/ignite-ad-search-kaos
+gateway.kleinanzeigen.de/bing-ad-search
+gateway.kleinanzeigen.de/branding/public/srp
+gateway.kleinanzeigen.de/liberty/delivery
+gateway.kleinanzeigen.de/liberty/reporting

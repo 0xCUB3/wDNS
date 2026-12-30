@@ -1,0 +1,65 @@
+name: Broken Site or Missed Ad
+description: Report a website or app that broke with wDNS on, or an ad that still shows up.
+title: "[Site]: "
+labels: ["filter"]
+body:
+  - type: dropdown
+    id: report-type
+    attributes:
+      label: Report type
+      options:
+        - A site or app is broken
+        - Still seeing ads
+    validations:
+      required: true
+
+  - type: input
+    id: url-or-domain
+    attributes:
+      label: Affected URL or domain
+      placeholder: e.g. example.com or example.com/page
+    validations:
+      required: true
+
+  - type: input
+    id: app-or-browser
+    attributes:
+      label: App or browser
+      placeholder: e.g. Safari, Mail, or app name
+    validations:
+      required: true
+
+  - type: dropdown
+    id: filtering-mode
+    attributes:
+      label: Filtering mode
+      options:
+        - Block Ad Sites (Free / Local DNS)
+        - Block More Ads (Paid / URL Filter)
+        - Both (Mac Local DNS + URL Filter)
+        - Paid + Work with VPNs
+        - wDNS Everywhere
+    validations:
+      required: true
+
+  - type: textarea
+    id: active-lists
+    attributes:
+      label: Active block lists
+      description: List the enabled block lists from Filters (and note if Advanced Mode or custom lists are on).
+      placeholder: e.g. Multi Pro, URL & Tracker Paths
+    validations:
+      required: true
+
+  - type: textarea
+    id: helper-output
+    attributes:
+      label: What "Something Not Working?" or "Still Seeing Ads?" showed
+      description: While wDNS is on, run the helper on Home for the affected page and paste what it listed. Remove anything private before posting.
+      render: text
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Extra details
+      description: Describe what broke or where the ad appeared. Screenshots help.

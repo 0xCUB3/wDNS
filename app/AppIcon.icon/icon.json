@@ -1,0 +1,34 @@
+{
+  "fill" : {
+    "automatic-gradient" : "srgb:0.03922,0.32157,0.36078,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "automatic-gradient" : "srgb:0.47059,0.89804,0.86275,1.00000"
+              }
+            }
+          ],
+          "image-name" : "w.svg",
+          "name" : "w"
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}

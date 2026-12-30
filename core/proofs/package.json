@@ -1,0 +1,13 @@
+{
+  "name": "wdns-proofs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 'laws/*.test.mjs'"
+  },
+  "dependencies": {
+    "gdp-wired": "0.47.0",
+    "typescript": "5.9.3"
+  },
+  "description": "Laws of wdns-core's policy rules, proven with gdp-wired against rules read from the Rust source. The extractor shares one build folder, so files run one at a time."
+}

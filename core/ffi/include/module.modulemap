@@ -1,0 +1,4 @@
+module WDNSCore {
+    header "wdns.h"
+    export *
+}

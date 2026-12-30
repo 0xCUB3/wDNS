@@ -1,0 +1,26 @@
+# Added to compose.yaml on a host whose URL filter or wDNS Everywhere can
+# scale out (docs/scaling.md): COMPOSE_FILE=compose.yaml:compose.pool.yaml in
+# .env. Opens two ports on the private network, never on the public one, and
+# sends the OHTTP gateway through Caddy, which spreads lookups over the
+# servers autoscale.py has added. Without any, all of it still runs here.
+services:
+  pir:
+    # The other servers bring spent tokens and fetch evaluation keys here.
+    ports: ["${PRIVATE_IPV4:?set PRIVATE_IPV4 in .env}:8080:8080"]
+    # Its way to them: an internal network has none.
+    networks: [internal, pool]
+
+  gateway:
+    environment:
+      TARGET_REWRITES: '{"${PIR_HOST}":{"scheme":"http","host":"caddy:8088"},"${PIR_HOST}:443":{"scheme":"http","host":"caddy:8088"},"${ISSUER_SITE}":{"scheme":"http","host":"caddy:8088"},"${ISSUER_SITE}:443":{"scheme":"http","host":"caddy:8088"}}'
+
+  hosted:
+    # The other wdns-hosted servers follow this one here (cluster.rs).
+    ports: ["${PRIVATE_IPV4:?set PRIVATE_IPV4 in .env}:8081:8081"]
+    environment:
+      WDNS_CLUSTER_ADDR: 0.0.0.0:8081
+      # autoscale.py makes it. Without it wdns-hosted runs alone.
+      WDNS_CLUSTER_SECRET_FILE: /data/cluster-secret
+
+networks:
+  pool: {}

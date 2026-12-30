@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discord Community
+    url: https://discord.gg/Y3yTFPpbXr
+    about: Ask questions, share tips, and chat with other users.
+  - name: Privacy Policy
+    url: https://wdns.app/privacy
+    about: Read what wDNS sees, keeps, and never collects.
+  - name: Security Policy
+    url: https://github.com/0xCUB3/wDNS/blob/main/SECURITY.md
+    about: Report a security vulnerability privately instead of opening a public issue.

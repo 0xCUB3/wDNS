@@ -1,0 +1,76 @@
+:root {
+  color-scheme: light dark;
+  --text: #1d1d1f;
+  --muted: #5c5c61;
+  --line: #d2d2d7;
+  --bg: #fff;
+  --accent: #0a66d8;
+  --green: #157f42;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --text: #f5f5f7; --muted: #a1a1a6; --line: #3a3a3c; --bg: #111; --accent: #4c9bff; --green: #30d158; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+}
+main, header, footer { max-width: 40rem; margin: 0 auto; padding: 0 1.25rem; }
+header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 1rem; padding-top: 2rem; }
+header a { color: var(--text); text-decoration: none; font-weight: 600; }
+nav a { color: var(--muted); font-weight: 400; margin-left: 1.25rem; }
+nav a:first-child { margin-left: 0; }
+h1 { font-size: 2.4rem; line-height: 1.15; letter-spacing: -0.02em; margin: 3.5rem 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 2.5rem 0 0.5rem; }
+p, li { color: var(--text); }
+.lede { font-size: 1.15rem; color: var(--muted); }
+.get { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 2rem 0 1rem; }
+.get p { flex: 1 1 15rem; margin: 0; }
+.get small { display: block; margin-top: 0.4rem; color: var(--muted); text-align: center; font-size: 0.8rem; }
+.button { display: block; padding: 0.75rem 1rem; border-radius: 0.8rem; background: var(--accent); color: var(--bg); font-weight: 600; text-align: center; text-decoration: none; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+ul { padding-left: 1.2rem; }
+footer { color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); margin-top: 4rem; padding-top: 1.25rem; padding-bottom: 3rem; }
+footer a { color: var(--muted); }
+figure { margin: 2.5rem 0; }
+figure svg { display: block; width: 100%; max-width: 30rem; margin: 0 auto; }
+svg text { font: 12px -apple-system, BlinkMacSystemFont, sans-serif; fill: var(--muted); }
+svg .name { font-size: 13px; font-weight: 600; fill: currentColor; }
+svg .node, svg .wire, svg .rule { fill: none; stroke: var(--line); }
+svg .node, svg .wire, svg .icon { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+svg .wire { stroke: var(--muted); }
+svg .icon { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+svg .on { stroke: var(--green); }
+svg .label { text-anchor: middle; }
+figcaption { color: var(--muted); font-size: 0.9rem; text-align: center; margin-top: 1rem; }
+.cards { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+.cards section { flex: 1 1 16rem; border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.2rem; }
+.cards h2, .cards h3 { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.cards h2 span, .cards h3 span { display: block; color: var(--muted); font-size: 0.9rem; font-weight: 400; margin-top: 0.1rem; }
+.cards ul, .tiles { list-style: none; padding: 0; margin: 0; }
+.cards li, .tiles li { display: flex; align-items: center; gap: 0.7rem; padding: 0.35rem 0; line-height: 1.35; font-size: 0.95rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 1rem; margin-top: 0.5rem; }
+.i { flex: none; width: 1.4rem; height: 1.4rem; fill: none; stroke: var(--green); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.off { color: var(--muted); }
+.off .i { stroke: var(--muted); }
+.url { margin: 0.2rem 0 0.6rem; font: 600 0.95rem/1.4 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+.url s { color: var(--green); font-weight: 600; text-decoration-thickness: 2px; }
+
+/* No "ad" as a class name, label or text in the picture: visitors' ad blockers hide it. */
+.page { display: block; width: 100%; margin: 0.25rem 0 0.85rem; }
+.page .ink { fill: var(--muted); }
+.page .soft { fill: var(--line); }
+.page .slot { fill: #f5a623; }
+.page .gone { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.page text { text-anchor: middle; font-weight: 700; }
+.page .slottext { fill: #1d1d1f; font-size: 16px; }
+.page .gonetext { fill: var(--green); font-size: 14px; }
+svg .dash { stroke-dasharray: 4 5; }
+
+.prices { width: 100%; border-collapse: collapse; margin: 1.25rem 0 1rem; font-size: 0.95rem; }
+.prices th, .prices td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prices th { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
+.prices td small { display: block; color: var(--muted); font-size: 0.85rem; }

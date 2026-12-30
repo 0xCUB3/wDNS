@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">wDNS</string>
+    <!-- Store-facing: a privacy, tracker and focus filter. See docs/android.md. -->
+    <string name="tagline">A private DNS filter that keeps trackers and distractions away</string>
+</resources>

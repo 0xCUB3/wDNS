@@ -1,0 +1,13 @@
+[package]
+name = "ohttp-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Stands in for Apple's device and relay in tests: plain HTTP in, OHTTP to the gateway out."
+
+[dependencies]
+axum = "0.7"
+bhttp = "0.7.1"
+ohttp = { version = "0.7.1", features = ["rust-hpke"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+tokio = { version = "1.46", features = ["full"] }

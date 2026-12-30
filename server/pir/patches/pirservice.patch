@@ -1,0 +1,2039 @@
+diff --git a/Package.swift b/Package.swift
+index 1db6fa4..e76adb5 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -29,10 +29,14 @@ let package = Package(
+         .executable(name: "ConstructDatabase", targets: ["ConstructDatabase"]),
+         .library(name: "PrivacyPass", targets: ["PrivacyPass"]),
+         .library(name: "PIRServiceTesting", targets: ["PIRServiceTesting"]),
++        // wDNS: for the canary (server/pir/canary), which vendors the test client.
++        .library(name: "Util", targets: ["Util"]),
+     ],
+     dependencies: [
+         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.0"),
+         .package(url: "https://github.com/apple/swift-asn1.git", from: "1.0.0"),
++        // wDNS: nodes of a pool ask each other over HTTP (PIRPool). Hummingbird's tests already pull it in.
++        .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.21.0"),
+         .package(url: "https://github.com/apple/swift-crypto.git", "3.10.0"..<"6.0.0"),
+         .package(url: "https://github.com/apple/swift-homomorphic-encryption", branch: "release/1.1"),
+         .package(url: "https://github.com/apple/swift-protobuf.git", from: "1.38.1"),
+@@ -47,6 +51,7 @@ let package = Package(
+             dependencies: [
+                 "PrivacyPass", "Util",
+                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
++                .product(name: "AsyncHTTPClient", package: "async-http-client"),
+                 .product(name: "Crypto", package: "swift-crypto"),
+                 .product(name: "HomomorphicEncryptionProtobuf", package: "swift-homomorphic-encryption"),
+                 .product(name: "Hummingbird", package: "hummingbird"),
+diff --git a/Sources/PIRService/Application+build.swift b/Sources/PIRService/Application+build.swift
+index 7f25982..f07d91a 100644
+--- a/Sources/PIRService/Application+build.swift
++++ b/Sources/PIRService/Application+build.swift
+@@ -50,15 +50,26 @@ func buildApplication(
+     configuration: ApplicationConfiguration = .init(),
+     usecaseStore: UsecaseStore = UsecaseStore(),
+     privacyPassState: PrivacyPassState? = nil,
+-    evaluationKeyStore: some PersistDriver = MemoryPersistDriver(),
++    evaluationKeyStore: EvaluationKeyStore = EvaluationKeyStore(),
++    usage: UsageStats = UsageStats(file: nil),
++    pool: PIRPool = PIRPool(),
+     reportStore: ReportStore = ReportStore()) async throws -> some ApplicationProtocol
+ {
+     let router = Router(context: AppContext.self)
+     router.middlewares.add(LogRequestsMiddleware(.info, includeHeaders: .none))
+     router.middlewares.add(LogErrorsMiddleware())
+ 
+-    let pirServiceController = PIRServiceController(usecases: usecaseStore, evaluationKeyStore: evaluationKeyStore)
++    let pirServiceController = PIRServiceController(
++        usecases: usecaseStore,
++        evaluationKeyStore: evaluationKeyStore,
++        usage: usage,
++        pool: pool)
+     pirServiceController.addUnauthRoutes(to: router.group())
++    PoolController(
++        pool: pool,
++        usecases: usecaseStore,
++        evaluationKeyStore: evaluationKeyStore,
++        privacyPassState: privacyPassState).addRoutes(to: router.group())
+     let pirGroup = router.group()
+     // The report endpoint lives in its own group so it inherits PrivacyPass authentication (when configured) but
+     // not the `User-Identifier`/`User-Agent` requirements that `PIRServiceController.addRoutes` adds to `pirGroup`.
+diff --git a/Sources/PIRService/Controllers/PIRServiceController.swift b/Sources/PIRService/Controllers/PIRServiceController.swift
+index dbc802b..a90ee5c 100644
+--- a/Sources/PIRService/Controllers/PIRServiceController.swift
++++ b/Sources/PIRService/Controllers/PIRServiceController.swift
+@@ -21,7 +21,14 @@ import Util
+ 
+ struct PIRServiceController {
+     let usecases: UsecaseStore
+-    let evaluationKeyStore: PersistDriver
++    /// wDNS: on disk, each key kept a while after its last use (upstream kept
++    /// every key in memory forever). A device whose key expired sees it
++    /// missing in /config and uploads it again.
++    let evaluationKeyStore: EvaluationKeyStore
++    /// wDNS: lookups and devices per day.
++    var usage = UsageStats(file: nil)
++    /// wDNS: the other nodes, for a key uploaded to one of them.
++    var pool = PIRPool()
+ 
+     static func persistKey(user: UserIdentifier, configHash: Data) -> String {
+         "\(user.identifier)/\(configHash.base64EncodedString())"
+@@ -54,7 +61,11 @@ struct PIRServiceController {
+             }
+ 
+             let key = Self.persistKey(user: context.userIdentifier, configHash: evaluationKey.metadata.identifier)
+-            try await evaluationKeyStore.set(key: key, value: Protobuf(evaluationKey))
++            do {
++                try evaluationKeyStore.set(evaluationKey, for: key)
++            } catch EvaluationKeyStore.StoreError.keyTooLarge {
++                throw HTTPError(.badRequest, message: "Evaluation key too large")
++            }
+         }
+         return .init(status: .ok)
+     }
+@@ -106,12 +117,13 @@ struct PIRServiceController {
+         let keyStatusesSequence = keyConfigs.async.map { keyConfig in
+             let keyConfigHash = try keyConfig.sha256()
+             let key = Self.persistKey(user: context.userIdentifier, configHash: keyConfigHash)
+-            let storedEvaluationKey = try await evaluationKeyStore.get(
+-                key: key,
+-                as: Protobuf<Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey>.self)
++            var storedTimestamp = try evaluationKeyStore.timestamp(for: key)
++            if storedTimestamp == nil {
++                storedTimestamp = try await pool.key(for: key, into: evaluationKeyStore)?.metadata.timestamp
++            }
+             return Apple_SwiftHomomorphicEncryption_Api_Shared_V1_KeyStatus.with { keyStatus in
+                 // A timestamp of 0 indicates the evaluation key does not exist on the server
+-                keyStatus.timestamp = storedEvaluationKey?.message.metadata.timestamp ?? 0
++                keyStatus.timestamp = storedTimestamp ?? 0
+                 keyStatus.keyConfig = keyConfig
+             }
+         }
+@@ -154,25 +166,48 @@ struct PIRServiceController {
+             context.logger.info("usecase=\(requests.requests.map(\.usecase)), duration=\(duration * 1000)ms")
+         }
+ 
+-        let responsesSequence = requests.requests.async.map { request in
++        // wDNS: iOS 27.3 puts a new key in only one request of a batch; the rest name it (upstream PR 207).
++        let inlineKeys = Dictionary(
++            requests.requests.map(\.pirRequest).filter(\.hasEvaluationKey)
++                .map { ($0.evaluationKey.metadata, $0.evaluationKey) },
++            uniquingKeysWith: { $1 })
++        // A batch often repeats a device's key; look each one up once.
++        var evaluationKeys: [String: Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey] = [:]
++        var responses: [Apple_SwiftHomomorphicEncryption_Api_Pir_V1_Response] = []
++        for request in requests.requests {
+             switch request.request {
+             case let .oprfRequest(oprfRequest):
+                 guard let usecase = await usecases.get(name: request.usecase) else {
+                     throw HTTPError(.badRequest, message: "Unknown usecase: \(request.usecase)")
+                 }
+-                return try await usecase.processOprf(request: oprfRequest)
++                responses.append(try await usecase.processOprf(request: oprfRequest))
+             case .pirRequest:
+                 var evaluationKey: Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey?
+                 if request.pirRequest.hasEvaluationKey {
+                     evaluationKey = request.pirRequest.evaluationKey
++                } else if let inlineKey = inlineKeys[request.pirRequest.evaluationKeyMetadata] {
++                    evaluationKey = inlineKey
+                 } else {
+                     let evaluationKeyConfigHash = request.pirRequest.evaluationKeyMetadata.identifier
+                     let evaluationKeyStoreKey = Self.persistKey(
+                         user: context.userIdentifier,
+                         configHash: evaluationKeyConfigHash)
+-                    evaluationKey = try await evaluationKeyStore.get(
+-                        key: evaluationKeyStoreKey,
+-                        as: Protobuf<Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey>.self)?.message
++                    if let cached = evaluationKeys[evaluationKeyStoreKey] {
++                        evaluationKey = cached
++                    } else {
++                        evaluationKey = try evaluationKeyStore.get(evaluationKeyStoreKey)
++                        // The key stored here may be older than the one the query was made with, when the
++                        // device has been to another node since.
++                        let madeAt = request.pirRequest.evaluationKeyMetadata.timestamp
++                        if evaluationKey == nil || (madeAt != 0 && evaluationKey?.metadata.timestamp != madeAt) {
++                            let elsewhere = try await pool.key(
++                                for: evaluationKeyStoreKey, madeAt: madeAt, into: evaluationKeyStore)
++                            if evaluationKey == nil || elsewhere?.metadata.timestamp == madeAt {
++                                evaluationKey = elsewhere
++                            }
++                        }
++                        evaluationKeys[evaluationKeyStoreKey] = evaluationKey
++                    }
+                 }
+                 guard let evaluationKey else {
+                     throw HTTPError(.badRequest, message: "Evaluation key not found")
+@@ -189,12 +224,17 @@ struct PIRServiceController {
+                     }
+                     throw HTTPError(.badRequest, message: "Unknown usecase: \(request.usecase)")
+                 }
+-                return try await usecase.process(request: request, evaluationKey: evaluationKey)
++                responses.append(try await usecase.process(request: request, evaluationKey: evaluationKey))
+             case .none:
+                 throw HTTPError(.badRequest, message: "Unknown request type.")
+             }
+         }
+-        let responses: [Apple_SwiftHomomorphicEncryption_Api_Pir_V1_Response] = try await .init(responsesSequence)
++        if let platform = context.platform, !platform.requiresTokenKeyForUserToken {
++            evaluationKeys.keys.forEach { evaluationKeyStore.retire($0) }
++        }
++        await usage.record(
++            device: context.userIdentifier.identifier,
++            lookups: requests.requests.count(where: { if case .pirRequest = $0.request { true } else { false } }))
+         return Protobuf(Apple_SwiftHomomorphicEncryption_Api_Pir_V1_Responses.with { apiResponses in
+             apiResponses.responses = responses
+         })
+diff --git a/Sources/PIRService/Controllers/PirUsecase.swift b/Sources/PIRService/Controllers/PirUsecase.swift
+index 8cb7e6b..5ebba8b 100644
+--- a/Sources/PIRService/Controllers/PirUsecase.swift
++++ b/Sources/PIRService/Controllers/PirUsecase.swift
+@@ -108,7 +108,11 @@ struct PirUsecase<PirScheme: IndexPirServer>: Usecase {
+         guard !pirRequest.hasShardID else {
+             throw HTTPError(.notImplemented, message: "overloading shard index with ShardID is not supported")
+         }
+-        let shard = shards[Int(pirRequest.shardIndex)]
++        let shardIndex = Int(pirRequest.shardIndex)
++        guard shardIndex >= 0, shardIndex < shards.count else {
++            throw HTTPError(.badRequest, message: "Invalid shard index: \(pirRequest.shardIndex)")
++        }
++        let shard = shards[shardIndex]
+         let query: KeywordPirServer<PirScheme>.Query = try pirRequest.query.native(context: context)
+         let evaluationKey: EvaluationKey<Scheme> = try evaluationKey.evaluationKey.native(context: context)
+         let response = try shard.computeResponse(to: query, using: evaluationKey)
+diff --git a/Sources/PIRService/Controllers/PrivacyPassController.swift b/Sources/PIRService/Controllers/PrivacyPassController.swift
+index a0062ed..a90d7af 100644
+--- a/Sources/PIRService/Controllers/PrivacyPassController.swift
++++ b/Sources/PIRService/Controllers/PrivacyPassController.swift
+@@ -33,9 +33,15 @@ struct PrivacyPassController {
+         }
+     }
+ 
++    /// wDNS: a node that only verifies tokens (PIRPool) doesn't have these endpoints.
++    private func issuer() async throws -> PrivacyPass.Issuer {
++        guard let issuer = await state.issuer else { throw HTTPError(.notFound) }
++        return issuer
++    }
++
+     @Sendable
+     func tokenIssuerDirectory(request _: Request, context _: AppContext) async throws -> TokenIssuerDirectory {
+-        let spki = try state.issuer.privateKey.publicKey.spki()
++        let spki = try await issuer().privateKey.publicKey.spki()
+         let tokenKey = TokenIssuerDirectory.TokenKey(
+             tokenType: PrivacyPass.TokenTypeBlindRSA,
+             tokenKeyBase64Url: spki.base64URLEncodedString(),
+@@ -47,7 +53,7 @@ struct PrivacyPassController {
+     @Sendable
+     func tokenKeyForUserToken(request: Request, context _: AppContext) async throws -> PrivacyPass.PublicKey {
+         try await authenticateUserToken(request: request)
+-        return state.issuer.publicKey
++        return try await issuer().publicKey
+     }
+ 
+     @Sendable
+@@ -60,6 +66,9 @@ struct PrivacyPassController {
+             throw PrivacyPass.PrivacyPassError(code: .invalidTokenRequestSize)
+         }
+         let tokenRequest = try PrivacyPass.TokenRequest(from: tokenRequestBytes)
+-        return try state.issuer.issue(request: tokenRequest)
++        guard await state.allowIssue() else {
++            throw HTTPError(.tooManyRequests, message: "Rate limit exceeded")
++        }
++        return try await issuer().issue(request: tokenRequest)
+     }
+ }
+diff --git a/Sources/PIRService/Controllers/PrivacyPassState.swift b/Sources/PIRService/Controllers/PrivacyPassState.swift
+index 5079a15..063e0d5 100644
+--- a/Sources/PIRService/Controllers/PrivacyPassState.swift
++++ b/Sources/PIRService/Controllers/PrivacyPassState.swift
+@@ -17,19 +17,107 @@ import PrivacyPass
+ 
+ actor PrivacyPassState {
+     var allowList: Set<String>
+-    let issuer: PrivacyPass.Issuer
++    /// wDNS: nil on a node that has public keys only (PIRPool): it verifies tokens and never issues them.
++    var issuer: PrivacyPass.Issuer?
+     /// map from truncated key id to verifier
+-    var verifiers: [UInt8: PrivacyPass.Verifier<InMemoryNonceStore>]
++    var verifiers: [UInt8: PrivacyPass.Verifier<PoolNonceStore>]
++    /// wDNS: issuer keys kept on disk, one PEM file per key, named so they
++    /// sort oldest first. The newest issues tokens; every key verifies, so
++    /// tokens from a retired key keep working until they expire (a week).
++    /// Without a directory a new key is made at every start, which
++    /// invalidates every token devices hold.
++    let keyDirectory: URL?
++    /// wDNS: the names of the loaded key files, for the reload marker.
++    private(set) var keyNames: [String]
++    private let pool: PIRPool
++    /// wDNS: global token-bucket cap on /issue (guards OHTTP-forwarded
++    /// requests that bypass pirissuer's Caddy rate limit).
++    private static let issueRatePerSecond: Double = 100
++    private static let issueBurst: Double = 2048
++    private var issueTokens: Double = issueBurst
++    private var issueRefilledAt: Date = .now
+ 
+-    init() throws {
+-        let issuer = try PrivacyPass.Issuer(privateKey: .init())
++    init(keyDirectory: URL? = nil, pool: PIRPool = PIRPool()) throws {
++        self.keyDirectory = keyDirectory
++        self.pool = pool
+         self.allowList = []
+-        self.issuer = issuer
+-        self.verifiers = [
+-            issuer.truncatedTokenKeyId: PrivacyPass.Verifier(
+-                publicKey: issuer.publicKey,
+-                nonceStore: InMemoryNonceStore()),
+-        ]
++        (issuer, verifiers, keyNames) = try Self.loadKeys(from: keyDirectory, keeping: [:], pool: pool)
++    }
++
++    /// Allows one /issue call if the global token bucket has capacity.
++    func allowIssue(now: Date = .now) -> Bool {
++        let elapsed = max(0, now.timeIntervalSince(issueRefilledAt))
++        issueTokens = min(Self.issueBurst, issueTokens + elapsed * Self.issueRatePerSecond)
++        issueRefilledAt = now
++        guard issueTokens >= 1 else { return false }
++        issueTokens -= 1
++        return true
++    }
++
++    /// Re-reads the key directory (on SIGHUP). Verifiers of keys still
++    /// present keep their nonce stores, so spent tokens stay spent.
++    func reloadKeys() throws {
++        guard keyDirectory != nil else { return }
++        (issuer, verifiers, keyNames) = try Self.loadKeys(from: keyDirectory, keeping: verifiers, pool: pool)
++    }
++
++    private static func loadKeys(
++        from directory: URL?,
++        keeping existing: [UInt8: PrivacyPass.Verifier<PoolNonceStore>],
++        pool: PIRPool
++    ) throws -> (PrivacyPass.Issuer?, [UInt8: PrivacyPass.Verifier<PoolNonceStore>], [String]) {
++        var keys: [(issuer: PrivacyPass.Issuer?, publicKey: PrivacyPass.PublicKey)] = []
++        var names: [String] = []
++        func add(_ key: PrivacyPass.PrivateKey) throws {
++            let issuer = try PrivacyPass.Issuer(privateKey: key)
++            keys.append((issuer, issuer.publicKey))
++        }
++        if let directory {
++            try FileManager.default.createDirectory(
++                at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
++            names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
++                .filter { $0.hasSuffix(".pem") }.sorted()
++            for name in names {
++                let pem = try String(contentsOf: directory.appendingPathComponent(name), encoding: .utf8)
++                if pem.contains("PRIVATE KEY") {
++                    try add(PrivacyPass.PrivateKey(pemRepresentation: pem))
++                } else {
++                    try keys.append((nil, PrivacyPass.PublicKey(pemRepresentation: pem)))
++                }
++            }
++            // A replica's keys come from the primary; one it made itself would verify nothing.
++            if keys.isEmpty, !pool.isReplica {
++                let key = try PrivacyPass.PrivateKey()
++                let name = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-") + ".pem"
++                let file = directory.appendingPathComponent(name)
++                // Readable by its owner only from the start.
++                guard FileManager.default.createFile(
++                    atPath: file.path, contents: Data(key.pemRepresentation.utf8), attributes: [.posixPermissions: 0o600])
++                else { throw CocoaError(.fileWriteUnknown) }
++                try add(key)
++                names = [name]
++            }
++        } else {
++            try add(PrivacyPass.PrivateKey())
++        }
++        var verifiers: [UInt8: PrivacyPass.Verifier<PoolNonceStore>] = [:]
++        var issuer: PrivacyPass.Issuer?
++        for key in keys {
++            let id = key.publicKey.truncatedTokenKeyId
++            // Tokens name their key by a one-byte truncated id, so two kept
++            // keys sharing one can't both verify (about 1 in 256 per pair).
++            // Keys come oldest first; the newer one wins, so the issuing key
++            // always verifies and a clash never stops the service.
++            if let existingVerifier = existing[id], existingVerifier.publicKey.tokenKeyId == key.publicKey.tokenKeyId {
++                verifiers[id] = existingVerifier
++            } else {
++                verifiers[id] = PrivacyPass.Verifier(
++                    publicKey: key.publicKey,
++                    nonceStore: PoolNonceStore(tokenKeyId: key.publicKey.tokenKeyId, pool: pool))
++            }
++            issuer = key.issuer
++        }
++        return (issuer, verifiers, names)
+     }
+ 
+     func authenticate(userToken: String) -> Bool {
+diff --git a/Sources/PIRService/EvaluationKeyStore.swift b/Sources/PIRService/EvaluationKeyStore.swift
+new file mode 100644
+index 0000000..7a03424
+--- /dev/null
++++ b/Sources/PIRService/EvaluationKeyStore.swift
+@@ -0,0 +1,409 @@
++// wDNS: evaluation keys on disk, one file per device and key configuration,
++// named by a hash of the two. In memory they cost about 600 KB a device and
++// capped the devices a server takes; on disk the page cache keeps the busy
++// ones in memory, and keys survive a restart, so devices needn't upload them
++// again.
++//
++//   live/<first 2 hex digits>/<hash>   keys a device can still use, each with
++//                                      a "<hash>.ts" sidecar holding its
++//                                      8-byte timestamp, so /config doesn't
++//                                      parse the key
++//   used/<hour>/<hash>                 keys iOS 27.3 has used (it uses each
++//                                      once), kept a day for a retry; <hour>
++//                                      is when, in hours since 1970, so a
++//                                      sweep drops a whole hour at a time
++//   evictions                          "<live keys ever evicted> <last time>"
++//                                      for check.sh
++//
++// A live key lasts `lifetime` after its last use: each use touches its file.
++// A sweep, hourly or as soon as the disk runs low, deletes expired keys, then
++// frees space if the keys are over their limit: used keys first, oldest
++// first, and only then live ones. A device whose live key is evicted gets no
++// answer until it uploads another, so those are counted.
++
++import Crypto
++import Foundation
++import HomomorphicEncryptionProtobuf
++import PrivateInformationRetrievalProtobuf
++import ServiceLifecycle
++
++struct EvaluationKeyStore: Service {
++    typealias Key = Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey
++
++    enum StoreError: Error {
++        case keyTooLarge
++    }
++
++    /// Compressed keys are ~255 KB and uncompressed ~596 KB; cap at 1 MiB.
++    static let maxKeyBytes = 1024 * 1024
++    /// Without `maxBytes`, keys may fill the disk up to this share left free. check.sh alerts at 80% full, before
++    /// the first eviction.
++    static let diskReserve = 0.15
++    /// However full the disk is, keys may always take this share of it.
++    static let diskFloor = 0.05
++    /// How long a used key is kept, for a retry.
++    static let usedRetention: TimeInterval = 24 * 3600
++    private static let hour: TimeInterval = 3600
++
++    let directory: URL
++    let lifetime: Duration
++    /// The most the keys may take; nil to size it from the disk.
++    let maxBytes: UInt64?
++    /// The disk's size and free space in bytes.
++    private let disk: @Sendable (URL) -> (total: UInt64, free: UInt64)?
++    private let cache = Cache()
++
++    private var live: URL { directory.appendingPathComponent("live") }
++    private var used: URL { directory.appendingPathComponent("used") }
++    private var evictionsFile: URL { directory.appendingPathComponent("evictions") }
++
++    /// Without a directory, a new temporary one (tests, local runs).
++    init(
++        directory: URL? = nil,
++        lifetime: Duration = .seconds(14 * 24 * 3600),
++        maxBytes: UInt64? = nil,
++        disk: @escaping @Sendable (URL) -> (total: UInt64, free: UInt64)? = Self.diskSpace)
++    {
++        self.directory = directory ?? FileManager.default.temporaryDirectory
++            .appendingPathComponent("evaluation-keys-\(UUID().uuidString)")
++        self.lifetime = lifetime
++        self.maxBytes = maxBytes
++        self.disk = disk
++        migrate()
++    }
++
++    static func diskSpace(_ url: URL) -> (total: UInt64, free: UInt64)? {
++        guard let values = try? FileManager.default.attributesOfFileSystem(forPath: url.path),
++              let total = values[.systemSize] as? NSNumber, let free = values[.systemFreeSize] as? NSNumber
++        else { return nil }
++        return (total.uint64Value, free.uint64Value)
++    }
++
++    /// Modification dates are renewed at most this often, so a busy key doesn't dirty its file on every use.
++    private static let renewInterval: TimeInterval = 3600
++
++    /// The file name of a key, the same on every node of a pool.
++    static func id(_ name: String) -> String {
++        SHA256.hash(data: Data(name.utf8)).lowercaseHex
++    }
++
++    static func isID(_ id: String) -> Bool {
++        id.utf8.count == 64 && id.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
++    }
++
++    private func liveFile(_ id: String) -> URL {
++        live.appendingPathComponent(String(id.prefix(2))).appendingPathComponent(id)
++    }
++
++    private func sidecar(_ file: URL) -> URL {
++        file.appendingPathExtension("ts")
++    }
++
++    private static func hourIndex(_ date: Date) -> Int {
++        Int(floor(date.timeIntervalSince1970 / hour))
++    }
++
++    /// The used keys' hours, newest first, without the ones past `usedRetention`.
++    private func usedHours(now: Date) -> [Int] {
++        ((try? FileManager.default.contentsOfDirectory(atPath: used.path)) ?? [])
++            .compactMap { Int($0) }.filter { !Self.usedExpired(hour: $0, now: now) }.sorted(by: >)
++    }
++
++    private static func usedExpired(hour index: Int, now: Date) -> Bool {
++        now.timeIntervalSince1970 >= Double(index + 1) * hour + usedRetention
++    }
++
++    private func usedFile(_ id: String, hour: Int) -> URL {
++        used.appendingPathComponent(String(hour)).appendingPathComponent(id)
++    }
++
++    private func makeDirectory(_ url: URL) throws {
++        try FileManager.default.createDirectory(
++            at: url, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
++    }
++
++    func set(_ key: Key, for name: String) throws {
++        let bytes = try Data(key.serializedBytes() as [UInt8])
++        guard bytes.count <= Self.maxKeyBytes else { throw StoreError.keyTooLarge }
++        let id = Self.id(name)
++        let file = liveFile(id)
++        try makeDirectory(file.deletingLastPathComponent())
++        // The timestamp first: a sweep takes a sidecar without its key for an orphan only once it's old.
++        try withUnsafeBytes(of: key.metadata.timestamp.littleEndian) { Data($0) }
++            .write(to: sidecar(file), options: .atomic)
++        try bytes.write(to: file, options: .atomic)
++        for hour in usedHours(now: .now) {
++            try? FileManager.default.removeItem(at: usedFile(id, hour: hour))
++        }
++        cache.store(id, (key, .now))
++    }
++
++    /// The key, if it was uploaded or used within `lifetime`; renews it. A used key is found for a day.
++    func get(_ name: String, now: Date = .now) throws -> Key? {
++        let id = Self.id(name)
++        if let cached = cache.value(id) {
++            if !expired(cached.touchedAt, now: now) {
++                if now.timeIntervalSince(cached.touchedAt) > Self.renewInterval {
++                    cache.store(id, (cached.key, renew(liveFile(id), since: cached.touchedAt, now: now)))
++                }
++                return cached.key
++            }
++            // Fall through to disk: timestamp(for:) may have renewed the file while cached.
++            cache.remove(id)
++        }
++        let file = liveFile(id)
++        if let modified = modificationDate(file), !expired(modified, now: now),
++           let data = FileManager.default.contents(atPath: file.path)
++        {
++            let key = try Key(serializedBytes: data)
++            cache.store(id, (key, renew(file, since: modified, now: now)))
++            return key
++        }
++        return try usedData(id, now: now).map { try Key(serializedBytes: $0) }
++    }
++
++    private func usedData(_ id: String, now: Date) -> Data? {
++        for hour in usedHours(now: now) {
++            if let data = FileManager.default.contents(atPath: usedFile(id, hour: hour).path) { return data }
++        }
++        return nil
++    }
++
++    /// The timestamp of the key, if it's stored and not expired; renews it like `get`.
++    /// Reads the sidecar, or the key itself for one without.
++    func timestamp(for name: String, now: Date = .now) throws -> UInt64? {
++        let id = Self.id(name)
++        let file = liveFile(id)
++        guard let modified = modificationDate(file), !expired(modified, now: now) else {
++            return try usedData(id, now: now).map { try Key(serializedBytes: $0).metadata.timestamp }
++        }
++        renew(file, since: modified, now: now)
++        if let stamp = FileManager.default.contents(atPath: sidecar(file).path), stamp.count == 8 {
++            return UInt64(littleEndian: stamp.withUnsafeBytes { $0.loadUnaligned(as: UInt64.self) })
++        }
++        guard let data = FileManager.default.contents(atPath: file.path) else { return nil }
++        return try Key(serializedBytes: data).metadata.timestamp
++    }
++
++    /// Moves a key to the used ones, which last a day. iOS 27.3 uses each key once, so kept for `lifetime` they'd
++    /// fill the disk; the day covers a retry.
++    func retire(_ name: String, now: Date = .now) {
++        retire(id: Self.id(name), now: now)
++    }
++
++    private func retire(id: String, now: Date) {
++        cache.remove(id)
++        let file = liveFile(id)
++        let target = usedFile(id, hour: Self.hourIndex(now))
++        try? makeDirectory(target.deletingLastPathComponent())
++        guard rename(file.path, target.path) == 0 else { return }
++        try? FileManager.default.removeItem(at: sidecar(file))
++    }
++
++    /// Hands a key to another node of the pool (PIRPool), by file name. The device now belongs to that node, so
++    /// here the key counts as used.
++    func handOver(id: String, now: Date = .now) -> Data? {
++        guard Self.isID(id) else { return nil }
++        let file = liveFile(id)
++        if let modified = modificationDate(file), !expired(modified, now: now),
++           let data = FileManager.default.contents(atPath: file.path)
++        {
++            retire(id: id, now: now)
++            return data
++        }
++        return usedData(id, now: now)
++    }
++
++    private func modificationDate(_ url: URL) -> Date? {
++        try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date
++    }
++
++    /// Sets the modification date to `now` once it's `renewInterval` old; returns the last use.
++    @discardableResult
++    private func renew(_ url: URL, since modified: Date, now: Date) -> Date {
++        guard now.timeIntervalSince(modified) > Self.renewInterval,
++              (try? FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: url.path)) != nil
++        else { return modified }
++        return now
++    }
++
++    private func expired(_ modified: Date, now: Date) -> Bool {
++        now.timeIntervalSince(modified) > Double(lifetime.components.seconds)
++    }
++
++    private typealias Entry = (url: URL, modified: Date, bytes: UInt64)
++
++    /// The files of one directory, without following into others.
++    private func entries(_ directory: URL) -> [Entry] {
++        let files = (try? FileManager.default.contentsOfDirectory(
++            at: directory,
++            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey])) ?? []
++        return files.compactMap { file in
++            guard let values = try? file.resourceValues(
++                forKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]),
++                values.isRegularFile == true
++            else { return nil }
++            return (file, values.contentModificationDate ?? .distantPast, UInt64(values.fileSize ?? 0))
++        }
++    }
++
++    private var partitions: [URL] {
++        (0..<256).map { live.appendingPathComponent(String(format: "%02x", $0)) }
++    }
++
++    /// Files from before the partitions were all in `directory`. A key used by iOS 27.3 was marked by a last use
++    /// that left it a day.
++    private func migrate(now: Date = .now) {
++        for entry in entries(directory) where Self.isID(entry.url.lastPathComponent) {
++            let id = entry.url.lastPathComponent
++            let left = Double(lifetime.components.seconds) - now.timeIntervalSince(entry.modified)
++            let isUsed = left <= Self.usedRetention
++            let target = isUsed ? usedFile(id, hour: Self.hourIndex(now)) : liveFile(id)
++            try? makeDirectory(target.deletingLastPathComponent())
++            guard rename(entry.url.path, target.path) == 0 else { continue }
++            if isUsed {
++                try? FileManager.default.removeItem(at: sidecar(entry.url))
++            } else {
++                _ = rename(sidecar(entry.url).path, sidecar(target).path)
++            }
++        }
++        for entry in entries(directory) where entry.url.pathExtension == "ts" {
++            try? FileManager.default.removeItem(at: entry.url)
++        }
++    }
++
++    /// The most the keys may take, when they take `stored` now.
++    func limit(stored: UInt64) -> UInt64 {
++        if let maxBytes { return maxBytes }
++        guard let space = disk(directory) else { return .max }
++        let available = Double(stored) + Double(space.free) - Double(space.total) * Self.diskReserve
++        return UInt64(max(available, Double(space.total) * Self.diskFloor))
++    }
++
++    /// Deletes expired keys and, when the rest take more than `limit`, used keys and then live ones, oldest first.
++    /// Reads one partition at a time, so memory stays flat however many keys there are. Returns the live keys
++    /// evicted.
++    @discardableResult
++    func sweep(now: Date = .now) -> Int {
++        let files = FileManager.default
++        for name in (try? files.contentsOfDirectory(atPath: used.path)) ?? [] {
++            if Int(name).map({ Self.usedExpired(hour: $0, now: now) }) ?? true {
++                try? files.removeItem(at: used.appendingPathComponent(name))
++            }
++        }
++        var stored: UInt64 = 0
++        for partition in partitions {
++            for file in entries(partition) {
++                let isKey = Self.isID(file.url.lastPathComponent)
++                let isOrphan = file.url.pathExtension == "ts"
++                    && !files.fileExists(atPath: file.url.deletingPathExtension().path)
++                // Anything else is a write that was cut short.
++                let isStray = (isOrphan || (!isKey && file.url.pathExtension != "ts"))
++                    && now.timeIntervalSince(file.modified) > 600
++                if isStray {
++                    try? files.removeItem(at: file.url)
++                } else if isKey, expired(file.modified, now: now) {
++                    delete(file.url)
++                } else {
++                    stored += file.bytes
++                }
++            }
++        }
++        let hours = usedHours(now: now)
++        for hour in hours {
++            stored += entries(used.appendingPathComponent(String(hour))).reduce(0) { $0 + $1.bytes }
++        }
++
++        let limit = limit(stored: stored)
++        guard stored > limit else { return 0 }
++        for hour in hours.reversed() where stored > limit {
++            for file in entries(used.appendingPathComponent(String(hour))) where stored > limit {
++                try? files.removeItem(at: file.url)
++                stored -= min(stored, file.bytes)
++            }
++        }
++        guard stored > limit else { return 0 }
++        var keys = partitions.flatMap { entries($0).filter { Self.isID($0.url.lastPathComponent) } }
++        keys.sort { $0.modified < $1.modified }
++        var evicted = 0
++        for key in keys where stored > limit {
++            // Renewed or uploaded again since it was listed.
++            guard modificationDate(key.url) == key.modified else { continue }
++            delete(key.url)
++            stored -= min(stored, key.bytes + 8)
++            evicted += 1
++        }
++        recordEvictions(evicted, now: now)
++        return evicted
++    }
++
++    private func delete(_ key: URL) {
++        cache.remove(key.lastPathComponent)
++        try? FileManager.default.removeItem(at: key)
++        try? FileManager.default.removeItem(at: sidecar(key))
++    }
++
++    private func recordEvictions(_ count: Int, now: Date) {
++        guard count > 0 else { return }
++        let before = (try? String(contentsOf: evictionsFile, encoding: .utf8))?
++            .split(separator: " ").first.flatMap { Int($0) } ?? 0
++        try? Data("\(before + count) \(Int(now.timeIntervalSince1970))\n".utf8)
++            .write(to: evictionsFile, options: .atomic)
++    }
++
++    /// True when the disk-sized limit is passed: checked between the hourly sweeps, since keys arrive at up to
++    /// hundreds of megabytes an hour.
++    private var diskIsLow: Bool {
++        guard maxBytes == nil, let space = disk(directory) else { return false }
++        return Double(space.free) < Double(space.total) * Self.diskReserve
++    }
++
++    func run() async throws {
++        await cancelWhenGracefulShutdown {
++            var lastSweep = Date.distantPast
++            while !Task.isCancelled {
++                if Date.now.timeIntervalSince(lastSweep) >= Self.hour || diskIsLow {
++                    lastSweep = .now
++                    sweep()
++                }
++                try? await Task.sleep(for: .seconds(300))
++            }
++        }
++    }
++
++    /// Recently used keys, most recent last, so a busy device's key isn't read and parsed on every query.
++    /// Bounded: the least recently used entry is dropped first.
++    private final class Cache: @unchecked Sendable {
++        private static let capacity = 128
++        private let lock = NSLock()
++        private var entries: [String: (key: Key, touchedAt: Date)] = [:]
++        private var recency: [String] = []
++
++        func value(_ id: String) -> (key: Key, touchedAt: Date)? {
++            lock.lock()
++            defer { lock.unlock() }
++            guard let entry = entries[id] else { return nil }
++            recency.removeAll { $0 == id }
++            recency.append(id)
++            return entry
++        }
++
++        func store(_ id: String, _ entry: (key: Key, touchedAt: Date)) {
++            lock.lock()
++            defer { lock.unlock() }
++            recency.removeAll { $0 == id }
++            recency.append(id)
++            entries[id] = entry
++            if recency.count > Self.capacity {
++                entries[recency.removeFirst()] = nil
++            }
++        }
++
++        func remove(_ id: String) {
++            lock.lock()
++            defer { lock.unlock() }
++            entries[id] = nil
++            recency.removeAll { $0 == id }
++        }
++    }
++}
+diff --git a/Sources/PIRService/Extensions/Bytes+lowercaseHex.swift b/Sources/PIRService/Extensions/Bytes+lowercaseHex.swift
+new file mode 100644
+index 0000000..73aa500
+--- /dev/null
++++ b/Sources/PIRService/Extensions/Bytes+lowercaseHex.swift
+@@ -0,0 +1,10 @@
++// wDNS: one lowercase hex encoding, for file names (EvaluationKeyStore) and
++// the reload marker (ReloadService).
++
++import Foundation
++
++extension Sequence where Element == UInt8 {
++    var lowercaseHex: String {
++        map { String(format: "%02x", $0) }.joined()
++    }
++}
+diff --git a/Sources/PIRService/PIRPool.swift b/Sources/PIRService/PIRPool.swift
+new file mode 100644
+index 0000000..5a0ac7d
+--- /dev/null
++++ b/Sources/PIRService/PIRPool.swift
+@@ -0,0 +1,200 @@
++// wDNS: the other PIRService nodes, when server/deploy/autoscale.py has added
++// some. Without a pool file, or without peers in it, none of this runs.
++//
++// Requests are spread by a hash of User-Identifier, so a device stays on one
++// node until the pool changes. Then its key is still on the node it came
++// from, and the first request here fetches it (`key(for:from:)`).
++//
++// A Privacy Pass token is spent once across the pool: the primary keeps the
++// nonces, and every other node asks it before it accepts a token.
++//
++// Nodes talk over the private network, under /internal, with a shared secret;
++// Caddy never forwards /internal.
++
++import AsyncHTTPClient
++import Foundation
++import Hummingbird
++import NIOCore
++import NIOFoundationCompat
++import PrivacyPass
++import Synchronization
++
++final class PIRPool: Sendable {
++    struct Configuration: Codable, Equatable {
++        /// The bearer secret nodes share.
++        var secret: String
++        /// The node that keeps spent nonces, "http://10.60.0.2:8080"; nil on that node itself.
++        var primary: String?
++        /// Every other node, including one that is leaving.
++        var peers: [String]
++    }
++
++    private let file: URL?
++    private let current: Mutex<Configuration?>
++
++    init(file: URL? = nil) {
++        self.file = file
++        self.current = .init(Self.read(file))
++    }
++
++    init(configuration: Configuration) {
++        self.file = nil
++        self.current = .init(configuration)
++    }
++
++    private static func read(_ file: URL?) -> Configuration? {
++        guard let file, let data = try? Data(contentsOf: file),
++              let configuration = try? JSONDecoder().decode(Configuration.self, from: data),
++              !configuration.secret.isEmpty
++        else { return nil }
++        return configuration
++    }
++
++    /// Reads the file again (on SIGHUP). No file means no pool; one that can't be read changes nothing, so a
++    /// replica never starts to accept tokens on its own.
++    func reload() {
++        guard let file else { return }
++        let next = Self.read(file)
++        guard next != nil || !FileManager.default.fileExists(atPath: file.path) else { return }
++        current.withLock { $0 = next }
++    }
++
++    func set(_ configuration: Configuration?) {
++        current.withLock { $0 = configuration }
++    }
++
++    var configuration: Configuration? { current.withLock { $0 } }
++
++    /// True on a node that isn't the primary: it verifies tokens and never issues them.
++    var isReplica: Bool { configuration?.primary != nil }
++
++    func accepts(_ request: Request) -> Bool {
++        guard let secret = configuration?.secret, let given = request.headers.bearerToken else { return false }
++        let (a, b) = (Array(secret.utf8), Array(given.utf8))
++        guard a.count == b.count else { return false }
++        return zip(a, b).reduce(UInt8(0)) { $0 | ($1.0 ^ $1.1) } == 0
++    }
++
++    private static func post(
++        _ url: String, secret: String, body: [UInt8], timeout: TimeAmount) async throws -> HTTPClientResponse
++    {
++        var request = HTTPClientRequest(url: url)
++        request.method = .POST
++        request.headers.add(name: "authorization", value: "Bearer \(secret)")
++        request.body = .bytes(body)
++        return try await HTTPClient.shared.execute(request, timeout: timeout)
++    }
++
++    /// The key under `name` from the other nodes, stored here from now on. Nodes a device has left can still have
++    /// its older keys: the one made at `timestamp` wins, then the newest.
++    func key(
++        for name: String, madeAt timestamp: UInt64? = nil,
++        into store: EvaluationKeyStore) async throws -> EvaluationKeyStore.Key?
++    {
++        guard let configuration, !configuration.peers.isEmpty else { return nil }
++        let id = Array(EvaluationKeyStore.id(name).utf8)
++        let found = await withTaskGroup(of: EvaluationKeyStore.Key?.self) { group -> EvaluationKeyStore.Key? in
++            for peer in configuration.peers {
++                group.addTask {
++                    // A peer that's down or leaving is the same as one without the key.
++                    guard let response = try? await Self.post(
++                        "\(peer)/internal/key", secret: configuration.secret, body: id, timeout: .seconds(2)),
++                        response.status == .ok,
++                        let body = try? await response.body.collect(upTo: EvaluationKeyStore.maxKeyBytes)
++                    else { return nil }
++                    return try? EvaluationKeyStore.Key(serializedBytes: Data(buffer: body))
++                }
++            }
++            var newest: EvaluationKeyStore.Key?
++            for await case let key? in group {
++                if key.metadata.timestamp == timestamp {
++                    group.cancelAll()
++                    return key
++                }
++                if newest.map({ $0.metadata.timestamp < key.metadata.timestamp }) ?? true { newest = key }
++            }
++            return newest
++        }
++        guard let found else { return nil }
++        if try store.timestamp(for: name).map({ $0 < found.metadata.timestamp }) ?? true {
++            try store.set(found, for: name)
++        }
++        return found
++    }
++
++    /// Spends a nonce at the primary. True when this call spent it. Throws when the primary can't say: a token
++    /// that might be spent already is refused.
++    func spend(tokenKeyId: [UInt8], nonce: [UInt8]) async throws -> Bool {
++        guard let configuration, let primary = configuration.primary else { return true }
++        let response = try await Self.post(
++            "\(primary)/internal/nonce", secret: configuration.secret, body: tokenKeyId + nonce, timeout: .seconds(5))
++        switch response.status {
++        case .ok: return true
++        case .conflict: return false
++        default:
++            throw HTTPError(.serviceUnavailable, message: "The primary answered \(response.status.code) for a nonce")
++        }
++    }
++}
++
++/// Spent nonces: in memory on the primary; on a replica also at the primary, which decides.
++struct PoolNonceStore: NonceStoring {
++    let tokenKeyId: [UInt8]
++    let pool: PIRPool
++    let local = InMemoryNonceStore()
++
++    func definitelyContains(nonce: [UInt8]) async throws -> Bool {
++        try await local.definitelyContains(nonce: nonce)
++    }
++
++    func insert(nonce: [UInt8]) async throws -> Bool {
++        guard try await local.insert(nonce: nonce) else { return false }
++        return try await pool.spend(tokenKeyId: tokenKeyId, nonce: nonce)
++    }
++}
++
++/// What nodes ask each other, and the health check Caddy and autoscale.py use.
++struct PoolController {
++    let pool: PIRPool
++    let usecases: UsecaseStore
++    let evaluationKeyStore: EvaluationKeyStore
++    let privacyPassState: PrivacyPassState?
++
++    func addRoutes(to group: RouterGroup<AppContext>) {
++        group.get("/internal/ready", use: ready)
++        group.post("/internal/key", use: key)
++        group.post("/internal/nonce", use: nonce)
++    }
++
++    @Sendable
++    func ready(_: Request, context _: AppContext) async throws -> Response {
++        .init(status: await usecases.allUsecaseNames.isEmpty ? .serviceUnavailable : .ok)
++    }
++
++    private func body(_ request: Request, count: Int) async throws -> [UInt8] {
++        // The same answer with a wrong secret as without a pool.
++        guard pool.accepts(request) else { throw HTTPError(.notFound) }
++        let buffer = try await request.body.collect(upTo: count)
++        guard buffer.readableBytes == count else { throw HTTPError(.badRequest) }
++        return Array(buffer: buffer)
++    }
++
++    @Sendable
++    func key(_ request: Request, context _: AppContext) async throws -> Response {
++        let id = try await String(decoding: body(request, count: 64), as: UTF8.self)
++        guard let data = evaluationKeyStore.handOver(id: id) else { throw HTTPError(.notFound) }
++        return .init(status: .ok, body: .init(byteBuffer: ByteBuffer(data: data)))
++    }
++
++    @Sendable
++    func nonce(_ request: Request, context _: AppContext) async throws -> Response {
++        let bytes = try await body(request, count: 64)
++        // A replica never keeps the pool's nonces.
++        guard let privacyPassState, !pool.isReplica else { throw HTTPError(.notFound) }
++        let (tokenKeyId, nonce) = (Array(bytes[..<32]), Array(bytes[32...]))
++        guard let verifier = await privacyPassState.verifiers[tokenKeyId[31]],
++              verifier.publicKey.tokenKeyId == tokenKeyId
++        else { throw HTTPError(.notFound) }
++        return .init(status: try await verifier.nonceStore.insert(nonce: nonce) ? .ok : .conflict)
++    }
++}
+diff --git a/Sources/PIRService/ReloadService.swift b/Sources/PIRService/ReloadService.swift
+index 39c8cdf..3a07d91 100644
+--- a/Sources/PIRService/ReloadService.swift
++++ b/Sources/PIRService/ReloadService.swift
+@@ -12,11 +12,16 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++import Crypto
+ import Foundation
+ import Logging
+ import PrivateInformationRetrieval
+ import ServiceLifecycle
+ import UnixSignals
++#if os(Linux)
++// glibc's malloc_trim, which the Glibc module doesn't export.
++@_silgen_name("malloc_trim") private func malloc_trim(_ pad: Int) -> Int32
++#endif
+ 
+ struct SymmetricPirArguments: Codable, Hashable {
+     /// Error encountered on resolving SymmetricPirArguments.
+@@ -65,19 +70,24 @@ actor ReloadService: Service {
+     let privacyPassState: PrivacyPassState
+     let reportStore: ReportStore
+     let logger: Logger
++    let pool: PIRPool
++    /// Databases already loaded, by name, file stem and shard count, with the modification date of their first shard.
++    private var loadedUsecases: [String: (modified: Date?, usecase: Usecase)] = [:]
+ 
+     init(
+         configFile: URL,
+         usecaseStore: UsecaseStore,
+         privacyPassState: PrivacyPassState,
+         reportStore: ReportStore,
+-        logger: Logger)
++        logger: Logger,
++        pool: PIRPool = PIRPool())
+     {
+         self.configFile = configFile
+         self.usecaseStore = usecaseStore
+         self.privacyPassState = privacyPassState
+         self.reportStore = reportStore
+         self.logger = logger
++        self.pool = pool
+     }
+ 
+     func run() async throws {
+@@ -102,19 +112,59 @@ actor ReloadService: Service {
+         let configData = try Data(contentsOf: configFile)
+         let config = try JSONDecoder().decode(ServerConfiguration.self, from: configData)
+ 
++        pool.reload()
+         await privacyPassState.update(allowList: Set(config.tokens))
++        // A key problem mustn't stop the database from reloading.
++        do {
++            try await privacyPassState.reloadKeys()
++        } catch {
++            logger.error("Failed to reload issuer keys: \(error.localizedDescription). Keeping the previous keys.")
++        }
+         await reportStore.set(reportDirectory: config.reportDirectory)
+ 
++        // Load everything before the store changes: a failed load keeps the
++        // current layout, and a database whose files are unchanged is reused,
++        // so the weekly key rotation reloads the config, not the databases.
++        var plan: [(usecase: ServerConfiguration.Usecase, database: Usecase?)] = []
++        var databases: [String: (modified: Date?, usecase: Usecase)] = [:]
+         for usecase in config.usecases {
+             // default to two versions
+             let versionCount = usecase.versionCount ?? 2
+-            if versionCount == 0 {
++            guard versionCount > 0 else {
+                 // special case, remove all versions
+-                try await usecaseStore.set(name: usecase.name, usecase: nil, versionCount: versionCount)
+-                return
++                plan.append((usecase, nil))
++                continue
++            }
++            let key = "\(usecase.name)|\(usecase.fileStem)|\(usecase.shardCount)"
++            let modified = (try? FileManager.default.attributesOfItem(atPath: "\(usecase.fileStem)-0.bin"))?[
++                .modificationDate] as? Date
++            let database: Usecase
++            if let cached = loadedUsecases[key], cached.modified == modified {
++                database = cached.usecase
++            } else {
++                database = try loadUsecase(usecase: usecase)
+             }
+-            let loaded = try loadUsecase(usecase: usecase)
+-            try await usecaseStore.set(name: usecase.name, usecase: loaded, versionCount: versionCount)
++            databases[key] = (modified, database)
++            plan.append((usecase, database))
+         }
++
++        for (usecase, database) in plan {
++            try await usecaseStore.set(
++                name: usecase.name, usecase: database, versionCount: usecase.versionCount ?? 2)
++        }
++        loadedUsecases = databases
++
++        #if os(Linux)
++        // wDNS: glibc keeps a replaced database's memory in its per-thread
++        // arenas, and every reload added about one database to the
++        // footprint (seven reloads: 0.5 GB to 3.4 GB). Hand it back.
++        _ = malloc_trim(0)
++        #endif
++        // wDNS: the issuer keys now verifying tokens, so a new one can wait until every node of a pool has it.
++        try? await Data(privacyPassState.keyNames.map { "\($0)\n" }.joined().utf8)
++            .write(to: configFile.appendingPathExtension("keys"), options: .atomic)
++        // wDNS: the hash of the config now being served, so a deploy can check the reload took.
++        try? Data(SHA256.hash(data: configData).lowercaseHex.utf8)
++            .write(to: configFile.appendingPathExtension("reloaded"), options: .atomic)
+     }
+ }
+diff --git a/Sources/PIRService/UsageStats.swift b/Sources/PIRService/UsageStats.swift
+new file mode 100644
+index 0000000..5fb89b2
+--- /dev/null
++++ b/Sources/PIRService/UsageStats.swift
+@@ -0,0 +1,72 @@
++// wDNS: lookups and distinct devices per UTC day, the numbers that size the
++// server (docs/hosting.md). Only the two totals leave memory: each day's
++// line is appended to the usage file when the day ends, and the running
++// totals are written to "<file>.today" at most once a minute. The device
++// identifiers are the ones the evaluation-key store already holds, and the
++// set is dropped at midnight. A restart resumes today's lookup total from
++// "<file>.today"; its device count starts over.
++
++import Foundation
++
++actor UsageStats {
++    private let file: URL?
++    /// Days since the epoch, UTC; compared on every record, so it stays cheap.
++    private var dayIndex: Int
++    /// "YYYY-MM-DD" (UTC) for `dayIndex`, formatted only when the day changes.
++    private var day: String
++    private var lookups = 0
++    private var devices = Set<String>()
++    private var lastSnapshot = Date.distantPast
++
++    init(file: URL?) {
++        self.file = file
++        let now = Date.now
++        dayIndex = Self.dayIndex(now)
++        day = Self.dayString(dayIndex)
++        if let file, let text = try? String(contentsOf: file.appendingPathExtension("today"), encoding: .utf8),
++           text.hasPrefix("\(day) lookups=")
++        {
++            lookups = Int(text.dropFirst("\(day) lookups=".count).prefix { $0.isNumber }) ?? 0
++        }
++    }
++
++    private static func dayIndex(_ date: Date) -> Int {
++        Int(floor(date.timeIntervalSince1970 / 86400))
++    }
++
++    private static func dayString(_ dayIndex: Int) -> String {
++        let formatter = ISO8601DateFormatter()
++        formatter.formatOptions = [.withFullDate]
++        return formatter.string(from: Date(timeIntervalSince1970: Double(dayIndex) * 86400))
++    }
++
++    func record(device: String, lookups count: Int, at date: Date = .now) {
++        guard count > 0 else { return }
++        let index = Self.dayIndex(date)
++        if index != dayIndex {
++            append("\(day) lookups=\(lookups) devices=\(devices.count)\n")
++            dayIndex = index
++            day = Self.dayString(index)
++            lookups = 0
++            devices.removeAll(keepingCapacity: true)
++        }
++        lookups += count
++        if !device.isEmpty { devices.insert(device) }
++        if date.timeIntervalSince(lastSnapshot) >= 60, let file {
++            lastSnapshot = date
++            try? Data("\(day) lookups=\(lookups) devices=\(devices.count)\n".utf8)
++                .write(to: file.appendingPathExtension("today"), options: .atomic)
++        }
++    }
++
++    private func append(_ line: String) {
++        guard let file else { return }
++        if let handle = try? FileHandle(forWritingTo: file) {
++            handle.seekToEndOfFile()
++            handle.write(Data(line.utf8))
++            try? handle.close()
++        } else {
++            try? Data(line.utf8).write(to: file)
++        }
++    }
++}
+diff --git a/Sources/PIRService/main.swift b/Sources/PIRService/main.swift
+index 2cdc1ea..4f201e8 100644
+--- a/Sources/PIRService/main.swift
++++ b/Sources/PIRService/main.swift
+@@ -25,17 +25,39 @@ struct ServerCommand: AsyncParsableCommand {
+ 
+     @Option var hostname: String = "127.0.0.1"
+     @Option var port: Int = 8080
++    /// wDNS: a directory of issuer keys (see PrivacyPassState).
++    @Option var issuerKeys: String?
++    /// wDNS: where evaluation keys are kept (EvaluationKeyStore); a
++    /// temporary directory without it.
++    @Option var evaluationKeys: String?
++    /// wDNS: seconds an evaluation key is kept after its last use.
++    @Option var evaluationKeyLifetime: Int = 14 * 24 * 3600
++    /// wDNS: the most evaluation keys may take on disk, in bytes; 0 to leave 15% of the disk free.
++    @Option var evaluationKeyMaxBytes: UInt64 = 0
++    /// wDNS: the other nodes, a file autoscale.py writes (PIRPool).
++    @Option var pool: String?
++    /// wDNS: where each day's lookup and device totals go (UsageStats).
++    @Option var usageFile: String?
+     @Argument var configFile: String
+ 
+     func run() async throws {
+         let usecaseStore = UsecaseStore()
+-        let privacyPassState = try PrivacyPassState()
++        let pool = PIRPool(file: self.pool.map { URL(fileURLWithPath: $0) })
++        let privacyPassState = try PrivacyPassState(
++            keyDirectory: issuerKeys.map { URL(fileURLWithPath: $0) },
++            pool: pool)
+         let reportStore = ReportStore()
+ 
+         let app = try await buildApplication(
+             configuration: .init(address: .hostname(hostname, port: port)),
+             usecaseStore: usecaseStore,
+             privacyPassState: privacyPassState,
++            evaluationKeyStore: EvaluationKeyStore(
++                directory: evaluationKeys.map { URL(fileURLWithPath: $0) },
++                lifetime: .seconds(evaluationKeyLifetime),
++                maxBytes: evaluationKeyMaxBytes == 0 ? nil : evaluationKeyMaxBytes),
++            usage: UsageStats(file: usageFile.map { URL(fileURLWithPath: $0) }),
++            pool: pool,
+             reportStore: reportStore)
+ 
+         let reloadService = ReloadService(
+@@ -43,7 +65,8 @@ struct ServerCommand: AsyncParsableCommand {
+             usecaseStore: usecaseStore,
+             privacyPassState: privacyPassState,
+             reportStore: reportStore,
+-            logger: app.logger)
++            logger: app.logger,
++            pool: pool)
+ 
+         try await reloadService.reloadConfiguration()
+ 
+diff --git a/Sources/PrivacyPass/NonceStoring.swift b/Sources/PrivacyPass/NonceStoring.swift
+index 36401a0..01b121c 100644
+--- a/Sources/PrivacyPass/NonceStoring.swift
++++ b/Sources/PrivacyPass/NonceStoring.swift
+@@ -46,17 +46,42 @@ public extension NonceStoring {
+ ///
+ /// - Warning: The in memory set of used nonces will keep growing, because there is no garbage collection of old nonces.
+ public actor InMemoryNonceStore: NonceStoring {
+-    private var nonces: Set<[UInt8]>
++    /// A 32-byte nonce as four words, stored without a heap allocation.
++    private struct Nonce32: Hashable {
++        let a, b, c, d: UInt64
++
++        init?(_ bytes: [UInt8]) {
++            guard bytes.count == 32 else { return nil }
++            (a, b, c, d) = bytes.withUnsafeBytes { raw in
++                (
++                    raw.loadUnaligned(fromByteOffset: 0, as: UInt64.self),
++                    raw.loadUnaligned(fromByteOffset: 8, as: UInt64.self),
++                    raw.loadUnaligned(fromByteOffset: 16, as: UInt64.self),
++                    raw.loadUnaligned(fromByteOffset: 24, as: UInt64.self))
++            }
++        }
++    }
++
++    private var nonces: Set<Nonce32>
++    /// Nonces that aren't 32 bytes.
++    private var otherNonces: Set<[UInt8]>
+ 
+     public init() {
+         self.nonces = []
++        self.otherNonces = []
+     }
+ 
+     public func definitelyContains(nonce: [UInt8]) async throws -> Bool {
+-        nonces.contains(nonce)
++        if let nonce32 = Nonce32(nonce) {
++            return nonces.contains(nonce32)
++        }
++        return otherNonces.contains(nonce)
+     }
+ 
+     public func insert(nonce: [UInt8]) async throws -> Bool {
+-        nonces.insert(nonce).inserted
++        if let nonce32 = Nonce32(nonce) {
++            return nonces.insert(nonce32).inserted
++        }
++        return otherNonces.insert(nonce).inserted
+     }
+ }
+diff --git a/Sources/PrivacyPass/PublicKey.swift b/Sources/PrivacyPass/PublicKey.swift
+index 3995207..daef984 100644
+--- a/Sources/PrivacyPass/PublicKey.swift
++++ b/Sources/PrivacyPass/PublicKey.swift
+@@ -80,6 +80,13 @@ public struct PublicKey: Sendable {
+         self.init(publicKey: backing)
+     }
+ 
++    /// wDNS: load a public key from the PEM `openssl pkey -pubout` writes, for a node that only verifies tokens.
++    public init(pemRepresentation pem: String) throws {
++        try self.init(publicKey: BackingPublicKey(
++            pemRepresentation: pem,
++            parameters: .RSABSSA_SHA384_PSS_Deterministic))
++    }
++
+     private static func spki(backing: BackingPublicKey) throws -> [UInt8] {
+         let bytes = Array(backing.derRepresentation)
+         let rootNode = try DER.parse(bytes)
+diff --git a/Tests/PIRServiceTests/EvaluationKeyStoreTests.swift b/Tests/PIRServiceTests/EvaluationKeyStoreTests.swift
+new file mode 100644
+index 0000000..eeeaad1
+--- /dev/null
++++ b/Tests/PIRServiceTests/EvaluationKeyStoreTests.swift
+@@ -0,0 +1,256 @@
++// wDNS: evaluation keys on disk (EvaluationKeyStore).
++
++import Foundation
++import HomomorphicEncryptionProtobuf
++import PrivateInformationRetrievalProtobuf
++@testable import PIRService
++import Testing
++
++struct EvaluationKeyStoreTests {
++    let key = Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey.with { key in
++        key.metadata.timestamp = 1
++        key.metadata.identifier = Data("config".utf8)
++    }
++    let hour = 3600.0
++
++    private func temporaryDirectory() -> URL {
++        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++    }
++
++    /// Every file under the directory, by path.
++    private func files(_ directory: URL) -> [URL] {
++        let all = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey])
++        return (all?.allObjects as? [URL] ?? []).filter {
++            (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
++        }
++    }
++
++    private func evictions(_ directory: URL) -> String? {
++        try? String(contentsOf: directory.appendingPathComponent("evictions"), encoding: .utf8)
++    }
++
++    @Test
++    func keysOutliveAStoreAndExpireAfterTheirLastUse() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory, lifetime: .seconds(10 * 3600))
++        try store.set(key, for: "device/config")
++        let start = Date.now
++
++        // A restarted service finds the key, and the use renews it (uses are recorded hourly).
++        let restarted = EvaluationKeyStore(directory: directory, lifetime: .seconds(10 * 3600))
++        #expect(try restarted.get("device/config", now: start.addingTimeInterval(2 * hour)) == key)
++        // Renewed at 2h, so it's alive at 11h, though uploaded 11h ago.
++        #expect(try restarted.get("device/config", now: start.addingTimeInterval(11 * hour)) == key)
++        #expect(try restarted.get("other/config") == nil)
++
++        // Unused past its lifetime, it's gone, and the sweep deletes it.
++        #expect(try restarted.get("device/config", now: start.addingTimeInterval(30 * hour)) == nil)
++        restarted.sweep(now: start.addingTimeInterval(30 * hour))
++        #expect(files(directory).isEmpty)
++    }
++
++    @Test
++    func timestampReadsTheSidecarAndExpiresLikeTheKey() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory, lifetime: .seconds(10 * 3600))
++        try store.set(key, for: "device/config")
++        let start = Date.now
++        // The key and its sidecar.
++        #expect(files(directory).count == 2)
++
++        #expect(try store.timestamp(for: "device/config", now: start) == 1)
++        #expect(try store.timestamp(for: "other/config", now: start) == nil)
++        #expect(try store.timestamp(for: "device/config", now: start.addingTimeInterval(11 * hour)) == nil)
++    }
++
++    @Test
++    func timestampFallsBackToTheKeyWithoutASidecar() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory)
++        try store.set(key, for: "device/config")
++        // Keys stored before sidecars have none.
++        for file in files(directory) where file.pathExtension == "ts"
++        {
++            try FileManager.default.removeItem(at: file)
++        }
++
++        #expect(try store.timestamp(for: "device/config") == 1)
++    }
++
++    @Test
++    func sweepRemovesExpiredSidecarsAndOrphans() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory, lifetime: .seconds(10 * 3600))
++        try store.set(key, for: "old/config")
++        try store.set(key, for: "fresh/config")
++        let start = Date.now
++        // Renews "fresh" only; "old" stays at its upload time.
++        #expect(try store.get("fresh/config", now: start.addingTimeInterval(9 * hour)) == key)
++        // A timestamp whose key is gone.
++        let partition = files(directory)[0].deletingLastPathComponent()
++        try Data(repeating: 0, count: 8).write(to: partition.appendingPathComponent("orphan.ts"))
++
++        store.sweep(now: start.addingTimeInterval(11 * hour))
++
++        // Only the fresh key and its sidecar remain.
++        #expect(files(directory).count == 2)
++        #expect(try store.timestamp(for: "fresh/config", now: start.addingTimeInterval(11 * hour)) == 1)
++        #expect(try store.timestamp(for: "old/config", now: start.addingTimeInterval(11 * hour)) == nil)
++    }
++
++    @Test
++    func cachedKeysExpireWithTheirLifetime() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory, lifetime: .seconds(10 * 3600))
++        try store.set(key, for: "device/config")
++        let start = Date.now
++        // Served from the cache, which holds the key since the upload.
++        #expect(try store.get("device/config", now: start) == key)
++        #expect(try store.get("device/config", now: start.addingTimeInterval(11 * hour)) == nil)
++    }
++
++    @Test
++    func retiredKeysLastADay() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory)
++        try store.set(key, for: "used/config")
++        try store.set(key, for: "unused/config")
++        let start = Date.now
++        store.retire("used/config", now: start)
++
++        store.sweep(now: start.addingTimeInterval(23 * hour))
++        // A used key keeps no sidecar, and a retry still finds it.
++        #expect(files(directory).count == 3)
++        #expect(try store.get("used/config", now: start.addingTimeInterval(23 * hour)) == key)
++        #expect(try store.timestamp(for: "used/config", now: start.addingTimeInterval(23 * hour)) == 1)
++        store.sweep(now: start.addingTimeInterval(25 * hour))
++        #expect(try store.get("used/config", now: start.addingTimeInterval(25 * hour)) == nil)
++        #expect(try store.get("unused/config", now: start.addingTimeInterval(25 * hour)) == key)
++        #expect(files(directory).count == 2)
++    }
++
++    @Test
++    func setReplacesACachedKey() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory)
++        try store.set(key, for: "device/config")
++        #expect(try store.get("device/config") == key)
++
++        let updated = Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey.with { updated in
++            updated.metadata.timestamp = 2
++            updated.metadata.identifier = Data("config".utf8)
++        }
++        try store.set(updated, for: "device/config")
++        #expect(try store.get("device/config") == updated)
++        #expect(try store.timestamp(for: "device/config") == 2)
++    }
++
++    @Test
++    func overTheLimitUsedKeysGoBeforeLiveOnesAndLiveOnesAreCounted() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let bytes = try UInt64((key.serializedBytes() as [UInt8]).count)
++        let start = Date.now
++        // Room for the two live keys and their sidecars, and not for a used one.
++        let store = EvaluationKeyStore(directory: directory, maxBytes: 2 * (bytes + 8))
++        try store.set(key, for: "old/config")
++        try store.set(key, for: "used/config")
++        try store.set(key, for: "new/config")
++        // "old" is the oldest file of all: by age alone it would go first.
++        try setAge(3 * hour, of: "old/config", in: directory)
++        store.retire("used/config", now: start)
++
++        #expect(store.sweep(now: start) == 0)
++        #expect(try store.get("used/config", now: start) == nil)
++        #expect(try store.timestamp(for: "old/config", now: start) == 1)
++        #expect(try store.timestamp(for: "new/config", now: start) == 1)
++        #expect(evictions(directory) == nil)
++
++        // One live key has to go: the one unused longest. timestamp(for:) just renewed both, so age it again.
++        try setAge(3 * hour, of: "old/config", in: directory)
++        let smaller = EvaluationKeyStore(directory: directory, maxBytes: bytes + 8)
++        #expect(smaller.sweep(now: start) == 1)
++        #expect(try smaller.get("old/config", now: start) == nil)
++        #expect(try smaller.get("new/config", now: start) == key)
++        #expect(evictions(directory) == "1 \(Int(start.timeIntervalSince1970))\n")
++        // The count adds up over sweeps.
++        let none = EvaluationKeyStore(directory: directory, maxBytes: 0)
++        #expect(none.sweep(now: start) == 1)
++        #expect(evictions(directory)?.hasPrefix("2 ") == true)
++    }
++
++    private func setAge(_ age: TimeInterval, of name: String, in directory: URL) throws {
++        let id = EvaluationKeyStore.id(name)
++        let file = directory.appendingPathComponent("live/\(id.prefix(2))/\(id)")
++        try FileManager.default.setAttributes([.modificationDate: Date.now - age], ofItemAtPath: file.path)
++    }
++
++    @Test
++    func theDefaultLimitComesFromTheDisk() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let gigabyte: UInt64 = 1_000_000_000
++        // A CAX21's disk with 20 GB of other data and 8 GB of keys: keys may grow until 15% is left free.
++        let store = EvaluationKeyStore(directory: directory) { _ in (80 * gigabyte, 52 * gigabyte) }
++        #expect(store.limit(stored: 8 * gigabyte) == 48 * gigabyte)
++        // Other data filled the disk: the keys keep a floor.
++        let full = EvaluationKeyStore(directory: directory) { _ in (80 * gigabyte, 1 * gigabyte) }
++        #expect(full.limit(stored: 2 * gigabyte) == 4 * gigabyte)
++        // An unknown disk evicts nothing, and an explicit limit wins.
++        #expect(EvaluationKeyStore(directory: directory) { _ in nil }.limit(stored: 1) == .max)
++        #expect(EvaluationKeyStore(directory: directory, maxBytes: 5).limit(stored: 1) == 5)
++        // The real disk answers.
++        try store.set(key, for: "a/config")
++        let space = try #require(EvaluationKeyStore.diskSpace(directory))
++        #expect(space.total > space.free && space.free > 0)
++    }
++
++    @Test
++    func keysFromTheFlatDirectoryMove() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
++        let bytes = try Data(key.serializedBytes() as [UInt8])
++        let lifetime = 14 * 24 * hour
++        for (name, age) in [("live/config", hour), ("used/config", lifetime - 12 * hour)] {
++            let file = directory.appendingPathComponent(EvaluationKeyStore.id(name))
++            try bytes.write(to: file)
++            try withUnsafeBytes(of: UInt64(1).littleEndian) { Data($0) }.write(to: file.appendingPathExtension("ts"))
++            try FileManager.default.setAttributes([.modificationDate: Date.now - age], ofItemAtPath: file.path)
++        }
++        let store = EvaluationKeyStore(directory: directory)
++        #expect(try store.timestamp(for: "live/config") == 1)
++        #expect(try store.get("live/config") == key)
++        #expect(try store.get("used/config") == key)
++        // The live key and its sidecar, and the used key.
++        #expect(files(directory).count == 3)
++        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted() == ["live", "used"])
++        // The one that counted as used is gone in a day; the other isn't.
++        store.sweep(now: .now + 26 * hour)
++        #expect(files(directory).count == 2)
++    }
++
++    @Test
++    func handingAKeyOverLeavesItUsedHere() throws {
++        let directory = temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let store = EvaluationKeyStore(directory: directory)
++        try store.set(key, for: "device/config")
++        let id = EvaluationKeyStore.id("device/config")
++        let bytes = try Data(key.serializedBytes() as [UInt8])
++        #expect(store.handOver(id: id) == bytes)
++        // A second request at the same moment gets it too; the sidecar is gone with the live key.
++        #expect(store.handOver(id: id) == bytes)
++        #expect(files(directory).count == 1)
++        #expect(store.handOver(id: String(repeating: "0", count: 64)) == nil)
++        // A peer can't name anything but a key.
++        #expect(store.handOver(id: "../../issuer-keys/a.pem") == nil)
++    }
++}
+diff --git a/Tests/PIRServiceTests/InlineEvaluationKeyTests.swift b/Tests/PIRServiceTests/InlineEvaluationKeyTests.swift
+new file mode 100644
+index 0000000..8d613f8
+--- /dev/null
++++ b/Tests/PIRServiceTests/InlineEvaluationKeyTests.swift
+@@ -0,0 +1,106 @@
++// Copyright 2026 Apple Inc. and the Swift Homomorphic Encryption project authors
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//     http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++import Foundation
++import HomomorphicEncryption
++import HomomorphicEncryptionProtobuf
++import Hummingbird
++import HummingbirdTesting
++@testable import PIRService
++@testable import PIRServiceTesting
++import PrivateInformationRetrieval
++import PrivateInformationRetrievalProtobuf
++import Testing
++import Util
++
++struct InlineEvaluationKeyTests {
++    typealias Client = MulPirClient<Bfv<UInt32>>
++
++    @Test
++    func batchSharingOneInlineKey() async throws {
++        let usecaseStore = UsecaseStore()
++        try await usecaseStore.set(name: "test", usecase: ExampleUsecase.repeatedShardConfig)
++        let app = try await buildApplication(usecaseStore: usecaseStore)
++        try await app.test(.live) { client in // swiftlint:disable:this closure_body_length
++            var pirClient = PIRClient<Client>(connection: client)
++            let keyStatus = try await pirClient.fetchKeyStatus(for: "test")
++            let configuration = try #require(pirClient.configCache["test"])
++            let config = configuration.config
++
++            let context = try Context<Client.Scheme>(encryptionParameters: config.encryptionParameters.native())
++            let secretKey = try context.generateSecretKey()
++            let metadata = Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKeyMetadata.with { metadata in
++                metadata.timestamp = UInt64(Date.now.timeIntervalSince1970)
++                metadata.identifier = config.evaluationKeyConfigHash
++            }
++            let evaluationKey = try Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey.with { key in
++                key.metadata = metadata
++                key.evaluationKey = try context
++                    .generateEvaluationKey(config: keyStatus.keyConfig.native(), using: secretKey)
++                    .serialize()
++                    .proto()
++            }
++
++            // Two keywords in different shards, as when one lookup needs two shards.
++            let first = KeywordValuePair.Keyword("23".utf8)
++            let firstShard = try config.shardIndex(for: first)
++            let second = try #require(try (0..<100)
++                .map { KeywordValuePair.Keyword(String($0).utf8) }
++                .first { try config.shardIndex(for: $0) != firstShard })
++            let keywords = [first, second]
++
++            let keywordClients = try keywords.map { keyword in
++                let shardConfig = try config.shardConfig(shardIndex: config.shardIndex(for: keyword))
++                return try KeywordPirClient<Client>(
++                    keywordParameter: config.keywordPirParams.nativeWithSymmetricPirClientConfig(),
++                    pirParameter: shardConfig.native(
++                        batchSize: Int(config.batchSize),
++                        evaluationKeyConfig: EvaluationKeyConfig()),
++                    context: context)
++            }
++
++            var requests = Apple_SwiftHomomorphicEncryption_Api_Pir_V1_Requests()
++            for (index, (keyword, keywordClient)) in zip(keywords, keywordClients).enumerated() {
++                let query = try keywordClient.generateQuery(at: keyword, using: secretKey)
++                let pirRequest = try Apple_SwiftHomomorphicEncryption_Api_Pir_V1_PIRRequest.with { pirRequest in
++                    pirRequest.shardIndex = try UInt32(config.shardIndex(for: keyword))
++                    pirRequest.query = try query.proto()
++                    pirRequest.evaluationKeyMetadata = metadata
++                    pirRequest.configurationHash = configuration.configurationId
++                    if index == 0 {
++                        pirRequest.evaluationKey = evaluationKey
++                    }
++                }
++                requests.requests.append(.with { request in
++                    request.usecase = "test"
++                    request.pirRequest = pirRequest
++                })
++            }
++
++            let responses: Apple_SwiftHomomorphicEncryption_Api_Pir_V1_Responses = try await pirClient.post(
++                path: "/queries",
++                body: requests)
++
++            let values = try zip(zip(keywords, keywordClients), responses.responses).map { pair, response in
++                let (keyword, keywordClient) = pair
++                return try keywordClient.decrypt(
++                    response: response.pirResponse.native(context: context),
++                    at: keyword,
++                    using: secretKey)
++            }
++
++            #expect(values == keywords.map(Optional.init))
++        }
++    }
++}
+diff --git a/Tests/PIRServiceTests/PIRPoolTests.swift b/Tests/PIRServiceTests/PIRPoolTests.swift
+new file mode 100644
+index 0000000..a42044b
+--- /dev/null
++++ b/Tests/PIRServiceTests/PIRPoolTests.swift
+@@ -0,0 +1,221 @@
++// wDNS: a primary and a replica over real HTTP (PIRPool).
++
++import AsyncHTTPClient
++import Foundation
++import HomomorphicEncryption
++import HomomorphicEncryptionProtobuf
++import HTTPTypes
++import Hummingbird
++import HummingbirdTesting
++import NIOCore
++@testable import PIRService
++import PIRServiceTesting
++import PrivacyPass
++import PrivateInformationRetrieval
++import PrivateInformationRetrievalProtobuf
++import Testing
++
++struct PIRPoolTests {
++    let secret = "pool-secret"
++
++    private func temporaryDirectory() throws -> URL {
++        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
++        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
++        return url
++    }
++
++    private func key(_ timestamp: UInt64) -> EvaluationKeyStore.Key {
++        .with { key in
++            key.metadata.timestamp = timestamp
++            key.metadata.identifier = Data("config".utf8)
++        }
++    }
++
++    private func pool(_ peers: [String]) -> PIRPool {
++        PIRPool(configuration: .init(secret: secret, primary: nil, peers: peers))
++    }
++
++    private func url(_ client: some TestClientProtocol) throws -> String {
++        "http://localhost:\(try #require(client.port))"
++    }
++
++    @Test
++    func aKeyUploadedToAnotherNodeIsFetchedOnce() async throws {
++        let (origin, here) = (EvaluationKeyStore(), EvaluationKeyStore())
++        let originPool = PIRPool(configuration: .init(secret: secret, primary: nil, peers: []))
++        let app = try await buildApplication(evaluationKeyStore: origin, pool: originPool)
++        try origin.set(key(7), for: "device/config")
++        try await app.test(.live) { client in
++            let peer = try url(client)
++            // A peer that's down doesn't matter.
++            let pool = PIRPool(configuration: .init(
++                secret: secret, primary: peer, peers: ["http://127.0.0.1:1", peer]))
++            #expect(try await pool.key(for: "device/config", into: here) == key(7))
++            #expect(try here.get("device/config") == key(7))
++            #expect(try await pool.key(for: "unknown/config", into: here) == nil)
++
++            let stranger = PIRPool(configuration: .init(secret: "wrong", primary: peer, peers: [peer]))
++            try origin.set(key(8), for: "other/config")
++            #expect(try await stranger.key(for: "other/config", into: here) == nil)
++        }
++    }
++
++    @Test
++    func theKeyAQueryNamesWinsOverOlderOnes() async throws {
++        let stores = [EvaluationKeyStore(), EvaluationKeyStore(), EvaluationKeyStore()]
++        let peers = [stores[1], stores[2]]
++        try stores[0].set(key(1), for: "device/config")
++        try peers[0].set(key(2), for: "device/config")
++        try peers[1].set(key(3), for: "device/config")
++        let first = try await buildApplication(evaluationKeyStore: peers[0], pool: pool([]))
++        let second = try await buildApplication(evaluationKeyStore: peers[1], pool: pool([]))
++        try await first.test(.live) { one in
++            try await second.test(.live) { two in
++                let here = try pool([url(one), url(two)])
++                #expect(try await here.key(for: "device/config", into: stores[0]) == key(3))
++                #expect(try await here.key(for: "device/config", madeAt: 2, into: stores[0]) == key(2))
++                #expect(try stores[0].get("device/config") == key(3), "an older key replaced a newer one")
++            }
++        }
++    }
++
++    /// Sends key uploads to one node and everything else to another, as when a device moves in between.
++    private struct Moving: TestClientProtocol {
++        let port: Int? = nil
++        let keys: any TestClientProtocol
++        let rest: any TestClientProtocol
++
++        func executeRequest(
++            uri: String, method: HTTPRequest.Method, headers: HTTPFields, body: ByteBuffer?) async throws -> TestResponse
++        {
++            try await (uri == "/key" ? keys : rest).executeRequest(uri: uri, method: method, headers: headers, body: body)
++        }
++    }
++
++    @Test
++    func aDeviceThatComesBackIsAnsweredWithItsNewKey() async throws {
++        let usecaseStore = UsecaseStore()
++        try await usecaseStore.set(name: "test", usecase: ExampleUsecase.hundred)
++        let away = try await buildApplication(
++            usecaseStore: usecaseStore, pool: pool([]))
++        try await away.test(.live) { away in
++            let home = try await buildApplication(
++                usecaseStore: usecaseStore, pool: pool([url(away)]))
++            try await home.test(.live) { home in
++                let device = UUID()
++                var before = PIRClient<MulPirClient<Bfv<UInt32>>>(connection: home, userID: device, platform: .iOS27_3)
++                #expect(try await before.request(keyword: "23") == "23")
++                try await Task.sleep(for: .seconds(1.1)) // keys are dated by the second
++                var after = PIRClient<MulPirClient<Bfv<UInt32>>>(
++                    connection: Moving(keys: away, rest: home), userID: device, platform: .iOS27_3)
++                #expect(try await after.request(keyword: "42") == "42")
++            }
++        }
++    }
++
++    @Test
++    func aTokenIsSpentOnceAcrossThePool() async throws {
++        let directory = try temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let (privateKeys, publicKeys) = (directory.appendingPathComponent("private"), directory.appendingPathComponent("public"))
++        try FileManager.default.createDirectory(at: publicKeys, withIntermediateDirectories: true)
++
++        let primaryPool = PIRPool(configuration: .init(secret: secret, primary: nil, peers: []))
++        let primary = try PrivacyPassState(keyDirectory: privateKeys, pool: primaryPool)
++        let name = try #require(await primary.keyNames.first)
++        // What autoscale.py gives a replica: public keys only.
++        let openssl = Process()
++        openssl.executableURL = URL(fileURLWithPath: "/usr/bin/env")
++        openssl.arguments = ["openssl", "pkey", "-in", privateKeys.appendingPathComponent(name).path, "-pubout",
++                             "-out", publicKeys.appendingPathComponent(name).path]
++        try openssl.run()
++        openssl.waitUntilExit()
++        #expect(openssl.terminationStatus == 0)
++
++        let issuer = try #require(await primary.issuer)
++        let app = try await buildApplication(privacyPassState: primary, pool: primaryPool)
++        try await app.test(.live) { client in
++            let base = try url(client)
++            let replicas = try (0..<2).map { _ in
++                try PrivacyPassState(
++                    keyDirectory: publicKeys,
++                    pool: PIRPool(configuration: .init(secret: secret, primary: base, peers: [base])))
++            }
++            for replica in replicas {
++                #expect(await replica.issuer == nil)
++                #expect(await replica.keyNames == [name])
++            }
++            func token() throws -> Token {
++                let challenge = try TokenChallenge(tokenType: TokenTypeBlindRSA, issuer: "test")
++                let prepared = try issuer.publicKey.request(challenge: challenge)
++                return try prepared.finalize(response: issuer.issue(request: prepared.tokenRequest))
++            }
++            func redeem(_ token: Token, at state: PrivacyPassState) async throws -> Bool {
++                try await #require(state.verifiers[issuer.truncatedTokenKeyId]).verify(token: token)
++            }
++            // Spent on a replica: refused by it, by the other one, and by the primary.
++            let first = try token()
++            #expect(try await redeem(first, at: replicas[0]))
++            #expect(try await !redeem(first, at: replicas[0]))
++            #expect(try await !redeem(first, at: replicas[1]))
++            #expect(try await !redeem(first, at: primary))
++            // Spent on the primary: refused by a replica.
++            let second = try token()
++            #expect(try await redeem(second, at: primary))
++            #expect(try await !redeem(second, at: replicas[0]))
++            // Concurrently on every node, one wins.
++            let third = try token()
++            let wins = try await withThrowingTaskGroup(of: Bool.self) { group in
++                for state in replicas + [primary] {
++                    group.addTask { try await redeem(third, at: state) }
++                }
++                return try await group.reduce(0) { $0 + ($1 ? 1 : 0) }
++            }
++            #expect(wins == 1)
++            // Without the primary's word, a replica refuses.
++            let cut = try PrivacyPassState(
++                keyDirectory: publicKeys,
++                pool: PIRPool(configuration: .init(secret: secret, primary: "http://127.0.0.1:1", peers: [])))
++            await #expect(throws: (any Error).self) { try await redeem(token(), at: cut) }
++        }
++    }
++
++    @Test
++    func internalRoutesNeedThePoolSecretAndAPool() async throws {
++        let body = ByteBuffer(string: String(repeating: "0", count: 64))
++        let pool = PIRPool(configuration: .init(secret: secret, primary: nil, peers: []))
++        for (pool, token, expected) in [
++            (PIRPool(), secret, HTTPResponse.Status.notFound),
++            (pool, "wrong", .notFound),
++            (pool, secret, .notFound), // the right secret, and no such key
++        ] {
++            let app = try await buildApplication(pool: pool)
++            try await app.test(.live) { client in
++                try await client.execute(
++                    uri: "/internal/key", method: .post, headers: [.authorization: "Bearer \(token)"], body: body)
++                { #expect($0.status == expected) }
++                // Nothing served yet.
++                try await client.execute(uri: "/internal/ready", method: .get) {
++                    #expect($0.status == .serviceUnavailable)
++                }
++            }
++        }
++    }
++
++    @Test
++    func aBrokenPoolFileKeepsTheLastConfiguration() throws {
++        let directory = try temporaryDirectory()
++        defer { try? FileManager.default.removeItem(at: directory) }
++        let file = directory.appendingPathComponent("pir.json")
++        #expect(PIRPool(file: file).configuration == nil)
++        try Data(#"{"secret": "s", "primary": "http://10.0.0.2:8080", "peers": []}"#.utf8).write(to: file)
++        let pool = PIRPool(file: file)
++        #expect(pool.isReplica)
++        try Data("{".utf8).write(to: file)
++        pool.reload()
++        #expect(pool.isReplica)
++        try FileManager.default.removeItem(at: file)
++        pool.reload()
++        #expect(pool.configuration == nil)
++    }
++}
+diff --git a/Tests/PIRServiceTests/PIRServiceControllerTests.swift b/Tests/PIRServiceTests/PIRServiceControllerTests.swift
+index cd1c7dd..2847917 100644
+--- a/Tests/PIRServiceTests/PIRServiceControllerTests.swift
++++ b/Tests/PIRServiceTests/PIRServiceControllerTests.swift
+@@ -47,7 +47,7 @@ struct PIRServiceControllerTests {
+ 
+     @Test
+     func keyUpload() async throws {
+-        let evaluationKeyStore = MemoryPersistDriver()
++        let evaluationKeyStore = EvaluationKeyStore()
+         let app = try await buildApplication(evaluationKeyStore: evaluationKeyStore)
+         let user = UserIdentifier()
+ 
+@@ -69,10 +69,7 @@ struct PIRServiceControllerTests {
+ 
+             // make sure the evaluation key was persisted
+             let persistKey = PIRServiceController.persistKey(user: user, configHash: evalKeyMetadata.identifier)
+-            let storedKey = try await evaluationKeyStore.get(
+-                key: persistKey,
+-                as: Protobuf<Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey>.self)
+-            #expect(storedKey?.message == evalKey)
++            #expect(try evaluationKeyStore.get(persistKey) == evalKey)
+         }
+     }
+ 
+@@ -251,6 +248,35 @@ struct PIRServiceControllerTests {
+         }
+     }
+ 
++    @Test
++    func outOfRangeShardIndexIsBadRequest() async throws {
++        let usecaseStore = UsecaseStore()
++        let exampleUsecase = ExampleUsecase.hundred
++        try await usecaseStore.set(name: "test", usecase: exampleUsecase)
++        let app = try await buildApplication(usecaseStore: usecaseStore)
++        let user = UserIdentifier()
++        let configId = try exampleUsecase.config().configID
++
++        // The usecase has one shard, so index 1 is out of range. The inline evaluation key skips the store.
++        let requests = Apple_SwiftHomomorphicEncryption_Api_Pir_V1_Requests.with { requests in
++            requests.requests = [Apple_SwiftHomomorphicEncryption_Api_Pir_V1_Request.with { request in
++                request.usecase = "test"
++                request.pirRequest = Apple_SwiftHomomorphicEncryption_Api_Pir_V1_PIRRequest.with { pirRequest in
++                    pirRequest.shardIndex = 1
++                    pirRequest.configurationHash = Data(configId)
++                    pirRequest.evaluationKey = Apple_SwiftHomomorphicEncryption_Api_Shared_V1_EvaluationKey()
++                }
++            }]
++        }
++        try await app.test(.live) { client in
++            try await client.execute(uri: "/queries", userIdentifier: user, message: requests) { response in
++                #expect(response.status == .badRequest)
++                let errorMessage = try JSONDecoder().decode(ErrorMessage.self, from: response.body)
++                #expect(errorMessage.error.message == "Invalid shard index: 1")
++            }
++        }
++    }
++
+     @Test
+     func configFetchWithUnknownUsecase() async throws {
+         let usecaseStore = UsecaseStore()
+diff --git a/Tests/PIRServiceTests/PIRServiceTests.swift b/Tests/PIRServiceTests/PIRServiceTests.swift
+index a7123cb..5131c8e 100644
+--- a/Tests/PIRServiceTests/PIRServiceTests.swift
++++ b/Tests/PIRServiceTests/PIRServiceTests.swift
+@@ -95,6 +95,27 @@ struct PIRServiceTests {
+         }
+     }
+ 
++    /// wDNS: from iOS 27.3 a key answers one lookup; before, a device keeps using its key.
++    @Test
++    func usedKeysExpireOnlyWhereTheyAreSingleUse() async throws {
++        for (platform, kept) in [(Platform.iOS27_3, false), (.iOS18_2, true)] {
++            let usecaseStore = UsecaseStore()
++            try await usecaseStore.set(name: "test", usecase: ExampleUsecase.hundred)
++            let store = EvaluationKeyStore()
++            defer { try? FileManager.default.removeItem(at: store.directory) }
++            let app = try await buildApplication(usecaseStore: usecaseStore, evaluationKeyStore: store)
++            try await app.test(.live) { client in
++                var pirClient = PIRClient<MulPirClient<Bfv<UInt32>>>(connection: client, platform: platform)
++                let result = try await pirClient.request(keyword: "23")
++                #expect(result == "23")
++            }
++            store.sweep(now: .now.addingTimeInterval(2 * 24 * 3600))
++            let files = FileManager.default.enumerator(at: store.directory, includingPropertiesForKeys: nil)
++            let keys = (files?.allObjects as? [URL] ?? []).filter { EvaluationKeyStore.isID($0.lastPathComponent) }
++            #expect(keys.isEmpty == !kept)
++        }
++    }
++
+     @Test
+     func routingToDifferentVersion() async throws {
+         let usecaseStore = UsecaseStore()
+diff --git a/Tests/PrivacyPassTests/InMemoryNonceStoreTests.swift b/Tests/PrivacyPassTests/InMemoryNonceStoreTests.swift
+new file mode 100644
+index 0000000..15286a8
+--- /dev/null
++++ b/Tests/PrivacyPassTests/InMemoryNonceStoreTests.swift
+@@ -0,0 +1,24 @@
++import PrivacyPass
++import Testing
++
++struct InMemoryNonceStoreTests {
++    @Test
++    func insertsEachNonceOnce() async throws {
++        let store = InMemoryNonceStore()
++        // 32 bytes is the compact representation; other lengths use the fallback.
++        let nonce32 = [UInt8](repeating: 7, count: 32)
++        let other = [UInt8](repeating: 9, count: 16)
++
++        #expect(try await store.definitelyContains(nonce: nonce32) == false)
++        #expect(try await store.insert(nonce: nonce32) == true)
++        #expect(try await store.insert(nonce: nonce32) == false)
++        #expect(try await store.definitelyContains(nonce: nonce32) == true)
++
++        #expect(try await store.insert(nonce: other) == true)
++        #expect(try await store.insert(nonce: other) == false)
++        #expect(try await store.definitelyContains(nonce: other) == true)
++
++        // Same bytes at another length are a different nonce.
++        #expect(try await store.definitelyContains(nonce: [UInt8](repeating: 7, count: 31)) == false)
++    }
++}

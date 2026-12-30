@@ -1,0 +1,52 @@
+# wdns-hosted: the hosted resolver (plain DNS, DoT and DoH) and its portal
+# API, with the wdns CLI that builds multi.bin. Build context: the repository
+# root. .dockerignore must also allow server/hosted and catalog/*.json.
+#   docker build -f server/deploy/Dockerfile.hosted -t wdns-hosted .
+
+FROM rust:1-slim-bookworm AS build
+# ring and the bundled SQLite compile C: build-essential provides cc and the libc headers.
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+ENV CARGO_TARGET_DIR=/src/target
+# Pre-build dependencies so changes to source, static assets, or catalog/*.json
+# do not recompile third-party crates.
+COPY core/Cargo.toml core/Cargo.lock /src/core/
+COPY core/ffi/Cargo.toml /src/core/ffi/
+COPY core/daemon/Cargo.toml /src/core/daemon/
+COPY core/android/Cargo.toml /src/core/android/
+COPY server/hosted/Cargo.toml server/hosted/Cargo.lock /src/server/hosted/
+RUN mkdir -p core/src/bin core/ffi/src core/daemon/src core/android/src server/hosted/src \
+ && touch core/src/lib.rs core/ffi/src/lib.rs core/daemon/src/lib.rs core/android/src/lib.rs server/hosted/src/lib.rs \
+ && printf 'fn main() {}\n' | tee core/src/bin/wdns.rs core/daemon/src/main.rs server/hosted/src/main.rs >/dev/null \
+ && cargo build --release --locked --manifest-path core/Cargo.toml --bin wdns \
+ && cargo build --release --locked --manifest-path server/hosted/Cargo.toml --bin wdns-hosted \
+ && rm -rf core/src core/ffi/src core/daemon/src core/android/src server/hosted/src \
+    target/release/wdns* target/release/deps/wdns* target/release/deps/libwdns* \
+    target/release/.fingerprint/wdns*
+
+# Build core before catalog/hosted so static or catalog edits reuse wdns too.
+# Touch real sources so Cargo 1.100+ (build-dir layout) never reuses the dummy
+# pre-build artifacts when COPY preserves older host mtimes.
+COPY core /src/core
+RUN find core/src -type f -exec touch {} + \
+ && cargo build --release --locked --manifest-path core/Cargo.toml --bin wdns
+COPY catalog /src/catalog
+COPY server/hosted /src/server/hosted
+RUN find server/hosted/src -type f -exec touch {} + \
+ && cargo build --release --locked --manifest-path server/hosted/Cargo.toml --bin wdns-hosted
+
+FROM debian:bookworm-slim
+# procps: update-lists.sh signals wdns-hosted with pkill. python3: catalog
+# parsing in update-lists.sh and the DNS wire format in check-hosted.sh.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3 procps \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 --no-create-home --home-dir /data --shell /usr/sbin/nologin wdns
+COPY --from=build /src/target/release/wdns /src/target/release/wdns-hosted /usr/local/bin/
+COPY catalog/dns-lists.json catalog/compat-exceptions.json /opt/wdns/
+# Unprivileged, with no capabilities (compose.yaml): Docker publishes host
+# ports 53 and 853 to the container's 5353 and 8853.
+USER wdns
+WORKDIR /data
+EXPOSE 5353/udp 5353/tcp 8853/tcp 8080/tcp
+ENTRYPOINT ["wdns-hosted"]

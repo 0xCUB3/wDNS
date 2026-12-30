@@ -1,0 +1,26 @@
+# A PIR server autoscale.py added: PIRService alone, on the private network
+# only. It has the served databases, the issuer's public keys and the pool's
+# secret (data/pool/pir.json). It can check tokens and never issue them; a
+# token is spent at the primary. autoscale.py copies this to
+# /srv/wdns/compose.yaml there and deletes the server when load falls.
+services:
+  pir:
+    image: wdns-pir
+    restart: unless-stopped
+    oom_score_adj: -300
+    pids_limit: 512
+    stop_grace_period: 30s
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["--evaluation-keys", "/data/evaluation-keys", "--evaluation-key-lifetime", "1209600", "--evaluation-key-max-bytes", "${EVAL_KEYS_MAX_BYTES:-0}", "--usage-file", "/data/usage.log", "--pool", "/data/pool/pir.json", "/data/service-config.json"]
+    environment:
+      LOG_LEVEL: warning
+    volumes: ["./data:/data"]
+    ports: ["${NODE_IPV4}:8080:8080"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }

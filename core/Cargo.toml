@@ -1,0 +1,39 @@
+[workspace]
+# The root package is always a member. Listing "." too would make every path
+# under core a member, which overrides exclude.
+members = ["ffi", "daemon", "android"]
+# gdp-wired's Rust reader (built from proofs/node_modules) is its own crate.
+exclude = ["proofs"]
+
+[package]
+name = "wdns-core"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "Domain-list grammar, matcher snapshot, Apple-format Bloom filter and policy rules for wDNS"
+
+[lib]
+name = "wdns_core"
+
+[[bin]]
+name = "wdns"
+path = "src/bin/wdns.rs"
+
+[dependencies]
+idna = "1.1"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+
+memmap2 = "0.9"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+# ffi.rs catches panics at the C boundary, which needs unwinding.
+panic = "unwind"
+opt-level = 3

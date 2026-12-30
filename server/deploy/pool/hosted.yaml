@@ -1,0 +1,63 @@
+# A wDNS Everywhere server autoscale.py added: DNS over HTTPS (behind Caddy),
+# DNS over TLS and plain DNS, without the portal. wdns-hosted follows the
+# primary over the private network (cluster.rs) and keeps profiles in memory
+# only. autoscale.py copies this to /srv/wdns/compose.yaml there, with the
+# certificate and the cluster secret, and deletes the server when load falls.
+x-common: &common
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  ulimits:
+    nofile: { soft: 65536, hard: 65536 }
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  hosted:
+    <<: *common
+    image: wdns-hosted
+    oom_score_adj: -300
+    pids_limit: 512
+    stop_grace_period: 15s
+    # On the public address: systemd-resolved holds 127.0.0.53:53.
+    ports:
+      - "${PUBLIC_IPV4}:53:5353/udp"
+      - "${PUBLIC_IPV4}:53:5353/tcp"
+      - "${PUBLIC_IPV4}:853:8853/tcp"
+      - "${NODE_IPV4}:8081:8081"
+    environment:
+      WDNS_DATA_DIR: /data
+      WDNS_INDEX_PATH: /data/multi.bin
+      WDNS_HTTP_ADDR: 0.0.0.0:8080
+      WDNS_DNS_ADDR: 0.0.0.0:5353
+      WDNS_DOT_ADDR: 0.0.0.0:8853
+      WDNS_DOT_CERT: /certs/fullchain.pem
+      WDNS_DOT_KEY: /certs/privkey.pem
+      WDNS_DNS_HOST: ${DNS_HOST}
+      WDNS_TRUST_PROXY: "true"
+      WDNS_CACHE_MAX_ENTRIES: "25000"
+      WDNS_CLUSTER_ADDR: 0.0.0.0:8081
+      WDNS_CLUSTER_SECRET_FILE: /data/cluster-secret
+      WDNS_PRIMARY: ${PRIMARY_IPV4}:8081
+      WDNS_NODE_ADDR: ${NODE_IPV4}:8081
+      RUST_LOG: warn
+    volumes: ["./data:/data", "./certs:/certs:ro"]
+
+  caddy:
+    <<: *common
+    image: wdns-caddy
+    pids_limit: 256
+    stop_grace_period: 15s
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["${PUBLIC_IPV4}:80:80", "${PUBLIC_IPV4}:443:443", "${PUBLIC_IPV4}:443:443/udp"]
+    environment:
+      DNS_HOST: ${DNS_HOST}
+      PRIMARY_IPV4: ${PRIMARY_IPV4}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./certs:/certs:ro", "caddy_data:/data", "caddy_config:/config"]
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}
