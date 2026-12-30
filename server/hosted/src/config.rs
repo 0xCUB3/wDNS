@@ -128,6 +128,8 @@ pub struct CatalogEntry {
     pub id: String,
     pub name: String,
     pub flavor: String,
+    #[serde(default)]
+    pub description: String,
     pub maintainer: String,
     pub license: String,
     pub homepage: String,

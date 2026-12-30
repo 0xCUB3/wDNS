@@ -683,6 +683,9 @@
         mark.title = 'Recommended';
         text.append(mark);
       }
+      if (entry.description) {
+        text.append(el('span', entry.description, 'list-desc'));
+      }
       const meta = el('span', undefined, 'list-meta');
       const count = Number(entry.domains) > 0 ? `${fmtCount(Number(entry.domains))} domains · ` : '';
       meta.append(`${entry.flavor} · ${count}`);
