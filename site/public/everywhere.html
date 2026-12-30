@@ -37,6 +37,7 @@
 
   <h2>Setup and using it with the app</h2>
   <p>Once it launches, you'll be able to choose your block lists online without creating an account and get a link to your profile, which you can point a single device at or set once on your router to cover devices using your router's DNS. Queries go directly to my DNS server, which blocks matching ad domains and forwards everything else to Cloudflare or Quad9. It doesn't use Apple's relay, since only the paid Apple app uses that. If you're on an iPhone, iPad, or Mac, the paid version of the app blocks more on its own, though you'll also be able to run both at the same time.</p>
+  <p>If you are on an iPhone, iPad, or Mac, you can install a configuration profile from your wDNS Everywhere page to configure encrypted DNS. Note that the names of any Wi-Fi networks you exclude will be stored in the configuration profile, so if you want to change them later you will have to download and (re)install the configuration profile. If you would like to be able to edit your excluded Wi-Fi rules at any time without having to (re)install a configuration profile, you can instead copy your DoH URL or DoT hostname and the IP addresses of your DNS servers into an app that supports configuring encrypted DNS.</p>
 
   <h2>Privacy</h2>
   <p>Any DNS server still has to see which domains your devices look up, so I don't log anything by default unless you ask me to, and even then it only keeps your last 500 queries in memory with no IP addresses. See the <a href="/privacy">privacy policy</a> for full details.</p>
