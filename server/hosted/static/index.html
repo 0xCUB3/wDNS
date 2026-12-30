@@ -107,6 +107,7 @@
           </div>
         </details>
         <button type="button" class="primary" id="resume" hidden>Resume</button>
+        <button type="button" id="hero-refresh">Refresh</button>
       </div>
       <div class="stat-grid three stats-row">
         <div class="stat"><span class="stat-label">Queries</span><span class="stat-value" id="stat-queries">0</span></div>
@@ -211,6 +212,8 @@
                 </div>
                 <div class="copy-field" data-panel="ios mac visionos" hidden><span class="copy-label">DoH URL</span><div class="copy-well"><code class="break" data-field="doh"></code><button type="button" data-copy="doh">Copy</button></div></div>
                 <div class="copy-field" data-panel="ios mac visionos" hidden><span class="copy-label">DoT Hostname</span><div class="copy-well"><code class="break" data-field="host"></code><button type="button" data-copy="host">Copy</button></div></div>
+                <div class="copy-field" data-panel="ios mac visionos" hidden><span class="copy-label">Server IPv4</span><div class="copy-well"><code data-field="ipv4"></code><button type="button" data-copy="ipv4">Copy</button></div></div>
+                <div class="copy-field" data-panel="ios mac visionos" data-optional="ipv6" hidden><span class="copy-label">Server IPv6</span><div class="copy-well"><code class="break" data-field="ipv6"></code><button type="button" data-copy="ipv6">Copy</button></div></div>
               </div>
             </details>
             <div><button type="button" class="primary" data-mobileconfig>Download Configuration File</button></div>
@@ -385,7 +388,10 @@
           <div class="card stack-sm">
             <div class="inline-between">
               <label class="check"><input type="checkbox" switch data-config="log_enabled"> Record Activity (In Memory Only)</label>
-              <button type="button" id="log-clear">Clear</button>
+              <div class="pill-row">
+                <button type="button" id="log-refresh">Refresh</button>
+                <button type="button" id="log-clear">Clear</button>
+              </div>
             </div>
             <div class="log-controls">
               <label class="sr" for="log-filter">Filter activity</label>

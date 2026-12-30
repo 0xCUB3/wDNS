@@ -508,8 +508,10 @@
     const doh = d ? `${e.doh}/${d}` : e.doh;
     const linkUrl = state.linkUrls[state.id] || e.link_url || '';
     const ipv4 = state.info.ipv4 || 'Not configured';
+    const ipv6 = state.info.ipv6 || '';
     const fields = {
       ipv4,
+      ipv6,
       doh,
       host,
       linkUrl: linkUrl || 'Click "Reset Refresh Link" below to generate one.',
@@ -533,7 +535,9 @@
     }
     $('app-tip').hidden = !APP_PLATFORMS.has(p);
     for (const node of $$('[data-panel]')) {
-      node.hidden = !node.dataset.panel.split(' ').includes(p);
+      const platformMatch = node.dataset.panel.split(' ').includes(p);
+      const optionalOk = node.dataset.optional !== 'ipv6' || !!state.info?.ipv6;
+      node.hidden = !(platformMatch && optionalOk);
     }
     for (const b of $$('[data-proto]')) {
       b.setAttribute('aria-pressed', String(b.dataset.proto === state.proto));
@@ -949,6 +953,28 @@
   $('settings-copy-link').addEventListener('click', copyBookmark);
   $('settings-backup').addEventListener('click', downloadBackup);
   $('hero-turn-on').addEventListener('click', () => save({ enabled: true }, 'Filtering turned on.'));
+  async function refreshDashboard(btn) {
+    if (!state.id || state.refreshBusy) return;
+    state.refreshBusy = true;
+    const buttons = [$('hero-refresh'), $('log-refresh')].filter(Boolean);
+    for (const b of buttons) b.disabled = true;
+    if (btn) btn.textContent = 'Refreshing…';
+    try {
+      const tasks = [loadProfile()];
+      if (cfg('log_enabled')) tasks.push(loadLogs());
+      await Promise.all(tasks);
+    } catch (err) {
+      toast(err.message || 'Could not refresh.', 'error');
+    } finally {
+      state.refreshBusy = false;
+      for (const b of buttons) {
+        b.disabled = false;
+        b.textContent = 'Refresh';
+      }
+    }
+  }
+  $('hero-refresh').addEventListener('click', (e) => refreshDashboard(e.currentTarget));
+  $('log-refresh').addEventListener('click', (e) => refreshDashboard(e.currentTarget));
   $('switch-profile').addEventListener('click', () => leave());
   $('link-ip').addEventListener('click', () => mutate(
     (profileId, admin) => api(`/api/profiles/${profileId}/link-ip`, { method: 'POST', body: {}, token: admin }),
