@@ -110,6 +110,7 @@ pub fn generate(params: &MobileConfigParams<'_>) -> String {
          <key>PayloadDescription</key>\n<string>Encrypted DNS through wDNS Everywhere</string>\n\
          <key>PayloadDisplayName</key>\n<string>wDNS Everywhere</string>\n\
          {}\
+         <key>PayloadScope</key>\n<string>System</string>\n\
          <key>PayloadType</key>\n<string>Configuration</string>\n\
          {}\
          <key>PayloadVersion</key>\n<integer>1</integer>\n\
@@ -255,6 +256,7 @@ mod tests {
             assert!(out.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
             assert!(out.contains("<!DOCTYPE plist PUBLIC"));
             assert!(out.contains("<string>com.apple.dnsSettings.managed</string>"));
+            assert!(out.contains("<key>PayloadScope</key>\n<string>System</string>"));
             assert!(out.contains("<string>wDNS Everywhere</string>"));
             assert!(!out.contains("<key>PayloadIdentifier</key>\n<key>PayloadIdentifier</key>"));
             assert!(!out.contains("<key>PayloadUUID</key>\n<key>PayloadUUID</key>"));
