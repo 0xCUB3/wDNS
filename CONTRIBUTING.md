@@ -69,3 +69,7 @@ Please keep each PR to a single change and describe how you have tested the chan
 Please write all UI copy and documentation in plain American English. Do not use em dashes or colons in labels in your prose.
 
 Please be sure to strip out any secrets/tokens/etc. as well as any personally identifying information such as IP addresses or unredacted diagnostic information before you commit and post.
+
+If you had an AI model or coding agent assist you in writing a pull request, issue or comment, you are expected to disclose this fact by adding a brief statement at the end of the contribution indicating which particular model was used to generate the contribution, e.g. 'Generated with <model name>'.
+
+If an automated coding agent is making contributions to this repo, it is required to include such a statement in the description of every PR, issue and commit message that it writes.
