@@ -1,6 +1,6 @@
 # wDNS
 
-wDNS is an ad and tracker blocker which is open source and licensed under the AGPL-3.0. It runs on iPhone, iPad and Mac and is built on a common core written in Rust. There are also some experimental builds for these platforms which you can build locally for use on Linux, Windows and Android.
+wDNS is an ad and tracker blocker which is open source and licensed under the AGPL-3.0. It runs on iPhone, iPad, and Mac and is built on a common core written in Rust. There are also some experimental builds for these platforms which you can build locally for use on Linux, Windows, and Android.
 
 The free version of wDNS (Block Ad Sites) provides ad and tracker blocking by performing DNS blocking on your device. The paid version (Block More Ads) additionally uses Apple's URL Filter as well as Private Information Retrieval via Apple's OHTTP relay to additionally block particular ad paths (for example site.example/ads) without having to replace your DNS or use a VPN.
 
@@ -36,7 +36,7 @@ For cosmetic ad cleanup in Safari, my free companion extension wBlock (at https:
 
 If you are hacking on the grammar, matcher, Bloom filter, or policy rules, then you will probably want to run the tests of the Rust core in core/ first.
 
-For the Mac and iPhone apps, we use XcodeGen to generate the app/wDNS.xcodeproj so we don't have to check in our edits to the Xcode project. If you fork these apps, you will want to change WDNS_BUNDLE_ID and DEVELOPMENT_TEAM in app/project.yml so that the bundle IDs, app groups and the use case for the iOS URL filter are for your Apple Developer team.
+For the Mac and iPhone apps, we use XcodeGen to generate the app/wDNS.xcodeproj so we don't have to check in our edits to the Xcode project. If you fork these apps, you will want to change WDNS_BUNDLE_ID and DEVELOPMENT_TEAM in app/project.yml so that the bundle IDs, app groups, and the use case for the iOS URL filter are for your Apple Developer team.
 
 Every one of these strings is localized into English and 17 other languages and both of our app builds will fail until this localization check passes.
 
@@ -65,7 +65,7 @@ python3 app/scripts/localize.py check
 
 On a Mac, you can use the free local mode without running a wDNS server. You simply point it at any DNS over HTTPS, DNS over TLS, or plain DNS server that you already have running.
 
-If you would like to self-host the backend for the iPhone URL filter, server/pir/ contains our patched version of Apple's PIR tools and server/deploy/compose.yaml contains a Caddy web server, the OHTTP gateway, the PIRService and the submission service which can all be run with Docker Compose. Development builds of the app which are signed from Xcode will bypass Apple's relay and talk directly to a PIR server that you are running locally over HTTP. If you would like to use production builds of the app which will go through Apple's relay, you will need to use your own bundle ID, your own hostnames for your servers and be approved by Apple to use their URL filter.
+If you would like to self-host the backend for the iPhone URL filter, server/pir/ contains our patched version of Apple's PIR tools and server/deploy/compose.yaml contains a Caddy web server, the OHTTP gateway, the PIRService, and the submission service which can all be run with Docker Compose. Development builds of the app which are signed from Xcode will bypass Apple's relay and talk directly to a PIR server that you are running locally over HTTP. If you would like to use production builds of the app which will go through Apple's relay, you will need to use your own bundle ID, your own hostnames for your servers, and be approved by Apple to use their URL filter.
 
 For wDNS Everywhere, server/hosted/ and server/deploy/hosted/compose.yaml contain the standalone hosted DNS server which can be run with Docker Compose.
 

@@ -20,7 +20,7 @@ iOS (`app/iOS/`) and macOS (`app/wDNS/`) must share the same mental model, tab s
   - General preferences, How wDNS Works, Sync with iCloud, Credits, **wDNS Everywhere** (alpha, links to wdns.app/everywhere), and Advanced (specialist lists, diagnostics, import and export).
 
 ### Names
-The two choices say what they do, **Block Ad Sites** (free) and **Block More Ads** (paid). Elsewhere say "the free version", "the paid version" or "your plan". Don't invent tier names (Plus, Standard and Enhanced were all dropped), and don't say anything is free in the alpha. wDNS Everywhere is separate. `Local DNS` and `URL Filter` are names for code and docs (`FilterMethod`: `.local` is the free version, `.localAndURLPaths` is the paid version on Mac, `.urlFilterOnly` is the paid version on iPhone, and on Mac with `Work with VPNs` on). Never promise "every app". `WDNS_IPHONE_FREE=NO` builds the iPhone app without the free version, so don't mention it on iPhone without checking `Plan.hasFree`.
+The two choices say what they do, **Block Ad Sites** (free) and **Block More Ads** (paid). Elsewhere say "the free version", "the paid version" or "your plan". Don't invent tier names (Plus, Standard, and Enhanced were all dropped), and don't say anything is free in the alpha. wDNS Everywhere is separate. `Local DNS` and `URL Filter` are names for code and docs (`FilterMethod`: `.local` is the free version, `.localAndURLPaths` is the paid version on Mac, `.urlFilterOnly` is the paid version on iPhone, and on Mac with `Work with VPNs` on). Never promise "every app". `WDNS_IPHONE_FREE=NO` builds the iPhone app without the free version, so don't mention it on iPhone without checking `Plan.hasFree`.
 
 ### No nagging
 Never remind people they're on the free version: no badge on Home, no upgrade row or banner. `PlanView` opens only when they pick `Block More Ads` or keep it after setup's test. What the paid version adds is said once, in Settings > Blocking.
@@ -32,10 +32,10 @@ Keep explanations minimal and concrete. `app/SharedUI/Pictures.swift` has `Versi
 Never say "VPN" without saying why. The free version on iPhone uses iOS's VPN permission because that's how an app can check site names. There's no VPN server, and only site name lookups go through it. The paid version isn't a VPN. `SetupScreen` has the wording.
 
 ### Storage
-Choices live in `Settings`. Small things kept between launches use `Saved` (`app/Shared/Saved.swift`), one JSON file each in the app group. Don't use `UserDefaults` or `@AppStorage`. `app/PrivacyInfo.xcprivacy` ships in every bundle; update it when you use another API Apple wants a reason for, or send the server something new. `CloudSync` syncs lists, rules and modes only, never a device's own state.
+Choices live in `Settings`. Small things kept between launches use `Saved` (`app/Shared/Saved.swift`), one JSON file each in the app group. Don't use `UserDefaults` or `@AppStorage`. `app/PrivacyInfo.xcprivacy` ships in every bundle; update it when you use another API Apple wants a reason for, or send the server something new. `CloudSync` syncs lists, rules, and modes only, never a device's own state.
 
 ### 2. One State Machine (`ProtectionState`)
-`app/Shared/ProtectionState.swift` decides what Home and the menu bar say, on both platforms. Each app's `state` (`IOSModel.state`, `AppModel.state`) only reports `Facts`; titles, reasons, symbols and the one button come from the shared type. Never write state names or recovery buttons in a view. The first match wins:
+`app/Shared/ProtectionState.swift` decides what Home and the menu bar say, on both platforms. Each app's `state` (`IOSModel.state`, `AppModel.state`) only reports `Facts`; titles, reasons, symbols, and the one button come from the shared type. Never write state names or recovery buttons in a view. The first match wins:
 1. `needsApproval` (Mac): `Open System Settings`
 2. `working`: no buttons
 3. `needsPlan` (the URL filter was in use, but there's no plan): `Use Free Version`, or `See Options` in a build without it
@@ -48,7 +48,7 @@ Choices live in `Settings`. Small things kept between launches use `Saved` (`app
 10. `notBlocking(problem)`: `Fix`, or the one step that helps
 11. `protected`
 
-There is one repair button, `Fix`. Don't add `Retry`, `Reload`, `Load Now` or `Check Again`. A new problem is a new `Problem` case with a reason and an action; `testProtectionStateForEveryCombinationOfFacts` covers every combination. Keep `Pause` and `Turn Off` side by side.
+There is one repair button, `Fix`. Don't add `Retry`, `Reload`, `Load Now`, or `Check Again`. A new problem is a new `Problem` case with a reason and an action; `testProtectionStateForEveryCombinationOfFacts` covers every combination. Keep `Pause` and `Turn Off` side by side.
 
 ### One filtering method (`FilterMethod`)
 `Settings.filterMethod` (`app/Shared/Settings.swift`) is the only answer to how wDNS filters and what it tells the server: `asksServer` (private checks) and `sendsAdditions` (sites and lists the user adds). Copy about privacy derives from it, as in `HowItWorks`; don't pass a separate flag. Keep `site/public/privacy.html` in step.
@@ -63,7 +63,7 @@ Setup's first page compares the two in `VersionExplainer` (an `Off` / `Free` / `
 Prefer adding reusable components and tokens to `app/SharedUI/DesignSystem.swift` (`StatusHeader`, `StatsCardsView`, `StatCard`, `CatalogListInfoSheet`, `RecommendedListsButton`, `ModeBadge`, `IconBadge`, `glassButtonStyleCompat`) instead of duplicating views per platform. Never name third-party consumer apps in UI or site copy.
 
 ## Translations
-Every string ships in all 17 languages, on both platforms. A new or reworded one fails the build of both apps until it's translated. Translating it is part of the change, whichever agent makes it: build both apps, then `python3 app/scripts/localize.py todo`, `add` and `prune`. Never get past the build by copying the English, marking a string untranslatable, or leaving `WDNS_UNTRANSLATED=allow` on.
+Every string ships in all 17 languages, on both platforms. A new or reworded one fails the build of both apps until it's translated. Translating it is part of the change, whichever agent makes it: build both apps, then `python3 app/scripts/localize.py todo`, `add`, and `prune`. Never get past the build by copying the English, marking a string untranslatable, or leaving `WDNS_UNTRANSLATED=allow` on.
 
 ## Verification
 - Translations: `python3 app/scripts/localize.py check` (both builds below also run it, with the compiler's list of strings)

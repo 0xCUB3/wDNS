@@ -38,9 +38,9 @@ xcodebuild -project app/wDNS.xcodeproj -scheme wDNS-iOS -destination 'generic/pl
 
 All user-visible strings are provided in English and 17 other languages. Both the app and its tests will fail to build if a string is missing in any language or if a placeholder is used incorrectly in any language.
 
-Please do not copy the English value of a string into another language, mark a string that is used in the UI as being untranslatable or attempt to modify the .xcstrings files by hand when the provided script can do so. Please only use the WDNS_UNTRANSLATED=allow for a quick local Debug build and be sure to remove it before opening a PR.
+Please do not copy the English value of a string into another language, mark a string that is used in the UI as being untranslatable, or attempt to modify the .xcstrings files by hand when the provided script can do so. Please only use the WDNS_UNTRANSLATED=allow for a quick local Debug build and be sure to remove it before opening a PR.
 
-Some names such as wDNS, wBlock, iCloud, Safari, DNS and VPN should generally be left untranslated. However, some such as 'Block Ad Sites' and 'Block More Ads' are actions which should be translated.
+Some names such as wDNS, wBlock, iCloud, Safari, DNS, and VPN should generally be left untranslated. However, some such as 'Block Ad Sites' and 'Block More Ads' are actions which should be translated.
 
 ```sh
 # 1. Build both apps so Xcode emits any missing strings
@@ -70,6 +70,6 @@ Please write all UI copy and documentation in plain American English. Do not use
 
 Please be sure to strip out any secrets/tokens/etc. as well as any personally identifying information such as IP addresses or unredacted diagnostic information before you commit and post.
 
-If you had an AI model or coding agent assist you in writing a pull request, issue or comment, you are expected to disclose this fact by adding a brief statement at the end of the contribution indicating which particular model was used to generate the contribution, e.g. 'Generated with <model name>'.
+If you had an AI model or coding agent assist you in writing a pull request, issue, or comment, you are expected to disclose this fact by adding a brief statement at the end of the contribution indicating which particular model was used to generate the contribution, e.g. 'Generated with <model name>'.
 
-If an automated coding agent is making contributions to this repo, it is required to include such a statement in the description of every PR, issue and commit message that it writes.
+If an automated coding agent is making contributions to this repo, it is required to include such a statement in the description of every PR, issue, and commit message that it writes.
