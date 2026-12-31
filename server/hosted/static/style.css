@@ -144,6 +144,9 @@ footer a { color: var(--muted); }
 .stack > * + * { margin-top: 1.25rem; }
 .stack-sm > * + * { margin-top: 0.75rem; }
 .inline-between { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.section-head { margin-bottom: 0.6rem; }
+.section-head .section-title { margin-bottom: 0; }
+.section-head button { font-size: 0.82rem; padding: 0.34rem 0.8rem; }
 .inline-form { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .inline-form input { flex: 1 1 11rem; width: auto; }
 .pill-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
