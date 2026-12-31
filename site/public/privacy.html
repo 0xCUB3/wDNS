@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wDNS privacy policy</title>
-<meta name="description" content="What wDNS sees, keeps, and never collects.">
+<title>wDNS Privacy Statement</title>
+<meta name="description" content="What data wDNS processes, why it is processed, how long it is kept, and your privacy rights.">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -13,37 +13,185 @@
   <nav><a href="/everywhere">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
 </header>
 <main>
-  <h1>Privacy policy</h1>
-  <p class="lede">There are no accounts, ads, or analytics in wDNS, and it never decrypts your traffic or installs a root certificate.</p>
-  <p class="muted">Last updated December 30, 2026.</p>
+  <h1>Privacy Statement</h1>
+  <p class="muted">Last updated December 31, 2026.</p>
 
-  <h2>Free version</h2>
-  <p>In the free version of wDNS, all filtering happens on your device and no filtering checks are sent to my servers. Allowed lookups go straight to the DNS provider you pick (Cloudflare by default), and block lists download directly from the people who maintain them, which means a host like GitHub can see your IP address and which list you fetched. Separate open-source local builds for Android, Linux, and Windows filter locally in the same way.</p>
+  <h2>Who runs wDNS</h2>
+  <p>This Privacy Statement covers the wDNS apps for iPhone, iPad, and Mac, as well as the open-source local builds for other platforms such as Android, Linux, and Windows. It also covers wdns.app, the paid private filtering, and <a href="/everywhere">wDNS Everywhere</a> (currently live in alpha at <a href="https://my.wdns.app">my.wdns.app</a>).</p>
+  <p>The data controller of any personal data processed by these services is Alexander Skula, located in Connecticut, United States.</p>
+  <p>If you have any questions about our privacy practices or wish to make a request regarding your data, you may contact us at <a href="mailto:privacy@wdns.app">privacy@wdns.app</a>. For general support please contact us at <a href="mailto:support@wdns.app">support@wdns.app</a>. For reports of abuse or notices of takedown, please contact us at <a href="mailto:abuse@wdns.app">abuse@wdns.app</a>. For the service of formal legal notices, please contact us at <a href="mailto:legal@wdns.app">legal@wdns.app</a>.</p>
+  <p>The rules governing the use of the service, including our acceptable use policy, can be found in the <a href="/terms">Terms of Service</a>.</p>
 
-  <h2>Paid version</h2>
-  <p>The paid version uses Apple's URL filter. Your device checks each address locally against your lists first, and when something might match, it sends an encrypted check to my server using Private Information Retrieval so I can't tell what you're asking. A relay run by Apple sits in front of my server to hide your IP address and can't read the check either. On iPhone and iPad, and on a Mac when Work with VPNs is turned on, wDNS doesn't handle your DNS at all. On a Mac with Work with VPNs off, wDNS filters DNS locally and sends allowed lookups to whichever DNS provider you choose, just like the free version.</p>
-  <ul>
-    <li><b>Keys.</b> The server keeps a copy of your encryption key under a random identifier for up to 14 days after you last use it.</li>
-    <li><b>Tokens.</b> Your device fetches blind-signed anonymous tokens from a wDNS server that sees your IP address when issuing them, with no way to link a token back to any lookup.</li>
-    <li><b>Your additions.</b> On iPhone and iPad with the paid version, and on Mac when Work with VPNs is enabled, rules you block (including URL paths if you enter them, and Mac Focus Mode sites) and custom lists you add are sent to the server so it can confirm matches, along with an Apple-signed App Store subscription proof when available so the server can verify the request comes from an active subscription (the proof and transaction ID are verified in memory and never logged or stored). They're stored without your IP address or any device ID and expire from the submission store 30 days after the last submission. Submitted entries are also merged unlabeled into the combined list every device downloads (leaving out entries that look private, such as local network names or paths with emails or tokens), and custom lists are compiled into downloadable files with nothing tying them to a person. Published copies can remain downloadable for about five nightly releases plus up to a day of caching after an entry expires. Nothing you allow is ever sent.</li>
-    <li><b>Downloads.</b> Filter data downloads from dl.wdns.app via Cloudflare R2 with access logging disabled on my bucket, subject to Cloudflare's privacy policy.</li>
-  </ul>
+  <h2>What happens on your device</h2>
+  <p>In the free version of the app as well as in the open-source version that you can build locally, all filtering is done on your device, and I do not see any of your DNS lookups. Allowed lookups are sent directly to the DNS provider of your choice (<a href="https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/">Cloudflare</a> by default, but you can also use <a href="https://quad9.net/privacy/policy/">Quad9</a>, <a href="https://developers.google.com/speed/public-dns/privacy">Google Public DNS</a>, <a href="https://controld.com/privacy">Control D</a>, a custom resolver, or your system&#x27;s DNS).</p>
+  <p>Some of the DNS modes listed above may use unencrypted DNS. Additionally, on iOS, wDNS may ask Cloudflare to resolve the hostname of your custom DNS resolver.</p>
+  <p>Whenever wDNS is filtering DNS on your device (this is the case with the free version of wDNS, and also with the paid version on Mac unless you have Work with VPNs turned on), the various block lists are downloaded directly from the hosts that they are hosted on. These hosts will therefore see your IP address as well as the file that you are requesting.</p>
+  <p>However, in the paid version of wDNS, the compiled files used for URL filtering are downloaded from dl.wdns.app.</p>
+  <p>The HaGeZi catalog lists will try <a href="https://dnsbunker.org/privacy.html">DNSBunker</a> first and only fallback to hosts such as <a href="https://about.gitlab.com/privacy/">GitLab</a>, <a href="https://codeberg.org/Codeberg/org/src/branch/main/PrivacyPolicy.md">Codeberg</a>, and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> if one of them is down. The other catalog lists come from <a href="https://oisd.nl">OISD</a> and from GitHub (including DandelionSprout).</p>
+  <p>Your configuration (such as your lists, rules, and Focus Modes) is stored on your device and will remain there until you either delete it or uninstall wDNS. In the case of the Mac, the Activity also retains information about your most recent DNS lookups (up to 20000 entries) for up to 24 hours, as well as a summary of the domains contacted per application for up to 7 days (up to 30000 entries) and the number of blocks for up to 31 days. The open source local daemon that we build for Linux, Windows, and Android also retains up to 2000 entries of your most recent local log.</p>
+  <p>If you choose to use the optional &#x27;Sync with iCloud&#x27; feature, your lists, rules, and Focus Modes will be stored in your private Apple provided <a href="https://www.apple.com/legal/privacy/data/en/apple-account/">iCloud key-value storage</a>. I will not be able to read this information.</p>
+  <p>If you turn off sync on a device the copy of your data on that device will be deleted and we will ask the iCloud service to propagate the deletion (though it may be delayed by Apple). Copies of your data that are stored on other devices that you have not yet turned off sync on will be retained until you do so or until they are compacted out after 180 days of inactivity when a sync is performed.</p>
+  <p>If a rule that is blocked is subsequently synced to a device which is running in URL-filter-only mode, then that device will be able to submit the rule to my server.</p>
+  <p>The in-app live tests do real DNS lookups or a connection attempt, but they don&#x27;t load the full webpage being tested. By contrast, the &#x27;Something Not Working?&#x27; check will actually load the webpage you are testing on your device, so that website will see that you visited.</p>
+  <p>The diagnostic files that you can export will be wherever you save them and may remain on your device after you uninstall the app.</p>
 
-  <h2>On your devices</h2>
-  <p>If you turn on Sync with iCloud, your lists, rules, and Focus Modes stay in your own iCloud storage so your devices match without wDNS seeing them, though a blocked rule synced to a device using the URL filter alone can then be submitted by that device. When you check a broken page with Something Not Working?, the page loads directly on your device and is checked against your lists locally, and Mac Activity stays only on your Mac.</p>
+  <h2>What I process</h2>
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>Data</th><th>Purpose</th><th>Legal basis (GDPR)</th><th>Retention</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Encrypted URL filter checks (paid version)</td>
+        <td>Confirm potential ad and tracker matches via Private Information Retrieval behind <a href="https://www.apple.com/legal/privacy/">Apple's OHTTP relay</a> (neither Apple nor my server can read the address, and my server does not see your IP)</td>
+        <td>Article 6(1)(b) contract performance</td>
+        <td>In memory only while answering the check</td>
+      </tr>
+      <tr>
+        <td>PIR evaluation key and random identifier</td>
+        <td>Answer your device's encrypted checks and count daily active devices</td>
+        <td>Article 6(1)(b) contract performance; Article 6(1)(f) legitimate interest in capacity planning</td>
+        <td>Up to 14 days after last use (rotated or used keys expire sooner)</td>
+      </tr>
+      <tr>
+        <td>Anonymous token requests (may include IP if not relayed)</td>
+        <td>Issue blind-signed tokens for paid access, prevent token replay via the spent-token store, and enforce abuse limits</td>
+        <td>Article 6(1)(b) contract performance; Article 6(1)(f) legitimate interest in replay protection and abuse prevention</td>
+        <td>IP held in memory for about 5 hours for rate limiting; spent tokens kept only for replay protection; tokens cannot be linked to lookups</td>
+      </tr>
+      <tr>
+        <td>Submitted blocked rules, Mac Focus Mode sites (sent when saved or active), and custom list URLs</td>
+        <td>Include additions from URL-filter-only devices (iPhone and iPad paid version, or Mac with Work with VPNs on) in the private filter server; allowed rules are never sent</td>
+        <td>Article 6(1)(b) contract performance for server matching; Article 6(1)(f) legitimate interest in keeping the shared download feed compact</td>
+        <td>Stored without IP or device ID; expires during nightly collection 30 days after last submission (devices resubmit unchanged rules after 7 days; eligible published files stay for about 5 nightly releases plus served/rollback builds and up to 1 day of CDN cache)</td>
+      </tr>
+      <tr>
+        <td>App Store subscription proof (StoreKit 2 JWS) and IP on submissions</td>
+        <td>Verify active subscription entitlement (any supplied JWS is verified even when mandatory proof is off) and rate-limit submissions sent directly to my server without Apple's relay</td>
+        <td>Article 6(1)(b) entitlement check; Article 6(1)(f) abuse prevention</td>
+        <td>Raw JWS and transaction ID discarded immediately after verification; keyed subscriber hash and IP use a 1-hour counting window in memory, swept lazily during subsequent requests</td>
+      </tr>
+      <tr>
+        <td>Filter downloads (dl.wdns.app) and website visits (wdns.app)</td>
+        <td>Deliver compiled filter files and static pages through <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a></td>
+        <td>Article 6(1)(b) service delivery; Article 6(1)(f) security and availability</td>
+        <td>I keep no access logs and R2 Data Access Logs are disabled; Cloudflare handles IP and HTTP metadata as needed to serve traffic</td>
+      </tr>
+      <tr>
+        <td>Service error logs and daily totals</td>
+        <td>Fix service faults and plan server capacity</td>
+        <td>Article 6(1)(f) reliability and capacity planning</td>
+        <td>Error logs stripped of visited sites rotate across 3 files of 10 MB per container; anonymous daily totals kept indefinitely</td>
+      </tr>
+      <tr>
+        <td>Encrypted server backups</td>
+        <td>Disaster recovery (may include submissions and Everywhere profiles)</td>
+        <td>Article 6(1)(f) service continuity</td>
+        <td>Encrypted with age before upload to my private Apple iCloud Drive; backups older than 30 days are pruned when a new backup runs, keeping each server's newest backup</td>
+      </tr>
+      <tr>
+        <td>Email (privacy@, support@, abuse@, legal@wdns.app)</td>
+        <td>Reply to support, privacy, abuse, and legal messages</td>
+        <td>Article 6(1)(b) requested support; Article 6(1)(f) abuse and legal handling; Article 6(1)(c) where EU or member-state law applies</td>
+        <td>Kept only as long as needed to resolve the request, follow-ups, or abuse/legal records, then deleted</td>
+      </tr>
+      <tr>
+        <td>TestFlight beta diagnostics (optional beta testers)</td>
+        <td>Diagnose crashes and improve pre-release builds through <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">Apple TestFlight</a> (automatic crash and usage collection once participating; email-invited testers may also share name and email)</td>
+        <td>Article 6(1)(f) software reliability</td>
+        <td>Apple keeps beta feedback for 1 year, retains installation records separately, and may retain crash and usage data until bugs are fixed; copies I save for bug fixes are deleted once resolved</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
 
-  <h2>wDNS Everywhere</h2>
-  <p>When it launches, <a href="/everywhere">wDNS Everywhere</a> runs as a DNS server, so it has to see which domains your devices look up, though query logging stays off by default. If you turn logging on, it keeps up to 500 recent lookups in memory per server node, with device names and no IP addresses, and turning it off or deleting your profile clears them right away.</p>
-  <p>Each profile is stored under a random ID with your settings, lists, rules, hashes of your two access tokens, and up to five linked IP addresses that you can remove anytime (unused linked IP addresses expire automatically), plus in-memory counts of lookups and blocks. If you voluntarily enter a profile name or send a support email, I only use it for that purpose. Allowed lookups go out to Cloudflare or Quad9 from my server's IP address, nothing else is shared, and I never sell your data.</p>
+  <h3>Public distribution of submitted rules and custom lists</h3>
+  <p>Your custom blocked rules (including any with URL path rules) as well as any sites that you have in your Mac&#x27;s Focus Modes (these are sent both when you save a mode and while a mode is active) and any URLs of custom lists that you use are sent to my server, but only on devices that use the URL-filter-only mode of wDNS (i.e. iPhone/iPad with the paid version or on a Mac with &#x27;Work with VPNs&#x27; on). Allowed rules are never sent to my server.</p>
+  <p>Your eligible accepted rules (i.e. those that do not appear to be private) as well as any compiled custom lists you have (but under a hashed identifier of the list, not the list URL itself) will be published to the public download feed at dl.wdns.app (without any identifying information such as your IP address or device ID), so that all devices can pre-filter these rules/lists locally. But because the text of the rule or the contents of the custom list itself may be revelatory of sensitive information, you should be careful not to include any personally identifying information, private tokens, or otherwise sensitive URLs in any rules or custom lists that you submit.</p>
+  <p>Before I build the public superset of these lists, I do try to filter out individual rules which look private, such as those which contain what looks like the name of a local network or a path with an email address, or a UUID or other long token in it. But this filter is not perfect, and in particular it does not look inside the contents of any custom lists, and once a particular file containing a publicly available set of such rules is downloaded by someone else, there is no way for me to &#x27;take it back&#x27; or to somehow delete the copies which they have already downloaded.</p>
+  <p>The entries that you submit are stored without your IP address or any device identifier. They will normally expire in our nightly collection run some time after 30 days since the last submission of that entry, but remember that devices will resubmit any of your rules that are unchanged after 7 days, and that another subscriber could conceivably renew the life of the same entry. But in any case published copies will remain available for download for some time (about 5 of our nightly releases plus any currently served and rollback builds, plus up to about a day of CDN cache, or conceivably longer if some job to clean these up should ever fail).</p>
 
-  <h2>Servers, payments, and updates</h2>
-  <p>Hetzner hosts my servers in Germany in the EU. I don't keep request logs, only error logs stripped of the websites you visit along with daily totals of lookups and devices. Encrypted server backups older than 30 days are pruned whenever a new backup runs (while keeping the latest backup for each server), so removed submissions or deleted profiles can remain inside an encrypted backup until then.</p>
-  <p>Apple handles all payments. On your device, wDNS checks your subscription status, product, and expiration date locally through Apple's store framework. Separately, Apple shares only anonymized sales and subscription reports with me, never your name, email address, or payment details. I don't require accounts or payment details, and I don't knowingly collect personal information from children.</p>
-  <p>If a valid legal order requires me to disclose data I hold, I share only what I'm legally required to provide. Whenever this policy changes, I post the new version here with an updated date.</p>
+  <h2>wDNS Everywhere (alpha)</h2>
+  <p>wDNS Everywhere (currently in alpha at <a href="https://my.wdns.app">my.wdns.app</a>) is a hosted DNS resolver. Unlike with the Apple implementation, since I am handling your DNS directly, my server will see your source IP address, the ID of your wDNS profile, the domain you are looking up, the type of DNS record you are looking for, any label you have given to your device, and which transport protocol you are using (for example, DoH, DoT, or &#x27;plain&#x27; DNS over UDP/TCP). Any DNS lookups that you are allowed to make will then be forwarded to either <a href="https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/">Cloudflare</a> or <a href="https://quad9.net/privacy/policy/">Quad9</a> from the IP address of my server. If you change your logging preferences or delete your profile, those changes will be propagated asynchronously to all of the replicas of my server.</p>
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>Data</th><th>Purpose</th><th>Legal basis (GDPR)</th><th>Retention</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>DNS lookups while resolving</td>
+        <td>Block selected lists and rules and forward allowed lookups</td>
+        <td>Article 6(1)(b) contract performance; Article 6(1)(f) for others on a shared network</td>
+        <td>Not logged by default; DNS response cache validity up to 1 hour (negative cache 60 seconds), with expired entries evicted on subsequent access or capacity eviction; diagnostic connection probes valid 30 seconds</td>
+      </tr>
+      <tr>
+        <td>Optional query log (off by default)</td>
+        <td>Show recent queries (domain, DNS record type, timestamp, decision, reason/list, optional device label, no IP)</td>
+        <td>Article 6(1)(a) consent for the administrator's own devices (turn logging off anytime to withdraw); on shared networks, the profile administrator is responsible for informing everyone on that network and getting their agreement or relying on another valid legal basis (such as Article 6(1)(f) network administration) before turning logging on</td>
+        <td>Up to 500 events per server node in memory; cleared when turned off, cleared manually, profile deleted, or when the primary restarts without handoff (graceful replica shutdown hands logs to the primary)</td>
+      </tr>
+      <tr>
+        <td>Profile record (random ID, optional name, lists, rules, token hashes, timestamps)</td>
+        <td>Store and manage your DNS profile</td>
+        <td>Article 6(1)(b) contract performance</td>
+        <td>Kept until you delete the profile (encrypted server backups can hold a copy until pruned; if you lose your access link, email privacy@wdns.app with your profile ID)</td>
+      </tr>
+      <tr>
+        <td>Linked IP addresses (up to 5, with link and last-seen times)</td>
+        <td>Match plain DNS lookups to your profile</td>
+        <td>Article 6(1)(b) contract performance</td>
+        <td>Expires 30 days after the last lookup during periodic cleanup, or earlier if you unlink it or delete the profile</td>
+      </tr>
+      <tr>
+        <td>In-memory lookup/block counts and IP rate-limit buckets</td>
+        <td>Show profile totals and enforce rate limits, suspensions, or network/country blocks</td>
+        <td>Article 6(1)(b) profile stats; Article 6(1)(f) abuse prevention and availability</td>
+        <td>Counts stay in memory (handed off on graceful replica shutdown) until deletion or primary restart; IP buckets stay in memory until evicted or restart</td>
+      </tr>
+      <tr>
+        <td>Custom list URLs and compiled lists</td>
+        <td>Fetch and compile custom block lists for subscribing profiles</td>
+        <td>Article 6(1)(b) contract performance</td>
+        <td>Cached and shared across profiles using the same URL; unreferenced lists removed during periodic cleanup</td>
+      </tr>
+      <tr>
+        <td>Apple configuration file inputs (optional device label and excluded Wi-Fi names)</td>
+        <td>Generate an unsigned Apple DNS configuration profile (.mobileconfig)</td>
+        <td>Article 6(1)(b) contract performance</td>
+        <td>Processed in memory only to build the download; not stored on the server</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The web portal will also save up to 25 of your profiles (consisting of the profile ID, an optional name, and the plaintext admin token) in your browser&#x27;s localStorage under the key wdns.profiles.v1 so that the profile switcher works without having to have accounts or tracking cookies. These will be saved until you either forget them in the profile switcher or clear the site data for this site in your browser. Note that if you forget a profile here, it will not be deleted from the server.</p>
+  <p>Anyone who has access to that browser profile, your bookmark to that URL, or a backup that you have downloaded will be able to control that profile. So, be careful not to leave such a profile &#x27;lying around&#x27; on a device that is shared with others.</p>
+  <p>If you use a profile on a shared router or other device used by a household, be aware that someone with the ability to manage that profile could enable the optional query logging and thereby see the domains that are being queried by others on that network.</p>
 
-  <h2>Contact and legal</h2>
-  <p>Email <a href="mailto:support@wdns.app">support@wdns.app</a> for general questions or privacy requests. For abuse reports or takedown notices, email <a href="mailto:abuse@wdns.app">abuse@wdns.app</a>. See the <a href="/terms">terms of service</a> for acceptable use and legal details.</p>
+  <h2>Processors and independent third parties</h2>
+  <p>My servers are hosted by <a href="https://www.hetzner.com/legal/privacy-policy/">Hetzner Online GmbH</a> in the EU and are thus subject to <a href="https://docs.hetzner.com/general/general-terms-and-conditions/data-privacy-faq/">Hetzner&#x27;s data processing agreement</a>. This website is also hosted by, and R2 filter downloads and incoming email to wdns.app are served/routed through, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which is subject to <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Cloudflare&#x27;s Customer Data Processing Addendum</a>. Both are processors that I am contracted with and I am responsible to you for how they process your data on my behalf.</p>
+  <p>Emails that are sent to wdns.app are routed to and answered from a <a href="https://policies.google.com/privacy">Google</a> provided Gmail mailbox. This is governed by the privacy notice of this consumer provided service by Google.</p>
+  <p>Backups of servers are encrypted with age before they leave my machine and are stored in my private <a href="https://www.apple.com/legal/privacy/">Apple</a> provided iCloud Drive. These backups are thus encrypted and Apple, the provider of this consumer service governed by their privacy notice, cannot read them.</p>
+  <p>Independent third parties will have their own statements as to how they process your data. For example, <a href="https://www.apple.com/legal/privacy/">Apple</a> handles <a href="https://www.apple.com/legal/privacy/data/en/app-store/">App Store</a> billing and on-device checks for subscriptions, as well as anonymized reports to developers, the optional <a href="https://www.apple.com/legal/privacy/data/en/apple-account/">iCloud Sync</a>, the OHTTP relay, and the optional use of <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">TestFlight</a>.</p>
+  <p>There are also a number of independent third parties involved, including the DNS provider you choose to use (such as <a href="https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/">Cloudflare&#x27;s 1.1.1.1</a>, <a href="https://quad9.net/privacy/policy/">Quad9</a>, <a href="https://developers.google.com/speed/public-dns/privacy">Google Public DNS</a>, or <a href="https://controld.com/privacy">Control D</a>), the hosts of any block lists you use (such as <a href="https://dnsbunker.org/privacy.html">DNSBunker</a>, as well as various hosts such as <a href="https://about.gitlab.com/privacy/">GitLab</a>, <a href="https://codeberg.org/Codeberg/org/src/branch/main/PrivacyPolicy.md">Codeberg</a>, and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, and <a href="https://oisd.nl">OISD</a>, which does not publish a privacy statement), and optionally, community channels such as on <a href="https://discord.com/privacy">Discord</a> and on GitHub. Any custom list that you enter the URL of or custom resolver that you use will also be governed by the host of that particular resource.</p>
+
+  <h2>Where data is processed and your rights</h2>
+  <p>My primary servers are hosted with Hetzner and are located in Germany (in the EU). I may also scale to servers hosted in Finland (in the EU). I will access and administer these servers from Connecticut, in the United States.</p>
+  <p>Cloudflare, Google, and Apple may process your data in various countries, including the United States. They rely upon safeguards such as the EU-US Data Privacy Framework and Standard Contractual Clauses. Please see their notices (linked above) and <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Cloudflare&#x27;s Customer DPA</a> for more information and for copies of the relevant documentation.</p>
+  <p>If I am required by a valid legal order to disclose any of the data that I hold, I will only disclose such data as is legally required. For this purpose I would rely on Article 6(1)(c) of the GDPR for a binding legal obligation in the EU or a member state, or on my legitimate interest under Article 6(1)(f) of the GDPR in complying with a valid legal process in the US, to the extent applicable rules on the transfer of such data (such as Article 48 of the GDPR) are complied with.</p>
+  <p>Under the GDPR and similar laws, you have the right to request access to, correction of, deletion of, restriction of, or portability of your personal data, to object to processing based on legitimate interests, and to withdraw your consent (for example by turning off Everywhere query logging) without affecting the lawfulness of any prior processing. Please email me at <a href="mailto:privacy@wdns.app">privacy@wdns.app</a> and I will respond to your request within one month.</p>
+  <p>Since these are all things such as encrypted checks of particular URLs, anonymous tokens, or unlabeled submissions of some kind, I am often not able to determine which records belong to which person. If you are requesting something related to wDNS Everywhere, please include your profile ID, but never send me your private link to access it.</p>
+
+  <h3>Right to object</h3>
+  <p>Where I am processing your personal data based on my legitimate interest in accordance with GDPR Article 6(1)(f) (for example for abuse rate limiting, error logs, totals of capacity used on servers, backups of servers, or for dealing with messages relating to abuse or legal issues) then you have the right to object at any time to that processing, on grounds relating to your particular situation, by emailing me at <a href="mailto:privacy@wdns.app">privacy@wdns.app</a>. I will then cease with the relevant processing unless I can either demonstrate compelling legitimate grounds for the processing which override your interests, or the processing is for the establishment, exercise or defence of legal claims.</p>
+
+  <h3>Complaints, optional features, and updates</h3>
+  <p>You have the right to lodge a complaint with a supervisory authority, in particular the <a href="https://www.edpb.europa.eu/about-edpb/our-members_en">data protection authority in your habitual residence in the EU</a> or the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner&#x27;s Office in the UK</a>.</p>
+  <p>Outside of setup previews and alpha builds of wDNS where I have not yet enabled enforcement of subscription plans, you will need to provide proof that you have a subscription in order to use paid features of wDNS such as filtering on a paid server or submitting custom rules. If you do not provide such proof then you will not be able to use these paid features of wDNS, but you will still be able to use the free version of wDNS that runs filtering locally on your device. The use of other features in wDNS such as custom rules, iCloud Sync, logging of queries in wDNS Everywhere, and use of the TestFlight version of the app are all optional.</p>
+  <p>wDNS does not carry out any automated decision-making with legal or similarly significant effects to you as described in Article 22 of the GDPR. I do not sell any of your personal data to anyone.</p>
+  <p>Whenever I change this Privacy Statement, I will post the revised statement here with a new effective date. I will also notify you in advance of material changes to the way I use personal data.</p>
 </main>
-<footer>Alexander Skula · <a href="/terms">Terms</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
+<footer>Alexander Skula · <a href="/terms">Terms</a> · <a href="mailto:privacy@wdns.app">privacy@wdns.app</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
 </body>
 </html>

@@ -74,3 +74,9 @@ svg .dash { stroke-dasharray: 4 5; }
 .prices th, .prices td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .prices th { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
 .prices td small { display: block; color: var(--muted); font-size: 0.85rem; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1rem 0 1.25rem; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.45; }
+.data-table th, .data-table td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.data-table th { color: var(--muted); font-weight: 500; font-size: 0.82rem; white-space: nowrap; }
+.data-table td:first-child { font-weight: 500; }

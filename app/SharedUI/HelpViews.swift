@@ -55,7 +55,7 @@ struct HelpSection: View {
             }
             Section {
                 IconRow("safari.fill", "In Safari, our free wBlock extension hides many of them")
-                Link("Get wBlock", destination: URL(string: "https://wblock.app")!)
+                Link("Get wBlock", destination: URL(string: "https://skula.me/project/wblock/")!)
             }
             Section { IconRow("list.bullet", "In other apps, try another list in Filters") }
         }

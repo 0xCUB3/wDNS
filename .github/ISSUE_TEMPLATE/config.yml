@@ -3,9 +3,9 @@ contact_links:
   - name: Discord Community
     url: https://discord.gg/Y3yTFPpbXr
     about: Ask questions, share tips, and chat with other users.
-  - name: Privacy Policy
+  - name: Privacy Statement
     url: https://wdns.app/privacy
-    about: Read what wDNS sees, keeps, and never collects.
+    about: Read what data wDNS processes, how long it is kept, and your privacy rights.
   - name: Security Policy
     url: https://github.com/0xCUB3/wDNS/blob/main/SECURITY.md
     about: Report a security vulnerability privately instead of opening a public issue.

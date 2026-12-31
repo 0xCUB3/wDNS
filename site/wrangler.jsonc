@@ -3,7 +3,7 @@
 {
   "name": "wdns-site",
   "compatibility_date": "2026-11-04",
-  // No request logs, as the privacy policy says.
+  // No request logs, as the privacy statement says.
   "observability": { "enabled": false },
   "assets": { "directory": "public" }
 }

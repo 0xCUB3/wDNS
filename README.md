@@ -4,7 +4,7 @@ wDNS is an ad and tracker blocker which is open source and licensed under the AG
 
 The free version of wDNS (Block Ad Sites) provides ad and tracker blocking by performing DNS blocking on your device. The paid version (Block More Ads) additionally uses Apple's URL Filter as well as Private Information Retrieval via Apple's OHTTP relay to additionally block particular ad paths (for example site.example/ads) without having to replace your DNS or use a VPN.
 
-The website for wDNS is https://wdns.app. The privacy policy is at https://wdns.app/privacy and the terms of use are at https://wdns.app/terms.
+The website for wDNS is https://wdns.app. The privacy statement is at https://wdns.app/privacy and the terms of use are at https://wdns.app/terms.
 
 ## How it works and privacy
 
@@ -14,7 +14,7 @@ In the Block Ad Sites mode, all filtering is performed on your device and allowe
 
 On iPhone and iPad, the free version of wDNS requests Apple's VPN permission in order to perform per-domain name filtering on your device (no VPN server is involved). The paid version of wDNS is not a VPN.
 
-Custom blocked rules and custom list URLs that you add in the URL Filter mode of operation are sent (without your IP address or any device identifying information) to the wDNS nightly build so that they can be added to the shared database of ad sites for your device to consult to confirm matches against ad sites. Allowed rules are never sent.
+Custom blocked rules and custom list URLs that you add in the URL Filter mode of operation are sent to the wDNS nightly build and stored without your IP address or any device identifying information so that they can be added to the shared database of ad sites for your device to consult to confirm matches against ad sites. Allowed rules are never sent.
 
 On the Mac, the Work with VPNs option of wDNS switches to the URL Filter mode of operation so that wDNS can run alongside either Private Relay or a VPN.
 
