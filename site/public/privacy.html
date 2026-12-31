@@ -51,55 +51,55 @@
       <tr>
         <td>PIR evaluation key and random identifier</td>
         <td>Answer your device's encrypted checks and count daily active devices</td>
-        <td>Article 6(1)(b) contract performance; Article 6(1)(f) legitimate interest in capacity planning</td>
+        <td>Article 6(1)(b) contract performance (the server needs your evaluation key to compute encrypted PIR replies without reading the URL); Article 6(1)(f) legitimate interest in sizing server capacity (counting distinct active key identifiers is necessary to estimate daily load without accounts or IP logs)</td>
         <td>Up to 14 days after last use (rotated or used keys expire sooner)</td>
       </tr>
       <tr>
         <td>Anonymous token requests (may include IP if not relayed)</td>
         <td>Issue blind-signed tokens for paid access, prevent token replay via the spent-token store, and enforce abuse limits</td>
-        <td>Article 6(1)(b) contract performance; Article 6(1)(f) legitimate interest in replay protection and abuse prevention</td>
+        <td>Article 6(1)(b) contract performance (blind-signed tokens are necessary to authenticate paid lookups without revealing identity); Article 6(1)(f) legitimate interest in preventing replay and token-issuing abuse (tracking spent tokens stops reuse, and holding the requester IP briefly in memory limits flooding without permanent logs)</td>
         <td>IP held in memory for about 5 hours for rate limiting; spent tokens kept only for replay protection; tokens cannot be linked to lookups</td>
       </tr>
       <tr>
         <td>Submitted blocked rules, Mac Focus Mode sites (sent when saved or active), and custom list URLs</td>
         <td>Include additions from URL-filter-only devices (iPhone and iPad paid version, or Mac with Work with VPNs on) in the private filter server; allowed rules are never sent</td>
-        <td>Article 6(1)(b) contract performance for server matching; Article 6(1)(f) legitimate interest in keeping the shared download feed compact</td>
+        <td>Article 6(1)(b) contract performance (without receiving your custom rules and list URLs, the PIR server cannot confirm matches for them in URL-filter-only mode); Article 6(1)(f) legitimate interest in running one shared prefilter feed efficiently (publishing eligible entries unlabeled avoids per-user server state and keeps device downloads compact)</td>
         <td>Stored without IP or device ID; expires during nightly collection 30 days after last submission (devices resubmit unchanged rules after 7 days; eligible published files stay for about 5 nightly releases plus served/rollback builds and up to 1 day of CDN cache)</td>
       </tr>
       <tr>
         <td>App Store subscription proof (StoreKit 2 JWS) and IP on submissions</td>
         <td>Verify active subscription entitlement (any supplied JWS is verified even when mandatory proof is off) and rate-limit submissions sent directly to my server without Apple's relay</td>
-        <td>Article 6(1)(b) entitlement check; Article 6(1)(f) abuse prevention</td>
+        <td>Article 6(1)(b) entitlement verification (checking Apple's signed receipt is necessary to confirm paid access without accounts); Article 6(1)(f) legitimate interest in protecting /submit from spam and storage exhaustion (briefly tracking a keyed subscriber hash and source IP in memory is necessary to cap submission volume without storing receipts or IP logs)</td>
         <td>Raw JWS and transaction ID discarded immediately after verification; keyed subscriber hash and IP use a 1-hour counting window in memory, swept lazily during subsequent requests</td>
       </tr>
       <tr>
         <td>Filter downloads (dl.wdns.app) and website visits (wdns.app)</td>
         <td>Deliver compiled filter files and static pages through <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a></td>
-        <td>Article 6(1)(b) service delivery; Article 6(1)(f) security and availability</td>
+        <td>Article 6(1)(b) service delivery (Cloudflare must handle your IP and HTTP request to return the requested file or page); Article 6(1)(f) legitimate interest in keeping downloads fast and protected against network attacks</td>
         <td>I keep no access logs and R2 Data Access Logs are disabled; Cloudflare handles IP and HTTP metadata as needed to serve traffic</td>
       </tr>
       <tr>
         <td>Service error logs and daily totals</td>
         <td>Fix service faults and plan server capacity</td>
-        <td>Article 6(1)(f) reliability and capacity planning</td>
+        <td>Article 6(1)(f) legitimate interest in maintaining service stability and planning capacity (error logs stripped of visited sites are necessary to diagnose crashes, and aggregate daily totals are necessary to provision servers without tracking individuals)</td>
         <td>Error logs stripped of visited sites rotate across 3 files of 10 MB per container; anonymous daily totals kept indefinitely</td>
       </tr>
       <tr>
         <td>Encrypted server backups</td>
         <td>Disaster recovery (may include submissions and Everywhere profiles)</td>
-        <td>Article 6(1)(f) service continuity</td>
+        <td>Article 6(1)(f) legitimate interest in disaster recovery (keeping encrypted snapshots of issuer keys, submissions, and Everywhere profiles is necessary to restore service after hardware or host failure without losing user setups)</td>
         <td>Encrypted with age before upload to my private Apple iCloud Drive; backups older than 30 days are pruned when a new backup runs, keeping each server's newest backup</td>
       </tr>
       <tr>
         <td>Email (privacy@, support@, abuse@, legal@wdns.app)</td>
         <td>Reply to support, privacy, abuse, and legal messages</td>
-        <td>Article 6(1)(b) requested support; Article 6(1)(f) abuse and legal handling; Article 6(1)(c) where EU or member-state law applies</td>
+        <td>Article 6(1)(b) handling support requests you initiate; Article 6(1)(f) legitimate interest in investigating abuse reports and defending legal claims (keeping the correspondence is necessary to resolve issues and document compliance); Article 6(1)(c) where EU or member-state law requires a response or record</td>
         <td>Kept only as long as needed to resolve the request, follow-ups, or abuse/legal records, then deleted</td>
       </tr>
       <tr>
         <td>TestFlight beta diagnostics (optional beta testers)</td>
         <td>Diagnose crashes and improve pre-release builds through <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">Apple TestFlight</a> (automatic crash and usage collection once participating; email-invited testers may also share name and email)</td>
-        <td>Article 6(1)(f) software reliability</td>
+        <td>Article 6(1)(f) legitimate interest in fixing pre-release bugs before general release (crash logs, beta usage data, and submitted feedback are necessary to reproduce and resolve beta defects; joining TestFlight is optional)</td>
         <td>Apple keeps beta feedback for 1 year, retains installation records separately, and may retain crash and usage data until bugs are fixed; copies I save for bug fixes are deleted once resolved</td>
       </tr>
     </tbody>
@@ -123,7 +123,7 @@
       <tr>
         <td>DNS lookups while resolving</td>
         <td>Block selected lists and rules and forward allowed lookups</td>
-        <td>Article 6(1)(b) contract performance; Article 6(1)(f) for others on a shared network</td>
+        <td>Article 6(1)(b) contract performance (the resolver must inspect each queried domain to apply your block lists and forward allowed lookups); Article 6(1)(f) legitimate interest in filtering traffic for other devices sharing the same router or network</td>
         <td>Not logged by default; DNS response cache validity up to 1 hour (negative cache 60 seconds), with expired entries evicted on subsequent access or capacity eviction; diagnostic connection probes valid 30 seconds</td>
       </tr>
       <tr>
@@ -141,13 +141,13 @@
       <tr>
         <td>Linked IP addresses (up to 5, with link and last-seen times)</td>
         <td>Match plain DNS lookups to your profile</td>
-        <td>Article 6(1)(b) contract performance</td>
+        <td>Article 6(1)(b) contract performance (plain UDP/TCP DNS carries no profile ID, so storing your linked IP is necessary to match those lookups to your profile)</td>
         <td>Expires 30 days after the last lookup during periodic cleanup, or earlier if you unlink it or delete the profile</td>
       </tr>
       <tr>
         <td>In-memory lookup/block counts and IP rate-limit buckets</td>
         <td>Show profile totals and enforce rate limits, suspensions, or network/country blocks</td>
-        <td>Article 6(1)(b) profile stats; Article 6(1)(f) abuse prevention and availability</td>
+        <td>Article 6(1)(b) contract performance for showing profile totals; Article 6(1)(f) legitimate interest in preventing DNS amplification, flooding, and service abuse (transient in-memory IP buckets are necessary to rate-limit or block abusive sources without writing query logs to disk)</td>
         <td>Counts stay in memory (handed off on graceful replica shutdown) until deletion or primary restart; IP buckets stay in memory until evicted or restart</td>
       </tr>
       <tr>
