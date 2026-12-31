@@ -33,8 +33,9 @@ RUN find core/src -type f -exec touch {} + \
  && cargo build --release --locked --manifest-path core/Cargo.toml --bin wdns
 COPY catalog /src/catalog
 COPY server/hosted /src/server/hosted
+ARG WDNS_BUILD_COMMIT=""
 RUN find server/hosted/src -type f -exec touch {} + \
- && cargo build --release --locked --manifest-path server/hosted/Cargo.toml --bin wdns-hosted
+ && WDNS_BUILD_COMMIT="$WDNS_BUILD_COMMIT" cargo build --release --locked --manifest-path server/hosted/Cargo.toml --bin wdns-hosted
 
 FROM debian:bookworm-slim
 # procps: update-lists.sh signals wdns-hosted with pkill. python3: catalog

@@ -389,6 +389,19 @@
     showDashboard();
   }
 
+  function renderVersion() {
+    const node = $('portal-version');
+    if (!node || !state.info?.version) return;
+    node.replaceChildren(`wDNS Everywhere v${state.info.version}`);
+    if (state.info.commit) {
+      const link = el('a', state.info.commit);
+      link.href = `https://github.com/0xCUB3/wDNS/commit/${state.info.commit}`;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      node.append(' (', link, ')');
+    }
+  }
+
   function showLanding() {
     closeConfirm();
     state.loadGen += 1;
@@ -409,6 +422,7 @@
     api('/api/info', { auth: false }).then((info) => {
       if (state.loadGen !== gen) return;
       state.info = info;
+      renderVersion();
       $('invite-field').hidden = $('invite-code').disabled = !info.invite_required;
       $('create-btn').disabled = false;
     }).catch((err) => {
@@ -437,6 +451,7 @@
     try {
       if (!state.info) state.info = await api('/api/info', { auth: false });
       if (gen !== state.loadGen || state.id !== profileId) return;
+      renderVersion();
       buildCatalog();
       await loadProfile();
     } catch (err) {

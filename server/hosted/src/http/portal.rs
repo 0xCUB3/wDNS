@@ -104,8 +104,17 @@ pub(super) async fn metrics(State(s): State<Arc<AppState>>, peer: Peer, headers:
         .into_response()
 }
 
+fn build_version() -> (&'static str, Option<&'static str>) {
+    let pkg = env!("CARGO_PKG_VERSION");
+    let commit = option_env!("WDNS_BUILD_COMMIT")
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && s.len() <= 16 && s.chars().all(|c| c.is_ascii_hexdigit()));
+    (pkg, commit)
+}
+
 pub(super) async fn info(State(s): State<Arc<AppState>>) -> Json<Value> {
     let counts = s.engine.index_list_counts();
+    let (version, commit) = build_version();
     let catalog: Vec<Value> = s
         .catalog
         .iter()
@@ -118,6 +127,8 @@ pub(super) async fn info(State(s): State<Arc<AppState>>) -> Json<Value> {
         })
         .collect();
     Json(json!({
+        "version": version,
+        "commit": commit,
         "dns_host": s.config.dns_host,
         "portal_host": s.config.portal_host,
         "invite_required": s.config.invite_code.is_some(),
