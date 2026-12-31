@@ -189,7 +189,7 @@ footer a { color: var(--muted); }
 /* Dashboard Header & Medallion Hero */
 .profile-bar { padding-top: 1.25rem; text-align: center; }
 .profile-bar-top { display: flex; justify-content: center; margin-bottom: 0.45rem; }
-.profile-switcher summary { font-size: 0.8125rem; padding: 0.3rem 0.75rem; }
+.menu-button.profile-switcher summary { font-size: 0.8125rem; padding: 0.3rem 0.75rem; min-height: 0; }
 .profile-menu { min-width: 220px; max-width: min(300px, calc(100vw - 2rem)); }
 .profile-menu button { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; }
 .profile-menu-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
@@ -231,7 +231,7 @@ footer a { color: var(--muted); }
 #state-card[data-state="off"] { --tone: var(--gray); }
 .hero-title { font-size: 1.25rem; font-weight: 600; margin: 0; }
 .hero-sub { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; font-variant-numeric: tabular-nums; }
-.hero-controls { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
+.hero-controls { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 
 .stats-row { margin-top: 1.25rem; }
 .stat {
@@ -251,13 +251,22 @@ footer a { color: var(--muted); }
   cursor: pointer;
   background: var(--btn);
   color: var(--text);
+  font: inherit;
   font-weight: 500;
   font-size: 0.9rem;
-  padding: 0.45rem 1rem;
+  line-height: 1.25;
+  padding: 0.48rem 1rem;
   border-radius: 980px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  transition: background-color 0.12s ease-out;
 }
+.menu-button summary:hover { background: var(--btn-hover); }
 .menu-button summary::-webkit-details-marker { display: none; }
-.menu-button summary::after { content: " \25BE"; font-size: 0.75rem; color: var(--muted); }
+.menu-button summary::after { content: "\25BE"; font-size: 0.75rem; color: var(--muted); }
 .menu-list {
   position: absolute;
   left: 50%;
@@ -356,13 +365,16 @@ button {
   font: inherit;
   font-weight: 500;
   font-size: 0.9rem;
+  line-height: 1.25;
   color: var(--text);
   background: var(--btn);
   border: 0;
   border-radius: 980px;
   padding: 0.48rem 1rem;
   cursor: pointer;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
   transition: background-color 0.12s ease-out;
 }
@@ -457,7 +469,7 @@ dialog::backdrop { background: rgba(0,0,0,0.38); backdrop-filter: blur(8px); }
   .stat-grid.two, .stat-grid.three { grid-template-columns: 1fr; }
   .stats-row.stat-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  button, input:not([type="checkbox"]), select { min-height: 44px; }
+  button, .menu-button summary, input:not([type="checkbox"]), select { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
