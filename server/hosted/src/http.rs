@@ -9,7 +9,7 @@ mod profiles;
 #[cfg(test)]
 mod tests;
 
-use activity::{check_connection, clear_logs, explain, get_logs};
+use activity::{check_connection, clear_logs, explain, get_logs, reset_stats};
 use devices::{link_by_token, link_ip, mobileconfig_file, rotate_link_token, unlink_ip};
 use doh::{doh_get_device, doh_get_plain, doh_post_device, doh_post_plain};
 pub(crate) use portal::ready;
@@ -284,6 +284,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/profiles/{id}/link-ip", post(link_ip).delete(unlink_ip))
         .route("/api/profiles/{id}/rotate-link-token", post(rotate_link_token))
         .route("/api/profiles/{id}/logs", get(get_logs).delete(clear_logs))
+        .route("/api/profiles/{id}/stats/reset", post(reset_stats))
         .route("/api/profiles/{id}/explain", get(explain))
         .route("/api/profiles/{id}/check", get(check_connection))
         .route("/api/profiles/{id}/apple.mobileconfig", post(mobileconfig_file))

@@ -983,3 +983,30 @@ async fn denied_networks_cannot_reach_the_portal_or_query_even_a_linked_address(
     assert_eq!(raw(h.http, "GET", "/api/info", &spoof, &[]).await.status, 403);
     assert_eq!(raw(h.http, "GET", "/api/info", &[], &[]).await.status, 200);
 }
+
+#[tokio::test]
+async fn profile_stats_flush_persist_and_reset_via_api() {
+    let h = Harness::start().await;
+    let m = h.create("Stats").await;
+    let doh = format!("/{}", m.id);
+    assert_eq!(doh_post(h.http, &doh, &query(1, "ads.example.com", TYPE_A)).await.status, 200);
+    assert_eq!(doh_post(h.http, &doh, &query(2, "example.com", TYPE_A)).await.status, 200);
+
+    // Flush pending deltas to SQLite and verify persisted counts match live counts.
+    h.state.engine.flush_stats().unwrap();
+    assert_eq!(h.state.store.all_stats().unwrap().get(&m.id), Some(&(2, 1)));
+    // Second flush is a no-op (no double-counting).
+    h.state.engine.flush_stats().unwrap();
+    assert_eq!(h.state.store.all_stats().unwrap().get(&m.id), Some(&(2, 1)));
+
+    // Unauthenticated reset is rejected.
+    let reset_path = format!("/api/profiles/{}/stats/reset", m.id);
+    assert_eq!(call(h.http, "POST", &reset_path, None, None).await.status, 401);
+
+    // Authenticated reset clears both live and persisted totals.
+    assert_eq!(call(h.http, "POST", &reset_path, Some(&m.admin), None).await.status, 200);
+    let profile = call(h.http, "GET", &format!("/api/profiles/{}", m.id), Some(&m.admin), None).await.json();
+    assert_eq!(profile["stats"]["queries"], 0);
+    assert_eq!(profile["stats"]["blocked"], 0);
+    assert!(h.state.store.all_stats().unwrap().get(&m.id).is_none());
+}

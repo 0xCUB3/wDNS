@@ -1156,6 +1156,21 @@
     );
   });
 
+  $('reset-stats').addEventListener('click', () => {
+    openConfirm(
+      'Reset stats?',
+      'Sets your Queries, Blocked, and Rate totals back to zero.',
+      'Reset',
+      async (profileId, admin, gen) => {
+        await api(`/api/profiles/${profileId}/stats/reset`, { method: 'POST', body: {}, token: admin });
+        if (state.id === profileId && state.loadGen === gen) {
+          await loadProfile();
+          toast('Stats reset.');
+        }
+      },
+    );
+  });
+
   $('device-name').addEventListener('input', renderFields);
   $('exclude-wifi').addEventListener('input', renderFields);
 

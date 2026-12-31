@@ -157,6 +157,10 @@ impl Cluster {
         self.ask_all("DELETE", format!("/cluster/profile/{profile_id}/logs")).await;
     }
 
+    pub async fn reset_stats(&self, profile_id: &str) {
+        self.ask_all("POST", format!("/cluster/profile/{profile_id}/reset-stats")).await;
+    }
+
     /// Whether a probe reached any replica.
     pub async fn check_probe(&self, profile_id: &str, nonce: &str) -> Option<ProbeCheck> {
         let replies = self.ask_all("GET", format!("/cluster/probe/{profile_id}/{nonce}")).await;
@@ -252,6 +256,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/cluster/list/{id}", get(list_bytes))
         .route("/cluster/profile/{id}", get(activity))
         .route("/cluster/profile/{id}/logs", delete(clear_logs))
+        .route("/cluster/profile/{id}/reset-stats", post(reset_stats))
         .route("/cluster/probe/{id}/{nonce}", get(probe))
         .route("/cluster/goodbye", post(goodbye).layer(axum::extract::DefaultBodyLimit::max(MAX_GOODBYE_BYTES)))
         .layer(middleware::from_fn_with_state(state.clone(), require_secret))
@@ -285,8 +290,15 @@ async fn report_seen(State(s): State<Arc<AppState>>, Json(updates): Json<Vec<(Ip
 pub async fn maintain_links(s: &AppState) -> Result<(), String> {
     let store = s.store.clone();
     let Some(primary) = &s.cluster.primary else {
-        return tokio::task::spawn_blocking(move || store.flush_links())
-            .await.map_err(|e| e.to_string())?.map_err(|e| e.to_string());
+        let engine = s.engine.clone();
+        return tokio::task::spawn_blocking(move || {
+            let link_res = store.flush_links();
+            let stats_res = engine.flush_stats();
+            link_res.and(stats_res)
+        })
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string());
     };
     let updates = tokio::task::spawn_blocking(move || store.pending_activity()).await.map_err(|e| e.to_string())?;
     for batch in updates.chunks(4096) {
@@ -383,6 +395,11 @@ pub fn process_boot_id() -> u64 {
 
 async fn clear_logs(State(s): State<Arc<AppState>>, Path(id): Path<String>) -> Json<bool> {
     s.engine.clear_logs(&id);
+    Json(true)
+}
+
+async fn reset_stats(State(s): State<Arc<AppState>>, Path(id): Path<String>) -> Json<bool> {
+    s.engine.reset_stats(&id);
     Json(true)
 }
 

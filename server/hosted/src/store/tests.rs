@@ -328,3 +328,21 @@ fn a_link_evicted_by_a_sixth_device_reaches_the_replica() {
     assert!(replica.profile_for_ip(ip(1)).is_none());
     assert_eq!(replica.profile_for_ip(ip(6)), Some(id));
 }
+
+#[test]
+fn persisted_stats_survive_reopen_and_can_be_reset() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("profiles.db");
+    let id = {
+        let store = Store::open(&db).unwrap();
+        let id = store.create_profile("Home").unwrap().id;
+        store.add_stats(&[(id.clone(), 12, 5)]).unwrap();
+        store.add_stats(&[(id.clone(), 3, 2)]).unwrap();
+        assert_eq!(store.all_stats().unwrap().get(&id), Some(&(15, 7)));
+        id
+    };
+    let reopened = Store::open(&db).unwrap();
+    assert_eq!(reopened.all_stats().unwrap().get(&id), Some(&(15, 7)));
+    reopened.reset_stats(&id).unwrap();
+    assert!(reopened.all_stats().unwrap().get(&id).is_none());
+}

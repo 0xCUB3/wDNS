@@ -13,7 +13,7 @@ mod query;
 #[cfg(test)]
 mod tests;
 
-use activity::LogSlot;
+use activity::{LogSlot, ProfileCounters};
 pub use activity::{merge_logs, LogEntry, ProfileStats, MAX_LOG_ENTRIES};
 pub use filter::ExplainResult;
 use query::Inflight;
@@ -110,7 +110,7 @@ pub struct Engine {
     exceptions: HashSet<String>,
     probe_suffix: String,
     probes: DashMap<String, ProbeHit>,
-    stats: DashMap<String, (AtomicU64, AtomicU64)>,
+    stats: DashMap<String, ProfileCounters>,
     logs: DashMap<String, Mutex<LogSlot>>,
     inflight: DashMap<CacheKey, Arc<Inflight>>,
     upstream_permits: DashMap<String, Arc<Semaphore>>,
@@ -160,8 +160,8 @@ impl Engine {
         dns_host: String,
     ) -> Self {
         let host = dns_host.trim_end_matches('.').to_ascii_lowercase();
-        Self {
-            store,
+        let engine = Self {
+            store: store.clone(),
             blocked_cidrs: ArcSwap::default(),
             index: ArcSwap::from_pointee(index),
             index_digest: Mutex::new(None),
@@ -183,7 +183,11 @@ impl Engine {
                 PROFILE_LIMITER_KEYS,
             ),
             metrics: EngineMetrics::default(),
+        };
+        if let Ok(saved) = store.all_stats() {
+            engine.seed_stats(saved);
         }
+        engine
     }
 
     /// Attaches a custom-list manager (for disk persistence, background refresh, or tests).

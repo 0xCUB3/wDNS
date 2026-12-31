@@ -2,14 +2,22 @@
 
 use super::{action, unix_secs, Engine, Outcome};
 use crate::lock;
-use crate::store::ProfileConfig;
+use crate::store::{ProfileConfig, StoreResult};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::IpAddr;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use wdns_core::dns::Question;
 
 pub const MAX_LOG_ENTRIES: usize = 500;
+
+#[derive(Default)]
+pub(super) struct ProfileCounters {
+    queries: AtomicU64,
+    blocked: AtomicU64,
+    pending_queries: AtomicU64,
+    pending_blocked: AtomicU64,
+}
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
 pub struct ProfileStats {
@@ -42,11 +50,52 @@ pub(super) struct LogSlot {
 }
 
 impl Engine {
+    /// Seeds in-memory lifetime totals from SQLite on primary startup without
+    /// marking them dirty for re-flush.
+    pub fn seed_stats(&self, saved: HashMap<String, (u64, u64)>) {
+        for (id, (queries, blocked)) in saved {
+            if queries == 0 && blocked == 0 {
+                continue;
+            }
+            let c = self.stats.entry(id).or_default();
+            c.queries.fetch_add(queries, Relaxed);
+            c.blocked.fetch_add(blocked, Relaxed);
+        }
+    }
+
     pub fn stats(&self, profile_id: &str) -> ProfileStats {
         self.stats
             .get(profile_id)
-            .map(|c| ProfileStats { queries: c.0.load(Relaxed), blocked: c.1.load(Relaxed) })
+            .map(|c| ProfileStats { queries: c.queries.load(Relaxed), blocked: c.blocked.load(Relaxed) })
             .unwrap_or_default()
+    }
+
+    /// Atomically drains unsaved per-profile query/block deltas and persists them to SQLite.
+    pub fn flush_stats(&self) -> StoreResult<()> {
+        let mut deltas = Vec::new();
+        for entry in &self.stats {
+            let q = entry.value().pending_queries.swap(0, Relaxed);
+            let b = entry.value().pending_blocked.swap(0, Relaxed);
+            if q > 0 || b > 0 {
+                deltas.push((entry.key().clone(), q, b));
+            }
+        }
+        if deltas.is_empty() {
+            return Ok(());
+        }
+        if let Err(err) = self.store.add_stats(&deltas) {
+            for (id, q, b) in deltas {
+                let c = self.stats.entry(id).or_default();
+                c.pending_queries.fetch_add(q, Relaxed);
+                c.pending_blocked.fetch_add(b, Relaxed);
+            }
+            return Err(err);
+        }
+        Ok(())
+    }
+
+    pub fn reset_stats(&self, profile_id: &str) {
+        self.stats.remove(profile_id);
     }
 
     /// Newest first, filtered to the profile's current log generation.
@@ -85,8 +134,10 @@ impl Engine {
         let Some(hot) = self.store.get_hot(profile_id) else { return };
         {
             let counters = self.stats.entry(profile_id.to_owned()).or_default();
-            counters.0.fetch_add(stats.queries, Relaxed);
-            counters.1.fetch_add(stats.blocked, Relaxed);
+            counters.queries.fetch_add(stats.queries, Relaxed);
+            counters.blocked.fetch_add(stats.blocked, Relaxed);
+            counters.pending_queries.fetch_add(stats.queries, Relaxed);
+            counters.pending_blocked.fetch_add(stats.blocked, Relaxed);
         }
         let gen = hot.config.log_generation;
         let fresh: Vec<LogEntry> = logs.into_iter().filter(|e| e.log_generation == gen).collect();
@@ -125,16 +176,20 @@ impl Engine {
             self.metrics.blocked.fetch_add(1, Relaxed);
         }
         if let Some(counters) = self.stats.get(profile_id) {
-            counters.0.fetch_add(1, Relaxed);
+            counters.queries.fetch_add(1, Relaxed);
+            counters.pending_queries.fetch_add(1, Relaxed);
             if blocked {
-                counters.1.fetch_add(1, Relaxed);
+                counters.blocked.fetch_add(1, Relaxed);
+                counters.pending_blocked.fetch_add(1, Relaxed);
             }
             return;
         }
         let counters = self.stats.entry(profile_id.to_owned()).or_default();
-        counters.0.fetch_add(1, Relaxed);
+        counters.queries.fetch_add(1, Relaxed);
+        counters.pending_queries.fetch_add(1, Relaxed);
         if blocked {
-            counters.1.fetch_add(1, Relaxed);
+            counters.blocked.fetch_add(1, Relaxed);
+            counters.pending_blocked.fetch_add(1, Relaxed);
         }
     }
 

@@ -150,6 +150,17 @@ impl Store {
                  UPDATE linked_ips SET last_seen = updated_at;",
             )?;
         }
+        let has_stats: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('profiles') WHERE name='total_queries')",
+            [],
+            |r| r.get(0),
+        )?;
+        if !has_stats {
+            tx.execute_batch(
+                "ALTER TABLE profiles ADD COLUMN total_queries INTEGER NOT NULL DEFAULT 0;
+                 ALTER TABLE profiles ADD COLUMN total_blocked INTEGER NOT NULL DEFAULT 0;",
+            )?;
+        }
         tx.commit()?;
         let store = Self {
             conn: Mutex::new(conn),

@@ -97,6 +97,19 @@ pub(super) async fn clear_logs(
     Ok(Json(json!({ "cleared": true })))
 }
 
+pub(super) async fn reset_stats(
+    State(s): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> ApiResult<Json<Value>> {
+    authorize(&s, &id, bearer(&headers))?;
+    let (store, id_c) = (s.store.clone(), id.clone());
+    run_db(move || store.reset_stats(&id_c)).await?;
+    s.engine.reset_stats(&id);
+    s.cluster.reset_stats(&id).await;
+    Ok(Json(json!({ "reset": true })))
+}
+
 #[derive(Deserialize)]
 pub(super) struct ExplainQuery {
     #[serde(default)]

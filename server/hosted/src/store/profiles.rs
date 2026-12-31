@@ -303,4 +303,53 @@ impl Store {
     pub fn profile_count_fast(&self) -> usize {
         self.configs.len()
     }
+
+    /// Persisted lifetime `(queries, blocked)` totals for every profile with non-zero counts.
+    pub fn all_stats(&self) -> StoreResult<HashMap<String, (u64, u64)>> {
+        let conn = lock(&self.conn);
+        let mut stmt = conn.prepare(
+            "SELECT id, total_queries, total_blocked FROM profiles WHERE total_queries > 0 OR total_blocked > 0",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            Ok((r.get::<_, String>(0)?, (r.get::<_, i64>(1)?.max(0) as u64, r.get::<_, i64>(2)?.max(0) as u64)))
+        })?;
+        let mut out = HashMap::new();
+        for row in rows {
+            let (id, counts) = row?;
+            out.insert(id, counts);
+        }
+        Ok(out)
+    }
+
+    /// Adds batched `(profile_id, queries_delta, blocked_delta)` counts in one transaction.
+    pub fn add_stats(&self, deltas: &[(String, u64, u64)]) -> StoreResult<()> {
+        if deltas.is_empty() {
+            return Ok(());
+        }
+        let mut conn = lock(&self.conn);
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        {
+            let mut stmt = tx.prepare_cached(
+                "UPDATE profiles SET total_queries = total_queries + ?1, total_blocked = total_blocked + ?2 WHERE id = ?3",
+            )?;
+            for (id, q, b) in deltas {
+                if *q == 0 && *b == 0 {
+                    continue;
+                }
+                stmt.execute(params![(*q).min(i64::MAX as u64) as i64, (*b).min(i64::MAX as u64) as i64, id])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Resets a profile's persisted lifetime counters back to zero.
+    pub fn reset_stats(&self, id: &str) -> StoreResult<()> {
+        let conn = lock(&self.conn);
+        let changed = conn.execute("UPDATE profiles SET total_queries = 0, total_blocked = 0 WHERE id = ?1", [id])?;
+        if changed == 0 {
+            return Err(StoreError::NotFound);
+        }
+        Ok(())
+    }
 }

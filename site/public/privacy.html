@@ -145,10 +145,16 @@
         <td>Expires 30 days after the last lookup during periodic cleanup, or earlier if you unlink it or delete the profile</td>
       </tr>
       <tr>
-        <td>In-memory lookup/block counts and IP rate-limit buckets</td>
-        <td>Show profile totals and enforce rate limits, suspensions, or network/country blocks</td>
-        <td>Article 6(1)(b) contract performance for showing profile totals; Article 6(1)(f) legitimate interest in preventing DNS amplification, flooding, and service abuse (transient in-memory IP buckets are necessary to rate-limit or block abusive sources without writing query logs to disk)</td>
-        <td>Counts stay in memory (handed off on graceful replica shutdown) until deletion or primary restart; IP buckets stay in memory until evicted or restart</td>
+        <td>Aggregate lookup and block counts</td>
+        <td>Show lifetime Queries, Blocked, and Rate totals on your profile (two plain numbers with no domains or IP addresses)</td>
+        <td>Article 6(1)(b) contract performance (saving those two totals on your profile is necessary so your stats survive server restarts)</td>
+        <td>Kept on your profile until you click Reset in Settings or delete the profile (encrypted server backups can hold a copy until pruned)</td>
+      </tr>
+      <tr>
+        <td>In-memory IP rate-limit buckets</td>
+        <td>Enforce rate limits, suspensions, or network/country blocks</td>
+        <td>Article 6(1)(f) legitimate interest in preventing DNS amplification, flooding, and service abuse (transient in-memory IP buckets are necessary to rate-limit or block abusive sources without writing query logs to disk)</td>
+        <td>Stay in memory only until evicted or restart</td>
       </tr>
       <tr>
         <td>Custom list URLs and compiled lists</td>

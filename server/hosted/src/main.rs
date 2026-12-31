@@ -124,6 +124,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 // default five-minute interval might outlast a short lease.
                 let interval = if state.cluster.is_replica() && state.cluster.sync_age().is_none() {
                     Duration::from_secs(1)
+                } else if !state.cluster.is_replica() {
+                    state.store.maintenance_interval().min(Duration::from_secs(60))
                 } else {
                     state.store.maintenance_interval()
                 };
