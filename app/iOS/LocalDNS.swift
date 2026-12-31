@@ -77,6 +77,7 @@ enum LocalDNS {
     static let snapshotURL = GroupIdentifier.container.appendingPathComponent("local-snapshot.wdns")
 
     private static let maxListBytes = 20 * 1024 * 1024
+    private static let maxCatalogListBytes = 50 * 1024 * 1024
 
     private static let session: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
@@ -120,13 +121,15 @@ enum LocalDNS {
         forceDownload: Bool,
         progress: @Sendable (String) async -> Void
     ) async throws -> LocalBuildRecord {
-        let catalogByID = Dictionary(Catalog.lists.map { ($0.id, $0.url) }, uniquingKeysWith: { a, _ in a })
-        let customByID = Dictionary(settings.customLists.map { ($0.id, $0.url) }, uniquingKeysWith: { a, _ in a })
+        let catalogByID = Dictionary(Catalog.lists.map { ($0.id, $0.downloadURLs) }, uniquingKeysWith: { a, _ in a })
+        let customByID = Dictionary(settings.customLists.map { ($0.id, [$0.url]) }, uniquingKeysWith: { a, _ in a })
         let selected = dnsListIDs(from: settings)
-        var targets: [(id: String, url: URL)] = []
+        var targets: [(id: String, urls: [URL], isCatalog: Bool)] = []
         for id in selected {
-            if let u = catalogByID[id] ?? customByID[id] {
-                targets.append((id, u))
+            if let urls = catalogByID[id] {
+                targets.append((id, urls, true))
+            } else if let urls = customByID[id] {
+                targets.append((id, urls, false))
             }
         }
         guard !targets.isEmpty || !settings.blocked.filter({ !$0.contains("/") }).isEmpty else {
@@ -144,7 +147,7 @@ enum LocalDNS {
             for _ in 0..<limit {
                 let t = targets[next]; next += 1
                 group.addTask {
-                    let (url, changed) = try await fetchList(id: t.id, url: t.url, force: forceDownload)
+                    let (url, changed) = try await fetchList(id: t.id, urls: t.urls, isCatalog: t.isCatalog, force: forceDownload)
                     return (t.id, url, changed)
                 }
             }
@@ -154,7 +157,7 @@ enum LocalDNS {
                 if next < targets.count {
                     let more = targets[next]; next += 1
                     group.addTask {
-                        let (url, changed) = try await fetchList(id: more.id, url: more.url, force: forceDownload)
+                        let (url, changed) = try await fetchList(id: more.id, urls: more.urls, isCatalog: more.isCatalog, force: forceDownload)
                         return (more.id, url, changed)
                     }
                 }
@@ -212,76 +215,85 @@ enum LocalDNS {
         cacheDir.appendingPathComponent("\(id).meta")
     }
 
-    private static func fetchList(id: String, url: URL, force: Bool) async throws -> (URL, Bool) {
+    private static func fetchList(id: String, urls: [URL], isCatalog: Bool, force: Bool) async throws -> (URL, Bool) {
         let dest = cacheDir.appendingPathComponent("\(id).txt")
         let metaURL = headersFile(for: id)
         let cachedMeta = (try? Data(contentsOf: metaURL)).flatMap { try? JSONDecoder().decode(CachedHeaders.self, from: $0) }
-        let hasCache = FileManager.default.fileExists(atPath: dest.path) && (cachedMeta == nil || cachedMeta?.url == url)
+        let hasCache = FileManager.default.fileExists(atPath: dest.path) && (cachedMeta == nil || urls.contains(cachedMeta!.url))
         if !force, hasCache, let attrs = try? FileManager.default.attributesOfItem(atPath: dest.path),
            let mod = attrs[.modificationDate] as? Date,
            Date().timeIntervalSince(mod) < 24 * 3600 {
             return (dest, false)
         }
-        var req = URLRequest(url: url)
-        req.setValue("wDNS", forHTTPHeaderField: "User-Agent")
-        req.cachePolicy = .reloadIgnoringLocalCacheData
-        if hasCache, let cachedMeta, cachedMeta.url == url {
-            if let etag = cachedMeta.etag, !etag.isEmpty {
-                req.setValue(etag, forHTTPHeaderField: "If-None-Match")
+        let byteLimit = Int64(isCatalog ? maxCatalogListBytes : maxListBytes)
+        var lastError: Error?
+        for url in urls {
+            var req = URLRequest(url: url)
+            req.setValue("wDNS", forHTTPHeaderField: "User-Agent")
+            req.cachePolicy = .reloadIgnoringLocalCacheData
+            if hasCache, let cachedMeta, cachedMeta.url == url {
+                if let etag = cachedMeta.etag, !etag.isEmpty {
+                    req.setValue(etag, forHTTPHeaderField: "If-None-Match")
+                }
+                if let lastMod = cachedMeta.lastModified, !lastMod.isEmpty {
+                    req.setValue(lastMod, forHTTPHeaderField: "If-Modified-Since")
+                }
             }
-            if let lastMod = cachedMeta.lastModified, !lastMod.isEmpty {
-                req.setValue(lastMod, forHTTPHeaderField: "If-Modified-Since")
+            do {
+                let (temporary, response) = try await session.download(for: req)
+                defer { try? FileManager.default.removeItem(at: temporary) }
+                let http = response as? HTTPURLResponse
+                let code = http?.statusCode ?? 0
+                if code == 304, hasCache {
+                    try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: dest.path)
+                    return (dest, false)
+                }
+                guard code == 200 else {
+                    throw WDNSError(message: String(localized: "Couldn't download \(url.host() ?? id) (HTTP \(code))."))
+                }
+                let size = (try? FileManager.default.attributesOfItem(atPath: temporary.path)[.size] as? NSNumber)?.int64Value ?? 0
+                guard size > 0 else {
+                    throw WDNSError(message: String(localized: "Couldn't download \(url.host() ?? id) (HTTP \(code))."))
+                }
+                guard size <= byteLimit else {
+                    throw WDNSError(message: String(localized: "\(url.lastPathComponent) exceeds the 20 MB limit. Choose a smaller list."))
+                }
+                // An error page or empty response must never be saved as a block list.
+                let hasRules = try Core.listReport(path: temporary.path).acceptedTotal > 0
+                guard hasRules else {
+                    throw WDNSError(message: String(localized: "\(url.host() ?? id) returned no valid domains."))
+                }
+                let staging = dest.appendingPathExtension("new")
+                defer { try? FileManager.default.removeItem(at: staging) }
+                try? FileManager.default.removeItem(at: staging)
+                try FileManager.default.moveItem(at: temporary, to: staging)
+                if FileManager.default.fileExists(atPath: dest.path) {
+                    _ = try FileManager.default.replaceItemAt(dest, withItemAt: staging)
+                } else {
+                    try FileManager.default.moveItem(at: staging, to: dest)
+                }
+                let meta = CachedHeaders(
+                    url: url,
+                    etag: http?.value(forHTTPHeaderField: "ETag"),
+                    lastModified: http?.value(forHTTPHeaderField: "Last-Modified")
+                )
+                if let encoded = try? JSONEncoder().encode(meta) {
+                    try? encoded.write(to: metaURL, options: .atomic)
+                }
+                return (dest, true)
+            } catch {
+                lastError = error
+                if urls.count > 1 {
+                    log.warning("local list \(id, privacy: .public) mirror \(url.host() ?? "", privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                }
             }
         }
-        do {
-            let (temporary, response) = try await session.download(for: req)
-            defer { try? FileManager.default.removeItem(at: temporary) }
-            let http = response as? HTTPURLResponse
-            let code = http?.statusCode ?? 0
-            if code == 304, hasCache {
-                try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: dest.path)
-                return (dest, false)
-            }
-            guard code == 200 else {
-                throw WDNSError(message: String(localized: "Couldn't download \(url.host() ?? id) (HTTP \(code))."))
-            }
-            let size = (try? FileManager.default.attributesOfItem(atPath: temporary.path)[.size] as? NSNumber)?.int64Value ?? 0
-            guard size > 0 else {
-                throw WDNSError(message: String(localized: "Couldn't download \(url.host() ?? id) (HTTP \(code))."))
-            }
-            guard size <= Int64(maxListBytes) else {
-                throw WDNSError(message: String(localized: "\(url.lastPathComponent) exceeds the 20 MB limit. Choose a smaller list."))
-            }
-            // An error page or empty response must never be saved as a block list.
-            let hasRules = try Core.listReport(path: temporary.path).acceptedTotal > 0
-            guard hasRules else {
-                throw WDNSError(message: String(localized: "\(url.host() ?? id) returned no valid domains."))
-            }
-            let staging = dest.appendingPathExtension("new")
-            defer { try? FileManager.default.removeItem(at: staging) }
-            try? FileManager.default.removeItem(at: staging)
-            try FileManager.default.moveItem(at: temporary, to: staging)
-            if FileManager.default.fileExists(atPath: dest.path) {
-                _ = try FileManager.default.replaceItemAt(dest, withItemAt: staging)
-            } else {
-                try FileManager.default.moveItem(at: staging, to: dest)
-            }
-            let meta = CachedHeaders(
-                url: url,
-                etag: http?.value(forHTTPHeaderField: "ETag"),
-                lastModified: http?.value(forHTTPHeaderField: "Last-Modified")
-            )
-            if let encoded = try? JSONEncoder().encode(meta) {
-                try? encoded.write(to: metaURL, options: .atomic)
-            }
-            return (dest, true)
-        } catch {
-            if FileManager.default.fileExists(atPath: dest.path) {
-                log.warning("using cached local list \(id, privacy: .public): \(error.localizedDescription, privacy: .public)")
-                return (dest, false)
-            }
-            throw error
+        if FileManager.default.fileExists(atPath: dest.path) {
+            log.warning("using cached local list \(id, privacy: .public): \(lastError?.localizedDescription ?? "", privacy: .public)")
+            return (dest, false)
         }
+        let code = 0
+        throw lastError ?? WDNSError(message: String(localized: "Couldn't download \(id) (HTTP \(code))."))
     }
 
     // MARK: Tunnel management (only touched when localOnly is active or tearing down)

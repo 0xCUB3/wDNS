@@ -83,15 +83,25 @@ def fetch(l):
     path = f"{cache}/{l['id']}.txt"
     meta_path = f"{cache}/{l['id']}.meta.json"
     have_cache = os.path.isfile(path) and os.path.getsize(path) > 0
-    meta = read_meta(meta_path) if have_cache else None
-    if meta and meta.get("url") != l["url"]:
-        meta = None
-    try:
-        body, next_meta = download_with_retries(l["url"], meta)
-    except Exception as e:
+    saved_meta = read_meta(meta_path) if have_cache else None
+    urls = [l["url"]] + list(l.get("mirrors") or [])
+    body = None
+    next_meta = None
+    last_err = None
+    for url in urls:
+        meta = saved_meta if (saved_meta and saved_meta.get("url") == url) else None
+        try:
+            body, next_meta = download_with_retries(url, meta)
+            last_err = None
+            break
+        except Exception as e:
+            last_err = e
+            if len(urls) > 1:
+                print(f"warning: {l['id']}: mirror failed ({e}); trying next", file=sys.stderr)
+    if last_err is not None:
         if not have_cache:
-            raise RuntimeError(f"{l['id']}: {e}, and no cached copy") from e
-        print(f"warning: {l['id']}: {e}; using the cached copy", file=sys.stderr)
+            raise RuntimeError(f"{l['id']}: {last_err}, and no cached copy") from last_err
+        print(f"warning: {l['id']}: {last_err}; using the cached copy", file=sys.stderr)
         with open(path, "rb") as f:
             body = f.read()
     else:
@@ -101,7 +111,7 @@ def fetch(l):
                 body = f.read()
         else:
             if body is None:
-                body, next_meta = download_with_retries(l["url"], None)
+                body, next_meta = download_with_retries(urls[0], None)
             write_atomic(path, body)
             write_atomic(meta_path, json.dumps(next_meta).encode())
     write_atomic(f"{out}/{l['id']}.txt", body)

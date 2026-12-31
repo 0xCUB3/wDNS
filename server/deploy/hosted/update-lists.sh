@@ -78,7 +78,8 @@ def download(url, meta=None):
             time.sleep(2 ** (attempt + 1))
 
 def fetch(entry):
-    id, url = entry["id"], entry["url"]
+    id = entry["id"]
+    urls = [entry["url"]] + list(entry.get("mirrors") or [])
     dst = os.path.join(cache, f"{id}.txt")
     meta_path = os.path.join(cache, f"{id}.meta.json")
     src = os.path.join(shared, f"{id}.txt") if shared else ""
@@ -86,21 +87,30 @@ def fetch(entry):
         write_atomic(dst, src=src)
         return dst
     have_cache = os.path.isfile(dst) and os.path.getsize(dst) > 0
-    meta = read_meta(meta_path) if have_cache else None
-    if meta and meta.get("url") != url:
-        meta = None
-    try:
-        body, next_meta = download(url, meta)
-    except Exception as e:
+    saved_meta = read_meta(meta_path) if have_cache else None
+    body = None
+    next_meta = None
+    last_err = None
+    for url in urls:
+        meta = saved_meta if (saved_meta and saved_meta.get("url") == url) else None
+        try:
+            body, next_meta = download(url, meta)
+            last_err = None
+            break
+        except Exception as e:
+            last_err = e
+            if len(urls) > 1:
+                print(f"update-lists: {id}: mirror failed ({e}), trying next", file=sys.stderr)
+    if last_err is not None:
         if have_cache:
-            print(f"update-lists: {id}: {e}, using cached copy", file=sys.stderr)
+            print(f"update-lists: {id}: {last_err}, using cached copy", file=sys.stderr)
             return dst
-        raise RuntimeError(f"update-lists: {id}: {e}, and no cached copy") from e
+        raise RuntimeError(f"update-lists: {id}: {last_err}, and no cached copy") from last_err
     if body is None and have_cache:
         os.utime(dst, None)
         return dst
     if body is None:
-        body, next_meta = download(url, None)
+        body, next_meta = download(urls[0], None)
     write_atomic(dst, data=body)
     write_atomic(meta_path, data=json.dumps(next_meta).encode())
     return dst

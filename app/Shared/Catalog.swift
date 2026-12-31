@@ -13,10 +13,13 @@ struct CatalogList: Decodable, Identifiable, Hashable, Sendable {
     var name: String
     var flavor: String
     var url: URL
+    var mirrors: [URL]? = nil
     var maintainer: String
     var license: String
     var homepage: URL
     var cadence: String
+    /// Primary URL followed by any fallback mirrors in priority order.
+    var downloadURLs: [URL] { [url] + (mirrors ?? []) }
     var cadenceLabel: String {
         switch cadence.lowercased() {
         case "daily": String(localized: "Daily")
@@ -247,6 +250,17 @@ extension Catalog {
     /// The URL of a catalog or custom list.
     static func url(for id: String, settings: Settings) -> URL? {
         iosLists.first { $0.id == id }?.url ?? settings.customLists.first { $0.id == id }?.url
+    }
+
+    /// Primary URL followed by fallback mirrors for a catalog list, or the single URL of a custom list.
+    static func urls(for id: String, settings: Settings) -> [URL] {
+        if let list = iosLists.first(where: { $0.id == id }) {
+            return list.downloadURLs
+        }
+        if let custom = settings.customLists.first(where: { $0.id == id }) {
+            return [custom.url]
+        }
+        return []
     }
 }
 

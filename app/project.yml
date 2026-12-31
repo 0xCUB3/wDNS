@@ -23,7 +23,7 @@ settings:
     # (<this>.url.filtering) and the extension's XPC name derive from it.
     WDNS_BUNDLE_ID: skula.wDNS
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "115"
+    CURRENT_PROJECT_VERSION: "116"
     # YES in the build that launches: the URL filter then needs the plan
     # (Shared/Plan.swift). YES from 1.0, NO in 0.x, or testers lose blocking.
     WDNS_PLAN_REQUIRED: "NO"

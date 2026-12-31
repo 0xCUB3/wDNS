@@ -74,24 +74,30 @@ actor ListBuilder {
         var errors: [String] = []
         defer { state.withLock { $0.activity = nil; $0.downloading = nil } }
 
-        let due: [(id: String, url: URL, info: ListInfo?)] = inputs.lists.compactMap { id in
-            guard let url = inputs.urls[id] else { return nil }
+        let due: [(id: String, urls: [URL], info: ListInfo?)] = inputs.lists.compactMap { id in
+            let urls = Catalog.urls(for: id, settings: settings)
+            guard !urls.isEmpty else { return nil }
             let info = ListStore.info(id)
-            let isDue = info.map { force || $0.url != url || Date().timeIntervalSince($0.updated) > interval } ?? true
-            return isDue ? (id, url, info) : nil
+            let isDue = info.map {
+                force
+                    || !urls.contains($0.url)
+                    || Date().timeIntervalSince($0.updated) > interval
+                    || ($0.url != urls.first && Date().timeIntervalSince($0.updated) > 3600)
+            } ?? true
+            return isDue ? (id, urls, info) : nil
         }
         await withTaskGroup(of: (id: String, info: ListInfo?, changed: Bool, error: String?).self) { group in
             var next = due.makeIterator()
             func launchNext() {
                 guard let item = next.next() else { return }
-                let label = item.url.host() ?? item.id
+                let label = item.urls.first?.host() ?? item.id
                 state.withLock {
                     $0.activity = String(localized: "Downloading \(label)…")
                     $0.downloading = item.id
                 }
                 group.addTask {
                     do {
-                        let (info, changed) = try await ListStore.download(id: item.id, url: item.url, existing: item.info)
+                        let (info, changed) = try await ListStore.download(id: item.id, urls: item.urls, existing: item.info)
                         return (item.id, info, changed, nil)
                     } catch {
                         log.error("download \(item.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
@@ -222,10 +228,26 @@ enum ListStore {
         return nil
     }
 
-    /// Downloads `url`, validates the temp file before replacing the good copy,
-    /// and skips unchanged 304 responses. Returns `(info, changed)`.
-    static func download(id: String, url: URL, existing: ListInfo?) async throws -> (ListInfo, Bool) {
+    /// Downloads the first working address in `urls`, validating the temp file
+    /// before replacing the good copy, and skipping unchanged 304 responses.
+    /// Returns `(info, changed)`.
+    static func download(id: String, urls: [URL], existing: ListInfo?) async throws -> (ListInfo, Bool) {
         try FileManager.default.createDirectory(at: Settings.listsDirectory, withIntermediateDirectories: true)
+        var lastError: Error?
+        for url in urls {
+            do {
+                return try await downloadSingle(id: id, url: url, existing: existing)
+            } catch {
+                lastError = error
+                if urls.count > 1 {
+                    log.warning("download \(id, privacy: .public) mirror \(url.host() ?? "", privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                }
+            }
+        }
+        throw lastError ?? WDNSError(message: String(localized: "Couldn’t download your block lists."))
+    }
+
+    private static func downloadSingle(id: String, url: URL, existing: ListInfo?) async throws -> (ListInfo, Bool) {
         var req = URLRequest(url: url)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         if existing?.url == url, FileManager.default.fileExists(atPath: file(id).path),

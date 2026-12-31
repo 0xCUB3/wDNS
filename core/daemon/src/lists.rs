@@ -20,6 +20,8 @@ pub struct CatalogList {
     pub name: String,
     pub url: String,
     #[serde(default)]
+    pub mirrors: Vec<String>,
+    #[serde(default)]
     pub recommended: bool,
     #[serde(default)]
     pub maintainer: String,
@@ -144,13 +146,19 @@ impl Lists {
         self.error.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
-    /// The address of a selected list: the catalog's, or one the user added.
+    /// The primary address of a selected list: the catalog's, or one the user added.
     pub fn url(id: &str, settings: &Settings) -> Option<String> {
-        catalog()
-            .into_iter()
-            .find(|l| l.id == id)
-            .map(|l| l.url)
-            .or_else(|| settings.custom_lists.iter().find(|l| l.id == id).map(|l| l.url.clone()))
+        Self::urls(id, settings).into_iter().next()
+    }
+
+    /// Primary address followed by any fallback mirrors for a catalog list, or the user's custom URL.
+    pub fn urls(id: &str, settings: &Settings) -> Vec<String> {
+        if let Some(l) = catalog().into_iter().find(|l| l.id == id) {
+            let mut out = vec![l.url];
+            out.extend(l.mirrors);
+            return out;
+        }
+        settings.custom_lists.iter().find(|l| l.id == id).map(|l| vec![l.url.clone()]).unwrap_or_default()
     }
 
     fn touch_unchanged(&self, prev: &ListInfo, headers: &ureq::http::HeaderMap) -> Result<ListInfo, String> {
@@ -220,14 +228,31 @@ impl Lists {
         let now = crate::clock::now().now;
         let mut errors = vec![];
         for id in &settings.selected_lists {
-            let Some(url) = Lists::url(id, settings) else { continue };
+            let urls = Lists::urls(id, settings);
+            let Some(primary) = urls.first() else { continue };
             let existing = self.info(id);
             let due = match &existing {
-                Some(info) => force || info.url != url || now.saturating_sub(info.updated) > interval || !self.text_path(id).exists(),
+                Some(info) => {
+                    force
+                        || !urls.contains(&info.url)
+                        || now.saturating_sub(info.updated) > interval
+                        || (&info.url != primary && now.saturating_sub(info.updated) > 3600)
+                        || !self.text_path(id).exists()
+                }
                 None => true,
             };
             if due {
-                if let Err(e) = self.download(id, &url, existing.as_ref()) {
+                let mut last_err = None;
+                for url in &urls {
+                    match self.download(id, url, existing.as_ref()) {
+                        Ok(_) => {
+                            last_err = None;
+                            break;
+                        }
+                        Err(e) => last_err = Some(e),
+                    }
+                }
+                if let Some(e) = last_err {
                     errors.push(e);
                 }
             }
