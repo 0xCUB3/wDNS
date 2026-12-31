@@ -195,7 +195,11 @@ pub(super) async fn get_profile(
         "custom_list_statuses": statuses,
         "paused_until": record.config.paused_until,
         "linked_ips": record.linked_ips,
-        "stats": stats,
+        "stats": {
+            "queries": stats.queries,
+            "blocked": stats.blocked,
+            "since": record.stats_since,
+        },
         "endpoints": endpoints(&s.config, &id, None),
         "client_ip": caller_ip(&s, &headers, peer),
     })))

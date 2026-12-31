@@ -343,6 +343,10 @@ fn persisted_stats_survive_reopen_and_can_be_reset() {
     };
     let reopened = Store::open(&db).unwrap();
     assert_eq!(reopened.all_stats().unwrap().get(&id), Some(&(15, 7)));
-    reopened.reset_stats(&id).unwrap();
+    let initial_since = reopened.get_profile(&id).unwrap().unwrap().stats_since;
+    assert!(initial_since > 0);
+    let reset_since = reopened.reset_stats(&id).unwrap();
+    assert!(reset_since >= initial_since);
+    assert_eq!(reopened.get_profile(&id).unwrap().unwrap().stats_since, reset_since);
     assert!(reopened.all_stats().unwrap().get(&id).is_none());
 }

@@ -161,6 +161,17 @@ impl Store {
                  ALTER TABLE profiles ADD COLUMN total_blocked INTEGER NOT NULL DEFAULT 0;",
             )?;
         }
+        let has_stats_since: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('profiles') WHERE name='stats_since')",
+            [],
+            |r| r.get(0),
+        )?;
+        if !has_stats_since {
+            tx.execute_batch(
+                "ALTER TABLE profiles ADD COLUMN stats_since INTEGER NOT NULL DEFAULT 0;
+                 UPDATE profiles SET stats_since = CAST(strftime('%s', 'now') AS INTEGER) WHERE stats_since = 0;",
+            )?;
+        }
         tx.commit()?;
         let store = Self {
             conn: Mutex::new(conn),

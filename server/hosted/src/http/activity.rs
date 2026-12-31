@@ -104,10 +104,10 @@ pub(super) async fn reset_stats(
 ) -> ApiResult<Json<Value>> {
     authorize(&s, &id, bearer(&headers))?;
     let (store, id_c) = (s.store.clone(), id.clone());
-    run_db(move || store.reset_stats(&id_c)).await?;
+    let since = run_db(move || store.reset_stats(&id_c)).await?;
     s.engine.reset_stats(&id);
     s.cluster.reset_stats(&id).await;
-    Ok(Json(json!({ "reset": true })))
+    Ok(Json(json!({ "reset": true, "since": since })))
 }
 
 #[derive(Deserialize)]

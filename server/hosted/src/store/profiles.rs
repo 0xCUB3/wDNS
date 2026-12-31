@@ -107,6 +107,7 @@ pub struct ProfileRecord {
     pub linked_ips: Vec<IpAddr>,
     pub created_at: u64,
     pub updated_at: u64,
+    pub stats_since: u64,
 }
 
 /// Pre-indexed hot-path view of a `ProfileConfig` so DNS queries run in
@@ -173,9 +174,17 @@ impl Store {
         let config = ProfileConfig { name: name.to_owned(), ..ProfileConfig::default() };
         let now = now_secs();
         conn.execute(
-            "INSERT INTO profiles (id, admin_hash, link_hash, config_json, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![id, token_hash(&admin_token), token_hash(&link_token), serde_json::to_string(&config)?, now, now],
+            "INSERT INTO profiles (id, admin_hash, link_hash, config_json, created_at, updated_at, stats_since)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                id,
+                token_hash(&admin_token),
+                token_hash(&link_token),
+                serde_json::to_string(&config)?,
+                now,
+                now,
+                now
+            ],
         )?;
         self.configs.insert(id.clone(), Arc::new(HotProfile::with_id(&id, config.clone())));
         self.changed([id.as_str()], []);
@@ -203,11 +212,13 @@ impl Store {
     pub fn get_profile(&self, id: &str) -> StoreResult<Option<ProfileRecord>> {
         let conn = lock(&self.conn);
         let row = conn
-            .query_row("SELECT config_json, created_at, updated_at FROM profiles WHERE id = ?1", [id], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, u64>(1)?, r.get::<_, u64>(2)?))
-            })
+            .query_row(
+                "SELECT config_json, created_at, updated_at, stats_since FROM profiles WHERE id = ?1",
+                [id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, u64>(1)?, r.get::<_, u64>(2)?, r.get::<_, u64>(3)?)),
+            )
             .optional()?;
-        let Some((json, created_at, updated_at)) = row else {
+        let Some((json, created_at, updated_at, stats_since)) = row else {
             return Ok(None);
         };
         Ok(Some(ProfileRecord {
@@ -219,6 +230,7 @@ impl Store {
                 .collect(),
             created_at,
             updated_at,
+            stats_since: if stats_since > 0 { stats_since } else { created_at },
         }))
     }
 
@@ -343,13 +355,17 @@ impl Store {
         Ok(())
     }
 
-    /// Resets a profile's persisted lifetime counters back to zero.
-    pub fn reset_stats(&self, id: &str) -> StoreResult<()> {
+    /// Resets a profile's persisted lifetime counters back to zero and updates `stats_since`.
+    pub fn reset_stats(&self, id: &str) -> StoreResult<u64> {
         let conn = lock(&self.conn);
-        let changed = conn.execute("UPDATE profiles SET total_queries = 0, total_blocked = 0 WHERE id = ?1", [id])?;
+        let since = now_secs();
+        let changed = conn.execute(
+            "UPDATE profiles SET total_queries = 0, total_blocked = 0, stats_since = ?1 WHERE id = ?2",
+            params![since, id],
+        )?;
         if changed == 0 {
             return Err(StoreError::NotFound);
         }
-        Ok(())
+        Ok(since)
     }
 }

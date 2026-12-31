@@ -237,6 +237,7 @@ footer a { color: var(--muted); }
 .hero-controls { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 
 .stats-row { margin-top: 1.25rem; }
+.stats-since { font-size: 0.78rem; color: var(--muted); margin: 0.45rem 0 0; }
 .stat {
   padding: 0.85rem 1rem;
   text-align: left;

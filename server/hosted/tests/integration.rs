@@ -1003,10 +1003,14 @@ async fn profile_stats_flush_persist_and_reset_via_api() {
     let reset_path = format!("/api/profiles/{}/stats/reset", m.id);
     assert_eq!(call(h.http, "POST", &reset_path, None, None).await.status, 401);
 
-    // Authenticated reset clears both live and persisted totals.
-    assert_eq!(call(h.http, "POST", &reset_path, Some(&m.admin), None).await.status, 200);
+    // Authenticated reset clears both live and persisted totals and records stats.since.
+    let reset = call(h.http, "POST", &reset_path, Some(&m.admin), None).await;
+    assert_eq!(reset.status, 200);
+    let since = reset.json()["since"].as_u64().unwrap();
+    assert!(since > 0);
     let profile = call(h.http, "GET", &format!("/api/profiles/{}", m.id), Some(&m.admin), None).await.json();
     assert_eq!(profile["stats"]["queries"], 0);
     assert_eq!(profile["stats"]["blocked"], 0);
+    assert_eq!(profile["stats"]["since"].as_u64(), Some(since));
     assert!(h.state.store.all_stats().unwrap().get(&m.id).is_none());
 }

@@ -570,6 +570,23 @@
     $('stat-queries').textContent = q.toLocaleString();
     $('stat-blocked').textContent = b.toLocaleString();
     $('stat-rate').textContent = q > 0 ? `${Math.round((b / q) * 100)}%` : '0%';
+    const since = Number(state.profile.stats?.since ?? 0);
+    const sinceEl = $('stat-since');
+    if (sinceEl) {
+      if (since > 0) {
+        const formatted = new Date(since * 1000).toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+        sinceEl.textContent = `Since ${formatted}`;
+        sinceEl.hidden = false;
+      } else {
+        sinceEl.hidden = true;
+      }
+    }
 
     renderSetup();
     renderLists();
