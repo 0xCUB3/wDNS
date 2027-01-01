@@ -17,6 +17,8 @@ const MAX_TTL: u32 = 3600;
 /// NXDOMAIN and empty answers are cached at most this long.
 const NEGATIVE_TTL: u32 = 60;
 const TYPE_OPT: u16 = 41;
+const EDNS_OPT_PADDING: u16 = 12;
+const EDNS_OPT_EDE: u16 = 15;
 const RCODE_NXDOMAIN: u8 = 3;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -121,13 +123,27 @@ pub fn is_cacheable_query(query: &[u8]) -> bool {
         let (Some(rtype), Some(rdlen)) = (be16(query, next), be16(query, next + 8)) else {
             return false;
         };
-        if rtype != TYPE_OPT || rdlen != 0 {
+        if rtype != TYPE_OPT {
             return false;
         }
-        at = next + 10 + rdlen as usize;
-        if at > query.len() {
+        let mut opt_at = next + 10;
+        let opt_end = opt_at + rdlen as usize;
+        if opt_end > query.len() {
             return false;
         }
+        // Apple mDNSResponder attaches RFC 7830 Padding (12) and RFC 8914 EDE (15)
+        // to every DoH/DoT query; without_client_subnet also scrubs ECS (8) to 12.
+        while opt_at < opt_end {
+            let (Some(code), Some(olen)) = (be16(query, opt_at), be16(query, opt_at + 2)) else {
+                return false;
+            };
+            let opt_next = opt_at + 4 + olen as usize;
+            if opt_next > opt_end || !matches!(code, EDNS_OPT_PADDING | EDNS_OPT_EDE) {
+                return false;
+            }
+            opt_at = opt_next;
+        }
+        at = opt_end;
     }
     true
 }
@@ -436,6 +452,22 @@ mod tests {
         edns_ecs[11] = 1;
         edns_ecs.extend_from_slice(&[0, 0, 41, 0x10, 0, 0, 0, 0, 0, 4, 0, 8, 0, 0]);
         assert!(!is_cacheable_query(&edns_ecs));
+
+        // Apple mDNSResponder sends EDNS0 EDE (15) + Padding (12) on every DoH/DoT query.
+        let mut apple_padded = query(1, "example.com", 1);
+        apple_padded[11] = 1;
+        apple_padded.extend_from_slice(&[
+            0, 0, 41, 0x02, 0x00, 0, 0, 0, 0, 0, 14, // OPT rdlen=14
+            0, 15, 0, 2, 0, 0, // EDE (15), len 2
+            0, 12, 0, 4, 0, 0, 0, 0, // Padding (12), len 4
+        ]);
+        assert!(is_cacheable_query(&apple_padded));
+
+        // DNS Cookie (10) must still bypass shared cache.
+        let mut edns_cookie = query(1, "example.com", 1);
+        edns_cookie[11] = 1;
+        edns_cookie.extend_from_slice(&[0, 0, 41, 0x10, 0, 0, 0, 0, 0, 12, 0, 10, 0, 8, 1, 2, 3, 4, 5, 6, 7, 8]);
+        assert!(!is_cacheable_query(&edns_cookie));
 
         let mut bad_opcode = query(1, "example.com", 1);
         bad_opcode[2] |= 0x20; // opcode 4 (NOTIFY)

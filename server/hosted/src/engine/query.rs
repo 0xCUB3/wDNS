@@ -1,7 +1,7 @@
 //! Process DNS questions and share concurrent cache misses across clients.
 
 use super::filter::pass_reason;
-use super::{unix_secs, Engine, Judged, Local, Outcome, MAX_UPSTREAM_PER_PROFILE, SHORT_TTL};
+use super::{unix_secs, Engine, Judged, Local, Outcome, MAX_UPSTREAM_PER_PROFILE, PROFILE_UPSTREAM_WAIT, SHORT_TTL};
 use crate::cache::{is_cacheable_query, without_client_subnet, CacheKey};
 use dashmap::DashMap;
 use std::net::IpAddr;
@@ -123,9 +123,9 @@ impl Engine {
             self.resolve_cached(profile_id, &cache_key, q.id, q_wire, config.upstream, query).await
         } else {
             let sem = self.profile_upstream_sem(profile_id);
-            match sem.try_acquire_owned() {
-                Ok(_permit) => self.upstream.resolve(config.upstream, query).await.ok(),
-                Err(_) => None,
+            match tokio::time::timeout(PROFILE_UPSTREAM_WAIT, sem.acquire_owned()).await {
+                Ok(Ok(_permit)) => self.upstream.resolve(config.upstream, query).await.ok(),
+                _ => None,
             }
         };
         let mut response = match response.take() {
@@ -216,7 +216,7 @@ impl Engine {
         }
         let mut guard = InflightGuard { map: &self.inflight, key: key.clone(), entry, removed: false };
         let sem = self.profile_upstream_sem(profile_id);
-        let Ok(_upstream_permit) = sem.try_acquire_owned() else {
+        let Ok(Ok(_upstream_permit)) = tokio::time::timeout(PROFILE_UPSTREAM_WAIT, sem.acquire_owned()).await else {
             let _ = guard.entry.result.set(Err(()));
             return None;
         };

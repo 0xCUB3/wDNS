@@ -15,7 +15,7 @@ use tokio::sync::{Mutex, Semaphore};
 use tokio_rustls::client::TlsStream;
 use tokio_rustls::TlsConnector;
 
-const POOL_LIMIT: usize = 16;
+const POOL_LIMIT: usize = 32;
 const MAX_CONCURRENT: usize = 512;
 const MAX_QUEUED: usize = 256;
 const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(4);
@@ -135,15 +135,99 @@ impl UpstreamClient {
 }
 
 /// Retry transport errors and DNS SERVFAIL/REFUSED on the chosen provider's
-/// other address only. The second future remains unpolled on an ordinary answer.
+/// other address only, except when SERVFAIL already carries a DNSSEC failure
+/// Extended DNS Error (RFC 8914 info-codes 6..=12).
 async fn resolve_pair(
     primary: impl Future<Output = Result<Vec<u8>, String>>,
     secondary: impl Future<Output = Result<Vec<u8>, String>>,
 ) -> Result<Vec<u8>, String> {
     match primary.await {
         Ok(reply) if !matches!(reply[3] & 0x0f, 2 | 5) => Ok(reply),
+        Ok(reply) if (reply[3] & 0x0f) == 2 && is_dnssec_failure_ede(&reply) => Ok(reply),
         _ => secondary.await,
     }
+}
+
+/// True when a DNS wire response carries an OPT Extended DNS Error (code 15)
+/// indicating an authoritative DNSSEC validation failure (RFC 8914 codes 6..=12).
+fn is_dnssec_failure_ede(wire: &[u8]) -> bool {
+    if wire.len() < 12 {
+        return false;
+    }
+    let qd = u16::from_be_bytes([wire[4], wire[5]]) as usize;
+    let an = u16::from_be_bytes([wire[6], wire[7]]) as usize;
+    let ns = u16::from_be_bytes([wire[8], wire[9]]) as usize;
+    let ar = u16::from_be_bytes([wire[10], wire[11]]) as usize;
+    if ar == 0 {
+        return false;
+    }
+    let skip_name = |mut i: usize| -> Option<usize> {
+        let mut steps = 0;
+        loop {
+            let b = *wire.get(i)?;
+            if b == 0 {
+                return Some(i + 1);
+            }
+            if b & 0xc0 == 0xc0 {
+                return (i + 2 <= wire.len()).then_some(i + 2);
+            }
+            if b & 0xc0 != 0 || steps > 128 {
+                return None;
+            }
+            i += 1 + usize::from(b);
+            steps += 1;
+        }
+    };
+    let mut at = 12usize;
+    for _ in 0..qd {
+        let Some(next) = skip_name(at).and_then(|n| n.checked_add(4)) else { return false };
+        at = next;
+        if at > wire.len() {
+            return false;
+        }
+    }
+    for _ in 0..(an + ns) {
+        let Some(hdr) = skip_name(at) else { return false };
+        let (Some(&l0), Some(&l1)) = (wire.get(hdr + 8), wire.get(hdr + 9)) else { return false };
+        let rdlen = usize::from(u16::from_be_bytes([l0, l1]));
+        at = hdr + 10 + rdlen;
+        if at > wire.len() {
+            return false;
+        }
+    }
+    for _ in 0..ar {
+        let Some(hdr) = skip_name(at) else { return false };
+        let Some(&t0) = wire.get(hdr) else { return false };
+        let Some(&t1) = wire.get(hdr + 1) else { return false };
+        let Some(&l0) = wire.get(hdr + 8) else { return false };
+        let Some(&l1) = wire.get(hdr + 9) else { return false };
+        let rtype = u16::from_be_bytes([t0, t1]);
+        let rdlen = usize::from(u16::from_be_bytes([l0, l1]));
+        let mut opt_at = hdr + 10;
+        let opt_end = opt_at + rdlen;
+        if opt_end > wire.len() {
+            return false;
+        }
+        if rtype == 41 {
+            while opt_at + 4 <= opt_end {
+                let code = u16::from_be_bytes([wire[opt_at], wire[opt_at + 1]]);
+                let olen = usize::from(u16::from_be_bytes([wire[opt_at + 2], wire[opt_at + 3]]));
+                let next = opt_at + 4 + olen;
+                if next > opt_end {
+                    return false;
+                }
+                if code == 15 && olen >= 2 {
+                    let info_code = u16::from_be_bytes([wire[opt_at + 4], wire[opt_at + 5]]);
+                    if (6..=12).contains(&info_code) {
+                        return true;
+                    }
+                }
+                opt_at = next;
+            }
+        }
+        at = opt_end;
+    }
+    false
 }
 
 async fn within<T>(deadline: tokio::time::Instant, fut: impl Future<Output = Result<T, String>>) -> Result<T, String> {
@@ -356,5 +440,25 @@ mod tests {
         let _held = client.queue_permits.acquire_many((MAX_CONCURRENT + MAX_QUEUED) as u32).await.unwrap();
         let err = client.resolve(UpstreamChoice::Cloudflare, &query(1, "example.com", 1)).await.unwrap_err();
         assert_eq!(err, "upstream overloaded");
+    }
+
+    #[tokio::test]
+    async fn resolve_pair_skips_retry_for_dnssec_ede_servfail() {
+        let mut bogus = reply_to(&query(5, "bad.dnssec.example", 1));
+        bogus[3] = (bogus[3] & 0xf0) | 2; // SERVFAIL
+        bogus[11] = 1; // 1 additional OPT record
+        // OPT with EDE (code 15) info-code 6 (DNSSEC Bogus)
+        bogus.extend_from_slice(&[0, 0, 41, 0x04, 0xd0, 0, 0, 0x80, 0, 0, 6, 0, 15, 0, 2, 0, 6]);
+        assert!(is_dnssec_failure_ede(&bogus));
+
+        let mut secondary_called = false;
+        let result = resolve_pair(async { Ok(bogus.clone()) }, async {
+            secondary_called = true;
+            Ok(reply_to(&query(5, "bad.dnssec.example", 1)))
+        })
+        .await
+        .unwrap();
+        assert!(!secondary_called, "DNSSEC EDE SERVFAIL should not retry secondary");
+        assert_eq!(result, bogus);
     }
 }

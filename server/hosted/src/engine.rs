@@ -43,12 +43,13 @@ use wdns_core::policy::Verdict;
 
 const PROBE_MAX_ENTRIES: usize = 1024;
 const PROBE_TTL: Duration = Duration::from_secs(30);
-const PROFILE_RATE_PER_SEC: f64 = 150.0;
-const PROFILE_BURST: f64 = 300.0;
-const PROFILE_CLIENT_RATE_PER_SEC: f64 = 60.0;
-const PROFILE_CLIENT_BURST: f64 = 120.0;
+const PROFILE_RATE_PER_SEC: f64 = 200.0;
+const PROFILE_BURST: f64 = 400.0;
+const PROFILE_CLIENT_RATE_PER_SEC: f64 = 100.0;
+const PROFILE_CLIENT_BURST: f64 = 250.0;
 const PROFILE_LIMITER_KEYS: usize = 100_000;
-const MAX_UPSTREAM_PER_PROFILE: usize = 8;
+const MAX_UPSTREAM_PER_PROFILE: usize = 32;
+const PROFILE_UPSTREAM_WAIT: Duration = Duration::from_secs(2);
 
 /// The TTL of every answer wDNS makes itself, and the cap on an upstream
 /// answer whose pass can end (a pause, an allow, an exception).
