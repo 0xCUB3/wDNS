@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How wDNS works</title>
+<meta name="description" content="This page will explain how each version of wDNS blocks ads and trackers, as well as what is sent from your device.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a href="/">wDNS</a>
+  <nav aria-label="Primary"><a href="/how-it-works" aria-current="page">How It Works</a><a href="/everywhere">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
+</header>
+<main class="page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/></symbol><symbol id="tv" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="12" rx="1.500"/><path d="M8 20h8"/></symbol><symbol id="router" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.500h0M11 16.500h0M17 13V5"/></symbol><symbol id="console" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15 13.500h0M18 11.500h0"/></symbol><symbol id="computer" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.500"/><path d="M2 19h20"/></symbol><symbol id="apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol><symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol><symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></symbol><symbol id="funnel" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.500V19l-4-2v-4.500z"/></symbol><symbol id="hidden" viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></symbol><symbol id="server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.500"/><rect x="4" y="13" width="16" height="7" rx="1.500"/><path d="M8 7.500h0M8 16.500h0"/></symbol></svg>
+  <h1>How It Works</h1>
+  <p class="lede">This page will explain how each version of wDNS blocks ads and trackers, as well as what is sent from your device.</p>
+
+  <h2>wDNS</h2>
+  <figure>
+  <svg viewBox="2 2 356 216" role="img" aria-label="Apps on your device ask the local filter for a site. It blocks ads.example on the device and sends site.example to your own DNS provider. Nothing goes to wDNS servers.">
+    <rect class="node" x="6" y="6" width="232" height="180" rx="18"/>
+    <text class="label" x="122" y="30">On your device</text>
+    <path class="wire" d="M66 84H112"/>
+    <path class="wire on" d="M168 84H290"/>
+    <path class="wire dash" d="M168 96C196 96 204 110 204 128"/>
+    <use class="icon" href="#apps" x="30" y="70" width="28" height="28"/>
+    <text class="label" x="44" y="118">Apps</text>
+    <rect class="node" x="112" y="56" width="56" height="56" rx="14"/>
+    <use class="icon on" href="#shield" x="126" y="70" width="28" height="28"/>
+    <text class="name label" x="140" y="134">Local filter</text>
+    <path class="icon" d="M197 137l14 14M211 137l-14 14"/>
+    <text class="label" x="188" y="172">ads.example</text>
+    <text class="label" x="300" y="58">site.example</text>
+    <use class="icon" href="#globe" x="296" y="70" width="28" height="28"/>
+    <text class="name label" x="310" y="120">Your DNS</text>
+    <text class="name label" x="310" y="138">provider</text>
+    <text class="label" x="180" y="210">Nothing goes to wDNS servers</text>
+  </svg>
+  </figure>
+  <p>On iPhone and iPad, wDNS is implemented as an on-device packet tunnel (NEPacketTunnelProvider) which takes the VPN slot, but only DNS lookups are sent through the tunnel and there is no VPN server at the other end, which is why it is not possible to have wDNS running alongside another VPN or with iCloud Private Relay enabled.</p>
+  <p>On the Mac, wDNS is a DNS proxy (a NEDNSProxyProvider), so it can show you which sites each of your applications contacts. It also has a content filter (a NEFilterDataProvider) which can be used to block internet access for selected applications.</p>
+  <p>Block lists are downloaded directly from the hosts that publish them. These are DNSBunker, GitLab, Codeberg, GitHub, and OISD. Lookups that are allowed to go through are sent directly to your DNS provider.</p>
+
+  <h2>wDNS+</h2>
+  <figure>
+  <svg viewBox="2 2 356 318" role="img" aria-label="Every address is compared with a prefilter on your device. Most don't match and load. A possible match is encrypted and sent through Apple's relay, which hides your IP address, to the wDNS server, which can't read it. If it is a match, only site.example/ads is blocked.">
+    <rect class="node" x="6" y="6" width="348" height="166" rx="18"/>
+    <text class="label" x="180" y="30">On your device</text>
+    <path class="wire" d="M72 90H124"/>
+    <path class="wire on" d="M180 82C222 82 222 64 270 64"/>
+    <path class="wire" d="M152 148C152 190 92 176 92 212"/>
+    <path class="wire" d="M120 240H260"/>
+    <path class="wire dash" d="M288 212V162"/>
+    <use class="icon" href="#apps" x="36" y="76" width="28" height="28"/>
+    <text class="label" x="50" y="124">Addresses</text>
+    <rect class="node" x="124" y="62" width="56" height="56" rx="14"/>
+    <use class="icon" href="#funnel" x="138" y="76" width="28" height="28"/>
+    <text class="name label" x="152" y="138">Prefilter</text>
+    <path class="icon on" d="M278 62l7 7 13-14"/>
+    <text class="label" x="288" y="88">site.example</text>
+    <path class="icon" d="M281 115l14 14M295 115l-14 14"/>
+    <text class="label" x="288" y="152">/ads</text>
+    <text class="label" x="204" y="198">Possible match</text>
+    <text class="label" x="190" y="232">Encrypted</text>
+    <rect class="node" x="64" y="212" width="56" height="56" rx="14"/>
+    <use class="icon" href="#hidden" x="78" y="226" width="28" height="28"/>
+    <text class="name label" x="92" y="290">Apple's relay</text>
+    <text class="label" x="92" y="308">Hides your IP</text>
+    <rect class="node" x="260" y="212" width="56" height="56" rx="14"/>
+    <use class="icon" href="#server" x="274" y="226" width="28" height="28"/>
+    <text class="name label" x="288" y="290">wDNS server</text>
+    <text class="label" x="288" y="308">Can't read it</text>
+  </svg>
+  </figure>
+  <p>wDNS+ uses Apple's URL filter (NEURLFilter). This never decrypts your HTTPS connections and therefore does not require installation of a root certificate. Each address you visit is first compared with a prefilter that is stored on your device. Most will not match, so nothing about them will be sent to my server.</p>
+  <p>If there is a match, this is confirmed with an encrypted check (known as private information retrieval, or PIR) through Apple's relay, which also has the benefit of hiding your IP address from my server. Neither Apple nor my server can read the address being checked.</p>
+  <p>On a Mac, wDNS+ will normally be running both the DNS proxy and the URL filter at the same time. But if you have enabled the option to Work with VPNs then only the URL filter will be running, thus leaving room for a VPN or iCloud Private Relay to be used.</p>
+  <p>In addition to the above private checks, wDNS+ also sends the additions listed here to my servers.</p>
+  <ul>
+    <li>Sites and paths you block</li>
+    <li>Links to custom lists you turn on</li>
+    <li>Sites in your Mac's Focus Modes</li>
+  </ul>
+  <p>These additions are stored (without your IP address or device ID) and, on a Mac, are sent to my servers only if you have enabled the option to Work with VPNs.</p>
+  <p>My server rebuilds its filter files every night, so any new additions you make will be included in the next build of the filters.</p>
+  <p>The rules that allow a site to be visited are never sent, nor are any links to your custom lists ever published. However, some of the rules that you have that block sites, as well as sites that you have in Focus Mode, and also your compiled custom lists may be published in the shared filter downloads (but without your name associated with them). See the <a href="/privacy">privacy statement</a> for details.</p>
+
+  <h2>wDNS Everywhere</h2>
+  <figure>
+  <svg viewBox="6 2 352 288" role="img" aria-label="TVs, consoles, routers, Android devices, and computers send site names to wDNS Everywhere at d.wdns.app over DoH, DoT, or a linked IP address. It blocks ad sites and sends allowed ones to Cloudflare or Quad9.">
+    <text class="label" x="150" y="20">DoH, DoT, or linked IP</text>
+    <path class="wire" d="M66 44C112 44 108 144 146 144"/>
+    <path class="wire" d="M66 94C112 94 108 144 146 144"/>
+    <path class="wire" d="M66 144C112 144 108 144 146 144"/>
+    <path class="wire" d="M66 194C112 194 108 144 146 144"/>
+    <path class="wire" d="M66 244C112 244 108 144 146 144"/>
+    <path class="wire on" d="M214 144C252 144 250 96 290 96"/>
+    <path class="wire dash" d="M214 144C252 144 250 196 290 196"/>
+    <use class="icon" href="#tv" x="30" y="30" width="28" height="28"/><text class="label" x="44" y="69">TV</text>
+    <use class="icon" href="#console" x="30" y="80" width="28" height="28"/><text class="label" x="44" y="119">Console</text>
+    <use class="icon" href="#router" x="30" y="130" width="28" height="28"/><text class="label" x="44" y="169">Router</text>
+    <use class="icon" href="#phone" x="30" y="180" width="28" height="28"/><text class="label" x="44" y="219">Android</text>
+    <use class="icon" href="#computer" x="30" y="230" width="28" height="28"/><text class="label" x="44" y="269">PC</text>
+    <rect class="node" x="146" y="110" width="68" height="68" rx="14"/>
+    <use class="icon on" href="#shield" x="166" y="130" width="28" height="28"/>
+    <text class="name label" x="180" y="200">wDNS Everywhere</text>
+    <text class="label" x="180" y="218">d.wdns.app</text>
+    <use class="icon" href="#globe" x="294" y="82" width="28" height="28"/>
+    <text class="name label" x="308" y="130">Cloudflare</text>
+    <text class="name label" x="308" y="148">or Quad9</text>
+    <path class="icon" d="M301 189l14 14M315 189l-14 14"/>
+    <text class="name label" x="308" y="224">Ad sites</text>
+  </svg>
+  </figure>
+  <p>wDNS Everywhere is for devices which are not capable of running the wDNS app. You can point a device (or your router) at d.wdns.app using DoH, DoT, or plain DNS, from a linked home IP address.</p>
+  <p>My server will block entire sites that are on your lists of sites to block, and otherwise will forward to either Cloudflare or to Quad9 for DNS. Thus it will see the names of sites you look up, as well as the IP address you are connecting from, in order to respond to you. An optional log (off by default) keeps up to the most recent 500 DNS lookups per profile on each server in memory (without the associated IP addresses).</p>
+  <p>If you are using wDNS Everywhere on the same device as the wDNS app, there is a setting in the wDNS app to have it skip whole site lists so that sites are not blocked twice. wDNS+ will still block ads within sites.</p>
+
+  <h2>Side by side</h2>
+  <div class="table-wrap">
+  <table class="pricing specs" role="table" aria-label="Technical comparison">
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">Detail</th><th scope="col" role="columnheader">wDNS</th><th scope="col" role="columnheader">wDNS+</th><th scope="col" role="columnheader">wDNS Everywhere</th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th scope="row" role="rowheader">How it works</th><td role="cell"><em>wDNS</em><span>On-device DNS filter. Packet tunnel on iPhone and iPad, DNS proxy on Mac</span></td><td role="cell"><em>wDNS+</em><span>Apple's URL filter. On Mac, the DNS proxy too</span></td><td role="cell"><em>wDNS Everywhere</em><span>Hosted DNS over DoH, DoT, or a linked IP</span></td></tr>
+      <tr role="row"><th scope="row" role="rowheader">What it blocks</th><td role="cell"><em>wDNS</em><span>Whole sites</span></td><td role="cell"><em>wDNS+</em><span>Whole sites, and paths like /ads</span></td><td role="cell"><em>wDNS Everywhere</em><span>Whole sites. On Apple devices, everything in wDNS+</span></td></tr>
+      <tr role="row"><th scope="row" role="rowheader">What my servers see</th><td role="cell"><em>wDNS</em><span>Nothing</span></td><td role="cell"><em>wDNS+</em><span>Encrypted checks I can't read, and additions you send</span></td><td role="cell"><em>wDNS Everywhere</em><span>Site names and your IP address</span></td></tr>
+      <tr role="row"><th scope="row" role="rowheader">VPNs and Private Relay</th><td role="cell"><em>wDNS</em><span>Not at the same time</span></td><td role="cell"><em>wDNS+</em><span>Yes. On Mac, turn on Work with VPNs</span></td><td role="cell"><em>wDNS Everywhere</em><span>On Apple devices, with wDNS+</span></td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Account</th><td role="cell"><em>wDNS</em><span>None</span></td><td role="cell"><em>wDNS+</em><span>None, billed by Apple</span></td><td role="cell"><em>wDNS Everywhere</em><span>None in the alpha. A billing email once it launches</span></td></tr>
+      <tr role="row"><th scope="row" role="rowheader">Source code</th><td role="cell"><em>wDNS</em><span><a href="https://github.com/0xCUB3/wDNS/tree/main/app">app/</a>, <a href="https://github.com/0xCUB3/wDNS/tree/main/core">core/</a></span></td><td role="cell"><em>wDNS+</em><span><a href="https://github.com/0xCUB3/wDNS/tree/main/app">app/</a>, <a href="https://github.com/0xCUB3/wDNS/tree/main/server/pir">server/pir/</a></span></td><td role="cell"><em>wDNS Everywhere</em><span><a href="https://github.com/0xCUB3/wDNS/tree/main/server/hosted">server/hosted/</a></span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</main>
+<footer><a href="https://github.com/0xCUB3/wDNS">Open Source on GitHub</a><a href="/terms">Terms</a><a href="mailto:support@wdns.app">support@wdns.app</a></footer>
+</body>
+</html>
