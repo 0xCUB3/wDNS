@@ -8884,112 +8884,6 @@
         }
       }
     },
-    "A moment to change your mind before pausing." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لحظة لتغيير رأيك قبل الإيقاف المؤقت."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurz Zeit zum Umüberlegen vor dem Pausieren."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Λίγος χρόνος για να αλλάξετε γνώμη πριν την παύση."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un momento para cambiar de idea antes de pausar."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فرصتی کوتاه برای تغییر نظر پیش از توقف موقت."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un délai pour changer d’avis avant la pause."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egy pillanat meggondolni magát szüneteltetés előtt."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un attimo per cambiare idea prima della pausa."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一時停止前に思い直す時間。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일시 정지 전에 마음을 바꿀 여유 시간."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chwila na zmianę decyzji przed wstrzymaniem."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um momento para mudar de ideia antes de pausar."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un moment pentru a vă răzgândi înainte de pauză."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пара секунд, чтобы передумать перед паузой."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duraklatmadan önce fikrinizi değiştirmek için kısa bir an."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂停前留出片刻让你反悔。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暫停前留一點緩衝時間讓你反悔。"
-          }
-        }
-      }
-    },
     "A public site pointing at your own network" : {
       "localizations" : {
         "ar" : {
@@ -93298,6 +93192,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等待登入 Wi-Fi"
+          }
+        }
+      }
+    },
+    "Waits before pausing blocking, giving you time to cancel." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينتظر قبل إيقاف الحظر مؤقتًا لمنحك وقتًا للإلغاء."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet vor dem Pausieren der Blockierung, damit du noch abbrechen kannst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περιμένει πριν την παύση του αποκλεισμού, δίνοντάς σας χρόνο να ακυρώσετε."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera antes de pausar el bloqueo para darte tiempo de cancelar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیش از توقف موقت مسدودسازی صبر می‌کند تا فرصت لغو داشته باشید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attend avant de mettre le blocage en pause pour vous laisser le temps d’annuler."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vár a blokkolás szüneteltetése előtt, így van időd megszakítani."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attende prima di mettere in pausa il blocco, lasciandoti il tempo di annullare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロックを一時停止する前に待機し、キャンセルする時間を確保します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차단을 일시 정지하기 전에 잠시 대기하여 취소할 시간을 줍니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka przed wstrzymaniem blokowania, dając czas na anulowanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguarda antes de pausar o bloqueio, dando tempo para cancelar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Așteaptă înainte de a pune blocarea pe pauză, oferindu-ți timp să anulezi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ждёт перед приостановкой блокировки, чтобы вы успели отменить."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engellemeyi duraklatmadan önce bekler, iptal etmek için zaman tanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停拦截前先等待片刻，留出取消的时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停封鎖前先等待片刻，留出取消的時間。"
           }
         }
       }

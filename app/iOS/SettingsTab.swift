@@ -24,7 +24,7 @@ struct SettingsScreen: View {
                     Text("None").tag(0); Text("15 Seconds").tag(15); Text("1 Minute").tag(60); Text("5 Minutes").tag(300)
                 }
             } footer: {
-                Text("A moment to change your mind before pausing.")
+                Text("Waits before pausing blocking, giving you time to cancel.")
             }
 
             if model.isLocalOnly { LocalDNSAlertsSection() }

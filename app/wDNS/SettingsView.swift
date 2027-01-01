@@ -62,8 +62,19 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker("Pause Delay", selection: Binding(get: { model.settings.pauseDelay }, set: { model.setPauseDelay($0) })) {
-                        Text("None").tag(0); Text("15 Seconds").tag(15); Text("1 Minute").tag(60); Text("5 Minutes").tag(300)
+                    HStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Pause Delay")
+                            Text("Waits before pausing blocking, giving you time to cancel.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 12)
+                        Picker("Pause Delay", selection: Binding(get: { model.settings.pauseDelay }, set: { model.setPauseDelay($0) })) {
+                            Text("None").tag(0); Text("15 Seconds").tag(15); Text("1 Minute").tag(60); Text("5 Minutes").tag(300)
+                        }
+                        .labelsHidden()
+                        .fixedSize()
                     }
                     if !model.isURLFilterOnly {
                         MacToggleRow(
