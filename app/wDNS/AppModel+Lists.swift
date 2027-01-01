@@ -50,6 +50,29 @@ extension AppModel {
         return listInfo[id].map { Int($0.domains) }
     }
 
+    var prefilterCapacity: PrefilterCapacity.Snapshot? {
+        guard isURLFilterOnly else { return nil }
+        let allowlistIDs = Set(Catalog.lists.filter(\.isAllowlist).map(\.id))
+        let blocked = Set(settings.blocked + settings.activeModes().flatMap(\.domains))
+        let pendingCustomIDs = Set(settings.customLists.map(\.id).filter { (publishedCounts[$0] ?? 0) == 0 })
+        let active: (String) -> Bool = { !pendingCustomIDs.contains($0) }
+        let matches: Bool = {
+            guard let prefilter, prefilter.tag.hasPrefix("mac-full-") else { return false }
+            return Set(activeLists.filter(active)) == Set(prefilter.lists.filter(active))
+                && blocked == Set(prefilter.blocked)
+        }()
+        return PrefilterCapacity.snapshot(
+            selectedLists: activeLists,
+            allowlistIDs: allowlistIDs,
+            blockedCount: blocked.count,
+            ruleCount: ruleCount,
+            prefilter: prefilter,
+            builtMatchesSelection: matches,
+            builtRuleCount: urlFilterCount,
+            overLimitFailure: overLimitFailure
+        )
+    }
+
     var listInfo: [String: ListInfo] { status?.lists ?? [:] }
     var downloading: String? { status?.downloading }
 

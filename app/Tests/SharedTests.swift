@@ -1872,6 +1872,72 @@ final class AppleListTests: XCTestCase {
         }
     }
 
+    func testPrefilterCapacityAndOverLimitError() throws {
+        // 1.92M keys at 1e-8 needs ~73.5M bits, well over Apple's 60M-bit cap.
+        let largeBits = PrefilterCapacity.bits(forRules: 1_917_135)
+        XCTAssertGreaterThan(largeBits, PrefilterCapacity.maxBits)
+        XCTAssertEqual(PrefilterCapacity.overLimitBits(neededBits: largeBits), largeBits - PrefilterCapacity.maxBits)
+        XCTAssertEqual(PrefilterCapacity.overLimitBits(neededBits: 40_000_000), 0)
+
+        // Built prefilter with recorded neededBitCount reports exact over-limit bits.
+        let built = Prefilter(
+            tag: "v1-1", bitCount: PrefilterCapacity.maxBits, neededBitCount: 73_503_477,
+            hashCount: 22, murmurSeed: 1, databaseVersion: "v1", bitsFile: "prefilter.bits",
+            lists: ["hagezi-pro", "hagezi-tif", "hagezi-gambling"], allowed: [], blocked: [], customLists: [], waiting: []
+        )
+        let exact = try XCTUnwrap(PrefilterCapacity.snapshot(
+            selectedLists: ["hagezi-pro", "hagezi-tif", "hagezi-gambling"],
+            allowlistIDs: ["hagezi-whitelist-referral"],
+            blockedCount: 0,
+            ruleCount: { _ in 100 },
+            prefilter: built,
+            builtMatchesSelection: true,
+            builtRuleCount: 1_917_135,
+            overLimitFailure: nil
+        ))
+        XCTAssertFalse(exact.estimated)
+        XCTAssertTrue(exact.isOverLimit)
+        XCTAssertEqual(exact.overLimitBits, 13_503_477)
+
+        // Pending selection switches to live estimate and ignores allowlists.
+        let counts = ["hagezi-tif": 900_000, "hagezi-gambling": 800_000, "hagezi-whitelist-referral": 500_000]
+        let pending = try XCTUnwrap(PrefilterCapacity.snapshot(
+            selectedLists: ["hagezi-tif", "hagezi-gambling", "hagezi-whitelist-referral"],
+            allowlistIDs: ["hagezi-whitelist-referral"],
+            blockedCount: 0,
+            ruleCount: { counts[$0] },
+            prefilter: built,
+            builtMatchesSelection: false,
+            builtRuleCount: 0,
+            overLimitFailure: nil
+        ))
+        XCTAssertTrue(pending.estimated)
+        XCTAssertEqual(pending.neededBits, PrefilterCapacity.bits(forRules: 1_700_000))
+        XCTAssertTrue(pending.isOverLimit)
+
+        // Exact failure record overrides estimate when the selection matches.
+        let failure = PrefilterCapacity.OverLimitRecord(
+            lists: ["hagezi-tif", "hagezi-gambling"], blockedCount: 0, neededBits: 68_000_000
+        )
+        let fromFailure = try XCTUnwrap(PrefilterCapacity.snapshot(
+            selectedLists: ["hagezi-tif", "hagezi-gambling", "hagezi-whitelist-referral"],
+            allowlistIDs: ["hagezi-whitelist-referral"],
+            blockedCount: 0,
+            ruleCount: { counts[$0] },
+            prefilter: built,
+            builtMatchesSelection: false,
+            builtRuleCount: 0,
+            overLimitFailure: failure
+        ))
+        XCTAssertFalse(fromFailure.estimated)
+        XCTAssertEqual(fromFailure.overLimitBits, 8_000_000)
+
+        // Structured FFI error parses into PrefilterLimitError.
+        let parsed = try XCTUnwrap(PrefilterLimitError.parse("WDNS_PREFILTER_OVER_LIMIT:73503477:60000000"))
+        XCTAssertEqual(parsed.overLimitBits, 13_503_477)
+        XCTAssertNil(PrefilterLimitError.parse("other error"))
+    }
+
     /// A translation with a missing or different placeholder shows garbage or crashes.
     func testTranslationsKeepTheirPlaceholders() throws {
         let bundle = Bundle(for: Self.self)

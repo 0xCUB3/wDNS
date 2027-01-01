@@ -18,6 +18,25 @@ struct WDNSError: Error, LocalizedError {
     }
 }
 
+struct PrefilterLimitError: Error, LocalizedError, Equatable, Sendable {
+    let neededBits: Int
+    let limitBits: Int
+
+    var overLimitBits: Int { max(0, neededBits - limitBits) }
+
+    var errorDescription: String? {
+        String(localized: "Your selected lists are \(overLimitBits.formatted()) prefilter bits over Apple’s \(limitBits.formatted())-bit limit. Turn off a large list in Filters and try again.")
+    }
+
+    static func parse(_ message: String) -> PrefilterLimitError? {
+        let prefix = "WDNS_PREFILTER_OVER_LIMIT:"
+        guard message.hasPrefix(prefix) else { return nil }
+        let parts = message.dropFirst(prefix.count).split(separator: ":")
+        guard parts.count == 2, let needed = Int(parts[0]), let limit = Int(parts[1]), limit > 0 else { return nil }
+        return PrefilterLimitError(neededBits: needed, limitBits: limit)
+    }
+}
+
 enum Verdict: UInt32, Codable, Sendable {
     case passDefault = 0
     case passDisabled = 1
@@ -91,8 +110,15 @@ enum Core {
     /// plan §10.1), and writes its bit array to `request.output_bits`.
     static func bloomVerify(_ request: BloomRequest) throws -> BloomSummary {
         let json = String(decoding: try JSONEncoder().encode(request), as: UTF8.self)
-        let summary = try owned(wdns_bloom_verify(json))
-        return try JSONDecoder().decode(BloomSummary.self, from: Data(summary.utf8))
+        do {
+            let summary = try owned(wdns_bloom_verify(json))
+            return try JSONDecoder().decode(BloomSummary.self, from: Data(summary.utf8))
+        } catch let err as WDNSError {
+            if let limitErr = PrefilterLimitError.parse(err.message) {
+                throw limitErr
+            }
+            throw err
+        }
     }
 
     static func pauseUntil(now: UInt64, seconds: UInt64) -> UInt64 {
@@ -147,6 +173,7 @@ struct BloomSummary: Decodable, Sendable {
     var seed: UInt32
     var tries: UInt32
     var bit_count: UInt32
+    var raw_bit_count: UInt32? = nil
     var hash_count: UInt32
     var item_count: Int
     var excluded_checked: Int

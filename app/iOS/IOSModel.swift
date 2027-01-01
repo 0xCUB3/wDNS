@@ -44,6 +44,7 @@ final class IOSModel {
     var delivered = Prefilter.delivered
     var lastBuild = BuildRecord.load()
     var summary: BloomSummary?
+    var overLimitFailure: PrefilterCapacity.OverLimitRecord?
     var enabled = false
     var status: NEURLFilterManager.Status = .invalid
     var lastDisconnectError: String?

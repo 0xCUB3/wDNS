@@ -10,11 +10,13 @@ import SwiftUI
 /// Shared filter capacity popover/sheet showing Bloom prefilter
 /// usage against Apple's 7.5 MB (60M bit) NEURLFilter cap, or local DNS stats.
 struct FilterCapacityView: View {
-    static let maxPrefilterBits = 60_000_000
+    static let maxPrefilterBits = PrefilterCapacity.maxBits
 
     let rulesCount: Int
     let listsCount: Int
     let bitCount: Int?
+    var neededBitCount: Int? = nil
+    var isEstimated = false
     let databaseVersion: String?
     let isLocalDNS: Bool
     var onClose: (() -> Void)? = nil
@@ -27,13 +29,25 @@ struct FilterCapacityView: View {
         return nil
     }
 
+    private var displayedBits: Int? {
+        neededBitCount ?? bitCount
+    }
+
+    private var overLimitBits: Int {
+        displayedBits.map(PrefilterCapacity.overLimitBits(neededBits:)) ?? 0
+    }
+
+    private var rawFraction: Double {
+        guard let displayedBits, displayedBits > 0 else { return 0 }
+        return Double(displayedBits) / Double(Self.maxPrefilterBits)
+    }
+
     private var capacityFraction: Double {
-        guard let bitCount, bitCount > 0 else { return 0 }
-        return min(Double(bitCount) / Double(Self.maxPrefilterBits), 1.0)
+        min(rawFraction, 1.0)
     }
 
     private var barColor: Color {
-        Self.warningColor(for: bitCount) ?? .accentColor
+        Self.warningColor(for: displayedBits) ?? .accentColor
     }
 
     private static func formatMB(bits: Int) -> String {
@@ -45,14 +59,14 @@ struct FilterCapacityView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(Self.formatMB(bits: bits))
+                    Text((isEstimated ? "~" : "") + Self.formatMB(bits: bits))
                         .font(.title3.weight(.semibold).monospacedDigit())
                     Text("/ 7.5 MB")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
-                Text(capacityFraction.formatted(.percent.precision(.fractionLength(0))))
+                Text(rawFraction.formatted(.percent.precision(.fractionLength(0))))
                     .font(.subheadline.weight(.medium).monospacedDigit())
                     .foregroundStyle(Self.warningColor(for: bits) ?? .secondary)
             }
@@ -64,8 +78,13 @@ struct FilterCapacityView: View {
     @ViewBuilder private var capacityRows: some View {
         row(isLocalDNS ? "Active Domains" : "Active Rules", value: rulesCount > 0 ? rulesCount.formatted() : "–")
         row("Enabled Lists", value: listsCount.formatted())
-        if let bitCount {
-            row("Prefilter Bits", value: "\(bitCount.formatted()) / \(Self.maxPrefilterBits.formatted())")
+        if let displayedBits {
+            let formatted = isEstimated ? "~\(displayedBits.formatted())" : displayedBits.formatted()
+            row("Prefilter Bits", value: "\(formatted) / \(Self.maxPrefilterBits.formatted())")
+        }
+        if overLimitBits > 0 {
+            let amount = isEstimated ? "~\(overLimitBits.formatted())" : overLimitBits.formatted()
+            row("Over Limit", value: String(localized: "\(amount) bits"), valueColor: .red)
         }
         if let databaseVersion, !databaseVersion.isEmpty {
             row("Database", value: databaseVersion)
@@ -77,7 +96,7 @@ struct FilterCapacityView: View {
         NavigationStack {
             Form {
                 Section {
-                    if let bitCount { capacityHeader(bits: bitCount).padding(.vertical, 2) }
+                    if let displayedBits { capacityHeader(bits: displayedBits).padding(.vertical, 2) }
                     capacityRows
                 } footer: {
                     Text(footerCopy)
@@ -99,8 +118,8 @@ struct FilterCapacityView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Filter Capacity").font(.headline)
             VStack(alignment: .leading, spacing: 10) {
-                if let bitCount {
-                    capacityHeader(bits: bitCount)
+                if let displayedBits {
+                    capacityHeader(bits: displayedBits)
                     Divider()
                 }
                 VStack(spacing: 8) { capacityRows }
@@ -118,20 +137,27 @@ struct FilterCapacityView: View {
         #endif
     }
 
-    @ViewBuilder private func row(_ title: LocalizedStringKey, value: String) -> some View {
+    @ViewBuilder private func row(_ title: LocalizedStringKey, value: String, valueColor: Color? = nil) -> some View {
         #if os(iOS)
-        LabeledContent(title, value: value).monospacedDigit()
+        LabeledContent(title) {
+            Text(value)
+                .monospacedDigit()
+                .foregroundStyle(valueColor ?? .secondary)
+        }
         #else
         HStack {
             Text(title).font(.subheadline)
             Spacer()
-            Text(value).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            Text(value).font(.caption.monospacedDigit()).foregroundStyle(valueColor ?? .secondary)
         }
         #endif
     }
 
     private var footerCopy: LocalizedStringKey {
-        if bitCount != nil {
+        if overLimitBits > 0 {
+            return "Over Apple’s 60,000,000-bit prefilter limit. Turn off a large list in Filters to fit."
+        }
+        if displayedBits != nil {
             return "Best under 1.5 million rules. Past that, your device asks wDNS more often."
         }
         #if os(iOS)
@@ -139,6 +165,51 @@ struct FilterCapacityView: View {
         #else
         return "No rule limit."
         #endif
+    }
+}
+
+/// Inline capacity warning shown in Filters and All Lists once selected lists
+/// approach or exceed Apple's 60M-bit NEURLFilter prefilter limit.
+struct PrefilterBudgetRow: View {
+    let capacity: PrefilterCapacity.Snapshot
+
+    private var tint: Color { capacity.isOverLimit ? .red : .orange }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(capacity.isOverLimit ? "Prefilter Limit" : "Prefilter Capacity")
+                    .font(.subheadline.weight(.medium))
+                Spacer(minLength: 8)
+                if capacity.isOverLimit {
+                    let amount = capacity.estimated ? "~\(capacity.overLimitBits.formatted())" : capacity.overLimitBits.formatted()
+                    Text("\(amount) bits over")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.red)
+                } else {
+                    Text(capacity.fraction.formatted(.percent.precision(.fractionLength(0))))
+                        .font(.subheadline.weight(.medium).monospacedDigit())
+                        .foregroundStyle(.orange)
+                }
+            }
+            ProgressView(value: min(capacity.fraction, 1.0))
+                .tint(tint)
+            if capacity.isOverLimit {
+                Text(capacity.estimated
+                     ? "Estimate before removing duplicates. Turn off a large list below to fit under 60,000,000 bits."
+                     : "Turn off a large list below to fit under 60,000,000 bits.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                let count = capacity.estimated ? "~\(capacity.neededBits.formatted())" : capacity.neededBits.formatted()
+                let limit = PrefilterCapacity.maxBits.formatted()
+                Text("\(count) / \(limit) bits")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
 

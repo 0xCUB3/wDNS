@@ -29,6 +29,8 @@ final class AppModel {
     var urlFilterCount = AppModel.savedCount.load() ?? 0
     var urlFilterUpdated = AppModel.savedUpdated.load()
     var urlFilterDelivered = false
+    var prefilter = Prefilter.load()
+    var overLimitFailure: PrefilterCapacity.OverLimitRecord?
     @ObservationIgnored static let savedCount = Saved<Int>("macURLFilterCount")
     @ObservationIgnored static let savedUpdated = Saved<Date>("macURLFilterUpdated")
 

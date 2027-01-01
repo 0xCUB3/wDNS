@@ -98,6 +98,9 @@ struct FiltersScreen: View {
             }
 
             Section {
+                if let capacity = model.prefilterCapacity, capacity.isNearLimit {
+                    PrefilterBudgetRow(capacity: capacity)
+                }
                 RecommendedListsButton(lists: featuredLists, selected: model.activeLists) { change in
                     model.update(change)
                     if !model.isPaused, model.phase == .changesPending { Task { await model.apply() } }
@@ -205,7 +208,9 @@ private struct ListRowToggle: View {
             selected: model.settings.selectedLists,
             isOn: Binding(get: { model.isSelected(list.id) }, set: { model.setSelected(list.id, $0) }),
             ruleCount: model.ruleCount(list.id),
-            showIcon: featured
+            showIcon: featured,
+            showPrefilterBits: !model.isLocalOnly,
+            showRowBitCost: model.prefilterCapacity?.isNearLimit == true
         )
     }
 }
@@ -223,6 +228,11 @@ private struct AllListsScreen: View {
             includeDNS: !model.isEverywhereActive
         )
         Form {
+            if let capacity = model.prefilterCapacity, capacity.isNearLimit {
+                Section {
+                    PrefilterBudgetRow(capacity: capacity)
+                }
+            }
             if model.isEverywhereActive {
                 Section {
                     EverywhereListsRow()
@@ -238,7 +248,9 @@ private struct AllListsScreen: View {
                                 group: tierGroup,
                                 lists: tierLists,
                                 selected: model.settings.selectedLists,
-                                ruleCount: model.ruleCount
+                                ruleCount: model.ruleCount,
+                                showPrefilterBits: !model.isLocalOnly,
+                                showRowBitCost: model.prefilterCapacity?.isNearLimit == true
                             ) { model.selectTier($0, in: tierGroup) }
                         case .list(let list):
                             ListRowToggle(list: list)
@@ -256,6 +268,11 @@ private struct AllListsScreen: View {
                             Text(list.url.host() ?? list.url.absoluteString).font(.body.weight(.medium))
                             Text(list.status(count: model.ruleCount(list.id), published: model.blocksPaths, sizeLimited: !model.isLocalOnly))
                                 .font(.caption).foregroundStyle(.secondary)
+                            if model.prefilterCapacity?.isNearLimit == true, let n = model.ruleCount(list.id), n > 0 {
+                                Text("~\(PrefilterCapacity.compactBits(PrefilterCapacity.bits(forRules: n))) prefilter bits")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
                             Text(list.url.absoluteString)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)

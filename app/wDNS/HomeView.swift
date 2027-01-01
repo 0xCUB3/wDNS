@@ -24,7 +24,8 @@ struct HomeView: View {
                 Section {
                     EmptyView()
                 } header: {
-                    let prefilter = model.usesURLFilter ? Prefilter.load() : nil
+                    let prefilter = model.usesURLFilter ? (model.prefilter ?? Prefilter.load()) : nil
+                    let capacity = model.prefilterCapacity
                     let listsCount = model.settings.listCount(in: model.activeLists, count: model.ruleCount)
                     if model.isURLFilterOnly {
                         StatsCardsView {
@@ -34,7 +35,7 @@ struct HomeView: View {
                                     value: model.urlFilterCount > 0 ? model.urlFilterCount.formatted() : "–",
                                     icon: "line.3.horizontal.decrease.circle",
                                     tint: Tone.green.color,
-                                    warningColor: FilterCapacityView.warningColor(for: prefilter?.bitCount)
+                                    warningColor: FilterCapacityView.warningColor(for: capacity?.neededBits ?? prefilter?.bitCount)
                                 )
                             }
                             .buttonStyle(.plain)
@@ -43,6 +44,8 @@ struct HomeView: View {
                                     rulesCount: model.urlFilterCount,
                                     listsCount: listsCount,
                                     bitCount: prefilter?.bitCount,
+                                    neededBitCount: capacity?.neededBits,
+                                    isEstimated: capacity?.estimated ?? false,
                                     databaseVersion: prefilter?.databaseVersion,
                                     isLocalDNS: false
                                 )

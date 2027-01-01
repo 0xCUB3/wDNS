@@ -249,6 +249,8 @@ extension AppModel {
                 guard !Task.isCancelled, let self else { return }
                 self.urlPathBusy = false
                 if let result {
+                    self.overLimitFailure = nil
+                    self.prefilter = Prefilter.load()
                     self.publishedCounts = Manifest.cachedCounts
                     self.urlFilterDelivered = result.delivered
                     self.urlFilterRunning = result.running
@@ -266,6 +268,18 @@ extension AppModel {
                 await self.checkProtection()
             } catch is CancellationError {
                 return
+            } catch let limitError as PrefilterLimitError {
+                guard !Task.isCancelled, let self else { return }
+                self.urlPathBusy = false
+                let allowlistIDs = Set(Catalog.lists.filter(\.isAllowlist).map(\.id))
+                let blocked = Set(snapshotSettings.blocked + snapshotSettings.activeModes().flatMap(\.domains))
+                self.overLimitFailure = PrefilterCapacity.OverLimitRecord(
+                    lists: Set(snapshotSettings.effectiveLists(planAllowed: true).filter { !allowlistIDs.contains($0) }),
+                    blockedCount: blocked.count,
+                    neededBits: limitError.neededBits
+                )
+                self.syncError = limitError.localizedDescription
+                await self.checkProtection()
             } catch {
                 guard !Task.isCancelled, let self else { return }
                 self.urlPathBusy = false

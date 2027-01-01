@@ -40,6 +40,8 @@ struct CatalogListRow: View {
     var info: ListInfo? = nil
     var showIcon = true
     var isBusy = false
+    var showPrefilterBits = false
+    var showRowBitCost = false
 
     var body: some View {
         let isURLList = Catalog.urlLists.contains(where: { $0.id == list.id })
@@ -52,7 +54,14 @@ struct CatalogListRow: View {
                     isOn: isOn.wrappedValue
                 )
             }
-            FilterListDetails(list: list, selected: selected, ruleCount: ruleCount, info: info)
+            FilterListDetails(
+                list: list,
+                selected: selected,
+                ruleCount: ruleCount,
+                info: info,
+                showPrefilterBits: showPrefilterBits,
+                showRowBitCost: showRowBitCost
+            )
             if isBusy { ProgressView().controlSize(.small) }
             #if os(iOS)
             Toggle(list.displayName, isOn: isOn).labelsHidden().fixedSize()
@@ -68,10 +77,18 @@ struct FilterListDetails: View {
     var selected: [String] = []
     var ruleCount: Int? = nil
     var info: ListInfo? = nil
+    var showPrefilterBits = false
+    var showRowBitCost = false
     @State private var showingInfo = false
 
     private var activeOverlap: String? {
         selected.contains(list.id) ? Catalog.overlapNote(list.id, selected: selected) : nil
+    }
+
+    private var rowBitCost: Int? {
+        guard showRowBitCost, selected.contains(list.id), !list.isAllowlist,
+              let n = ruleCount, n > 0 else { return nil }
+        return PrefilterCapacity.bits(forRules: n)
     }
 
     private var subtitle: String {
@@ -98,6 +115,11 @@ struct FilterListDetails: View {
                             .accessibilityHidden(true)
                     }
                     Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                    if let rowBitCost {
+                        Text("~\(PrefilterCapacity.compactBits(rowBitCost)) prefilter bits")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
                     if let activeOverlap {
                         Text(activeOverlap).font(.caption).foregroundStyle(.orange)
                     }
@@ -116,7 +138,8 @@ struct FilterListDetails: View {
                 list: list,
                 ruleCount: ruleCount,
                 info: info,
-                overlapNote: Catalog.guidance(list.id, selected: selected)
+                overlapNote: Catalog.guidance(list.id, selected: selected),
+                showPrefilterBits: showPrefilterBits
             )
         }
     }
@@ -127,6 +150,7 @@ private struct CatalogListInfoSheet: View {
     var ruleCount: Int? = nil
     var info: ListInfo? = nil
     var overlapNote: String? = nil
+    var showPrefilterBits = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -143,6 +167,10 @@ private struct CatalogListInfoSheet: View {
                     LabeledContent("Maintainer", value: list.maintainer)
                     if let n = ruleCount ?? info.map({ Int($0.domains) }) {
                         LabeledContent("Rules", value: n.formatted()).monospacedDigit()
+                        if showPrefilterBits && !list.isAllowlist && n > 0 {
+                            LabeledContent("Prefilter Bits", value: "~\(PrefilterCapacity.bits(forRules: n).formatted())")
+                                .monospacedDigit()
+                        }
                     }
                     // The license comes with the list, so its full text has to be here:
                     // not every maintainer is on the Credits page.
@@ -222,6 +250,8 @@ struct TierGroupPickerRow: View {
     let selected: [String]
     var ruleCount: (String) -> Int? = { _ in nil }
     var listInfo: (String) -> ListInfo? = { _ in nil }
+    var showPrefilterBits = false
+    var showRowBitCost = false
     let onSelect: (String?) -> Void
     @State private var showingInfo = false
 
@@ -229,6 +259,12 @@ struct TierGroupPickerRow: View {
     private var activeList: CatalogList? { activeID.flatMap { id in lists.first { $0.id == id } } }
     private var infoList: CatalogList? { activeList ?? lists.first(where: \.recommended) ?? lists.first }
     private var activeOverlap: String? { activeID.flatMap { Catalog.overlapNote($0, selected: selected) } }
+
+    private var rowBitCost: Int? {
+        guard showRowBitCost, let activeList, !activeList.isAllowlist,
+              let n = ruleCount(activeList.id), n > 0 else { return nil }
+        return PrefilterCapacity.bits(forRules: n)
+    }
 
     private var subtitle: String {
         activeList?.overrideWarning ?? (group.maintainer + " · " + group.shortDescription)
@@ -252,6 +288,11 @@ struct TierGroupPickerRow: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        if let rowBitCost {
+                            Text("~\(PrefilterCapacity.compactBits(rowBitCost)) prefilter bits")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
                         if let activeOverlap {
                             Text(activeOverlap)
                                 .font(.caption)
@@ -283,7 +324,8 @@ struct TierGroupPickerRow: View {
                     list: infoList,
                     ruleCount: ruleCount(infoList.id),
                     info: listInfo(infoList.id),
-                    overlapNote: Catalog.guidance(infoList.id, selected: selected)
+                    overlapNote: Catalog.guidance(infoList.id, selected: selected),
+                    showPrefilterBits: showPrefilterBits
                 )
             }
         }

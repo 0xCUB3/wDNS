@@ -18,6 +18,22 @@ extension IOSModel {
         blocksPaths ? publishedCounts[id] : localRecord?.counts?[id]
     }
 
+    var prefilterCapacity: PrefilterCapacity.Snapshot? {
+        guard !isLocalOnly else { return nil }
+        let allowlistIDs = Set(Catalog.lists.filter(\.isAllowlist).map(\.id))
+        let matches = prefilter?.matches(settings, publishedCounts: publishedCounts, planAllowed: Plan.shared.isAllowed) ?? false
+        return PrefilterCapacity.snapshot(
+            selectedLists: activeLists,
+            allowlistIDs: allowlistIDs,
+            blockedCount: settings.blocked.count,
+            ruleCount: ruleCount,
+            prefilter: prefilter,
+            builtMatchesSelection: matches,
+            builtRuleCount: lastBuild?.domains ?? 0,
+            overLimitFailure: overLimitFailure
+        )
+    }
+
     /// Whether a blocked domain/list is waiting for tomorrow's shared database.
     func isWaiting(_ item: String) -> Bool {
         !settings.localOnly && prefilter?.waiting.contains(item) == true

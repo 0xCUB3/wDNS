@@ -91,6 +91,8 @@ extension Prefilter {
 struct Prefilter: Codable, Equatable, Sendable {
     var tag: String
     var bitCount: Int
+    /// Uncapped Bloom bits needed at wDNS's target tolerance before Apple's 60M-bit cap.
+    var neededBitCount: Int? = nil
     var hashCount: Int
     var murmurSeed: UInt32
     var databaseVersion: String
@@ -125,11 +127,12 @@ struct Prefilter: Codable, Equatable, Sendable {
     /// True when rebuilt only for a newer nightly database version.
     var automaticUpdate = false
 
-    init(tag: String, bitCount: Int, hashCount: Int, murmurSeed: UInt32, databaseVersion: String,
+    init(tag: String, bitCount: Int, neededBitCount: Int? = nil, hashCount: Int, murmurSeed: UInt32, databaseVersion: String,
          bitsFile: String, lists: [String], allowed: [String], blocked: [String], customLists: [URL],
          waiting: [String], hasPathKeys: Bool = false, automaticUpdate: Bool = false) {
         self.tag = tag
         self.bitCount = bitCount
+        self.neededBitCount = neededBitCount
         self.hashCount = hashCount
         self.murmurSeed = murmurSeed
         self.databaseVersion = databaseVersion
@@ -147,6 +150,7 @@ struct Prefilter: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         tag = try c.decode(String.self, forKey: .tag)
         bitCount = try c.decode(Int.self, forKey: .bitCount)
+        neededBitCount = try c.decodeIfPresent(Int.self, forKey: .neededBitCount)
         hashCount = try c.decode(Int.self, forKey: .hashCount)
         murmurSeed = try c.decode(UInt32.self, forKey: .murmurSeed)
         databaseVersion = try c.decode(String.self, forKey: .databaseVersion)
@@ -220,6 +224,79 @@ struct Prefilter: Codable, Equatable, Sendable {
         for name in names where name.hasPrefix("prefilter") && name.hasSuffix(".bits") && !keep.contains(name) {
             try? FileManager.default.removeItem(at: GroupIdentifier.container.appendingPathComponent(name))
         }
+    }
+}
+
+/// Shared Bloom prefilter capacity math against Apple's 60M-bit (7.5 MB) NEURLFilter limit.
+enum PrefilterCapacity {
+    static let maxBits = 60_000_000
+    /// Tolerance used for superset-verified builds (`FilterFeed.buildBloomRequest`).
+    static let tolerance = 1e-8
+    /// Exact Bloom bits per unique rule at `tolerance`: -ln(p) / ln(2)^2 (~38.34 bits/rule).
+    static let bitsPerRule: Double = -Foundation.log(tolerance) / (Foundation.log(2.0) * Foundation.log(2.0))
+
+    static func bits(forRules rules: Int) -> Int {
+        guard rules > 0 else { return 0 }
+        return Int(ceil(Double(rules) * bitsPerRule))
+    }
+
+    static func overLimitBits(neededBits: Int) -> Int {
+        max(0, neededBits - maxBits)
+    }
+
+    static func compactBits(_ bits: Int) -> String {
+        bits.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)))
+    }
+
+    struct OverLimitRecord: Equatable, Sendable {
+        var lists: Set<String>
+        var blockedCount: Int
+        var neededBits: Int
+    }
+
+    struct Snapshot: Equatable, Sendable {
+        /// Actual built bits (capped at `maxBits`), or estimated bits for a pending selection.
+        var bits: Int
+        /// Uncapped bits needed at target tolerance (may exceed `maxBits`).
+        var neededBits: Int
+        /// True when summed from list counts before deduplication.
+        var estimated: Bool
+
+        var overLimitBits: Int { PrefilterCapacity.overLimitBits(neededBits: neededBits) }
+        var isOverLimit: Bool { overLimitBits > 0 }
+        var fraction: Double { Double(neededBits) / Double(PrefilterCapacity.maxBits) }
+        var isNearLimit: Bool { fraction >= 0.85 }
+    }
+
+    static func snapshot(
+        selectedLists: [String],
+        allowlistIDs: Set<String>,
+        blockedCount: Int,
+        ruleCount: (String) -> Int?,
+        prefilter: Prefilter?,
+        builtMatchesSelection: Bool,
+        builtRuleCount: Int,
+        overLimitFailure: OverLimitRecord?
+    ) -> Snapshot? {
+        let blockLists = Set(selectedLists.filter { !allowlistIDs.contains($0) })
+        if let failure = overLimitFailure, failure.lists == blockLists, failure.blockedCount == blockedCount {
+            return Snapshot(bits: min(failure.neededBits, maxBits), neededBits: failure.neededBits, estimated: false)
+        }
+        if builtMatchesSelection, let prefilter, prefilter.bitCount > 0 {
+            let needed: Int
+            if let recorded = prefilter.neededBitCount {
+                needed = max(prefilter.bitCount, recorded)
+            } else if prefilter.bitCount >= maxBits && builtRuleCount > 0 {
+                needed = max(prefilter.bitCount, bits(forRules: builtRuleCount))
+            } else {
+                needed = prefilter.bitCount
+            }
+            return Snapshot(bits: prefilter.bitCount, neededBits: needed, estimated: false)
+        }
+        let summedRules = blockLists.reduce(0) { $0 + (ruleCount($1) ?? 0) } + max(0, blockedCount)
+        guard summedRules > 0 else { return nil }
+        let estimatedNeeded = bits(forRules: summedRules)
+        return Snapshot(bits: min(estimatedNeeded, maxBits), neededBits: estimatedNeeded, estimated: true)
     }
 }
 

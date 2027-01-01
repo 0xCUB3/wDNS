@@ -311,7 +311,8 @@ enum MacURLFilter {
         }
         let tag = "\(prefix)\(manifest.version)-\(summary.seed)-\(summary.item_count)-\(summary.bit_count)-\(bitsFile)"
         var prefilter = Prefilter(
-            tag: tag, bitCount: Int(summary.bit_count), hashCount: Int(summary.hash_count),
+            tag: tag, bitCount: Int(summary.bit_count), neededBitCount: summary.raw_bit_count.map(Int.init),
+            hashCount: Int(summary.hash_count),
             murmurSeed: summary.seed, databaseVersion: manifest.version, bitsFile: bitsFile,
             lists: lists, allowed: allowed, blocked: blocked, customLists: customLists,
             waiting: prepared.waiting, hasPathKeys: prepared.hasPathKeys

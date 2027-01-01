@@ -749,7 +749,18 @@ pub unsafe extern "C" fn wdns_bloom_verify(request_json: *const c_char) -> *mut 
                 max_tries: r.max_tries,
                 base_seed: r.base_seed,
             })
-            .map_err(|e| e.to_string())?
+            .map_err(|e| match e {
+                wdns_core::verify::VerifyError::NoCleanSeed { expected, .. }
+                    if expected.raw_bit_count > wdns_core::verify::MAX_PREFILTER_BITS =>
+                {
+                    format!(
+                        "WDNS_PREFILTER_OVER_LIMIT:{}:{}",
+                        expected.raw_bit_count,
+                        wdns_core::verify::MAX_PREFILTER_BITS
+                    )
+                }
+                other => other.to_string(),
+            })?
         };
         wdns_core::snapshot::write_atomically(std::path::Path::new(&r.output_bits), &v.filter.bits)
             .map_err(|e| format!("cannot write the filter: {e}"))?;
@@ -757,6 +768,7 @@ pub unsafe extern "C" fn wdns_bloom_verify(request_json: *const c_char) -> *mut 
             "seed": v.seed,
             "tries": v.tries,
             "bit_count": v.filter.bit_count,
+            "raw_bit_count": v.expected.raw_bit_count,
             "hash_count": v.filter.hash_count,
             "item_count": v.filter.item_count,
             "excluded_checked": v.excluded_checked,

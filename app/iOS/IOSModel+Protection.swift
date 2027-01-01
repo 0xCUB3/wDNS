@@ -78,6 +78,18 @@ extension IOSModel {
                 }
             }
             clearPause()
+        } catch let limitError as PrefilterLimitError {
+            let allowlistIDs = Set(Catalog.lists.filter(\.isAllowlist).map(\.id))
+            overLimitFailure = PrefilterCapacity.OverLimitRecord(
+                lists: Set(activeLists.filter { !allowlistIDs.contains($0) }),
+                blockedCount: settings.blocked.count,
+                neededBits: limitError.neededBits
+            )
+            ProviderLog.append("app: apply-over-limit needed=\(limitError.neededBits) limit=\(limitError.limitBits)")
+            Self.log.error("apply: \(limitError.localizedDescription, privacy: .public)")
+            messageOpensSettings = false
+            message = limitError.localizedDescription
+            return false
         } catch {
             ProviderLog.append("app: apply-error \(error.localizedDescription)")
             Self.log.error("apply: \(error.localizedDescription, privacy: .public)")
@@ -99,6 +111,7 @@ extension IOSModel {
             return existing
         }
         let result = try await FilterBuild.run(settings) { step in await self.show(step) }
+        overLimitFailure = nil
         summary = result.summary
         publishedCounts = Manifest.cachedCounts
         prefilter = result.prefilter

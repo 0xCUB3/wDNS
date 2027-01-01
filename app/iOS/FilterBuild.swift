@@ -139,6 +139,7 @@ enum FilterBuild {
         var prefilter = Prefilter(
             tag: "\(manifest.version)-\(summary.seed)-\(summary.item_count)-\(summary.bit_count)\(allowSuffix)",
             bitCount: Int(summary.bit_count),
+            neededBitCount: summary.raw_bit_count.map(Int.init),
             hashCount: Int(summary.hash_count),
             murmurSeed: summary.seed,
             databaseVersion: manifest.version,

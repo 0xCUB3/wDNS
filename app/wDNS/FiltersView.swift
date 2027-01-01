@@ -45,6 +45,9 @@ struct FiltersView: View {
             }
 
             Section {
+                if let capacity = model.prefilterCapacity, capacity.isNearLimit {
+                    PrefilterBudgetRow(capacity: capacity)
+                }
                 RecommendedListsButton(lists: featuredLists, selected: model.activeLists) { model.updateAndApply($0) }
                 ForEach(featuredLists) { MacListRow(list: $0) }
                 if model.isEverywhereActive {
@@ -248,6 +251,11 @@ private struct MoreListsSheet: View {
             .padding(.horizontal, 20).padding(.vertical, 14)
 
             Form {
+                if let capacity = model.prefilterCapacity, capacity.isNearLimit {
+                    Section {
+                        PrefilterBudgetRow(capacity: capacity)
+                    }
+                }
                 if model.isEverywhereActive {
                     Section {
                         EverywhereListsRow()
@@ -264,7 +272,9 @@ private struct MoreListsSheet: View {
                                     lists: tierLists,
                                     selected: model.settings.selectedLists,
                                     ruleCount: model.ruleCount,
-                                    listInfo: { model.listInfo[$0] }
+                                    listInfo: { model.listInfo[$0] },
+                                    showPrefilterBits: model.isURLFilterOnly,
+                                    showRowBitCost: model.prefilterCapacity?.isNearLimit == true
                                 ) { model.selectTier($0, in: tierGroup) }
                             case .list(let list):
                                 MacListRow(list: list)
@@ -280,6 +290,11 @@ private struct MoreListsSheet: View {
                                     Text(list.url.host() ?? list.url.absoluteString).font(.body.weight(.medium))
                                     Text(list.status(count: model.ruleCount(list.id), published: model.isURLFilterOnly, sizeLimited: model.isURLFilterOnly))
                                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                    if model.prefilterCapacity?.isNearLimit == true, let n = model.ruleCount(list.id), n > 0 {
+                                        Text("~\(PrefilterCapacity.compactBits(PrefilterCapacity.bits(forRules: n))) prefilter bits")
+                                            .font(.caption.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                    }
                                     Text(list.url.absoluteString).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                                 }
                                 Spacer()
@@ -321,7 +336,9 @@ private struct MacListRow: View {
             isOn: Binding(get: { model.isSelected(list.id) }, set: { model.setSelected(list.id, $0) }),
             ruleCount: model.ruleCount(list.id),
             info: model.listInfo[list.id],
-            isBusy: model.downloading == list.id
+            isBusy: model.downloading == list.id,
+            showPrefilterBits: model.isURLFilterOnly,
+            showRowBitCost: model.prefilterCapacity?.isNearLimit == true
         )
     }
 }

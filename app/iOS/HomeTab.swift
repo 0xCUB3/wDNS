@@ -87,7 +87,8 @@ struct HomeScreen: View {
 
             if model.phase != .off {
                 Section {
-                    let prefilterBits = model.isLocalOnly ? nil : model.prefilter?.bitCount
+                    let capacity = model.prefilterCapacity
+                    let prefilterBits = model.isLocalOnly ? nil : (capacity?.neededBits ?? model.prefilter?.bitCount)
                     StatsCardsView {
                         Button { showingCapacity = true } label: {
                             StatCard(
@@ -115,10 +116,13 @@ struct HomeScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 .sheet(isPresented: $showingCapacity) {
+                    let capacity = model.prefilterCapacity
                     FilterCapacityView(
                         rulesCount: domainCount,
                         listsCount: model.activeListCount,
                         bitCount: model.isLocalOnly ? nil : model.prefilter?.bitCount,
+                        neededBitCount: model.isLocalOnly ? nil : capacity?.neededBits,
+                        isEstimated: capacity?.estimated ?? false,
                         databaseVersion: model.isLocalOnly ? nil : model.prefilter?.databaseVersion,
                         isLocalDNS: model.isLocalOnly,
                         onClose: { showingCapacity = false }

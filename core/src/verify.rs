@@ -19,6 +19,8 @@ use std::collections::{HashMap, HashSet};
 pub struct ExpectedHits {
     pub item_count: usize,
     pub excluded_count: usize,
+    /// Uncapped Bloom bits needed at `tolerance` before applying `max_bits`.
+    pub raw_bit_count: u32,
     pub bit_count: u32,
     pub hash_count: u32,
     /// (1 - e^(-k n / m))^k for the sized filter.
@@ -61,6 +63,7 @@ pub fn expected_hits_capped(
     Ok(ExpectedHits {
         item_count,
         excluded_count,
+        raw_bit_count: raw_bits,
         bit_count,
         hash_count,
         false_positive_rate: rate,
@@ -306,6 +309,7 @@ pub fn verify_fixed(
     let expected = ExpectedHits {
         item_count: keys.len(),
         excluded_count: 0,
+        raw_bit_count: bit_count,
         bit_count,
         hash_count,
         false_positive_rate: rate,
@@ -663,11 +667,14 @@ mod tests {
         // 1.92M keys at 1e-8 would otherwise need ~73.5M bits (~9.2 MB).
         let e = expected_hits_capped(1_917_135, 600_000, 1e-8, Some(MAX_PREFILTER_BITS)).unwrap();
         assert_eq!(e.bit_count, MAX_PREFILTER_BITS);
+        assert_eq!(e.raw_bit_count, bloom::bit_count(1_917_135, 1e-8).unwrap());
+        assert!(e.raw_bit_count > MAX_PREFILTER_BITS);
         assert_eq!(e.hash_count, bloom::hash_count(1_917_135, MAX_PREFILTER_BITS));
         assert!(e.clean_seed_probability > 0.7, "expected high clean seed chance, got {}", e.clean_seed_probability);
         // Normal list sizes stay uncapped.
         let normal = expected_hits_capped(1_050_000, 1_500_000, 1e-8, Some(MAX_PREFILTER_BITS)).unwrap();
         assert!(normal.bit_count < MAX_PREFILTER_BITS);
         assert_eq!(normal.bit_count, bloom::bit_count(1_050_000, 1e-8).unwrap());
+        assert_eq!(normal.raw_bit_count, normal.bit_count);
     }
 }
