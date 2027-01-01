@@ -4,44 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wDNS Everywhere</title>
-<meta name="description" content="Standalone hosted DNS blocking for routers, Apple TV, smart TVs, consoles, Android, Windows, and Linux. Currently in alpha.">
+<meta name="description" content="Block ads and trackers on TVs, game consoles, routers, Android, Windows, and Linux without installing an app.">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
   <a href="/">wDNS</a>
-  <nav><a href="/everywhere">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
+  <nav aria-label="Primary"><a href="/everywhere" aria-current="page">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
 </header>
-<main>
+<main class="page">
   <h1>wDNS Everywhere</h1>
-  <p class="lede">wDNS Everywhere is a standalone hosted DNS service for routers, Apple TV, smart TVs, consoles, Android, Windows, and Linux. It is currently live in alpha (future commercial pricing still to be decided) and works on its own without the wDNS app.</p>
+  <p class="lede">Block ads and trackers on TVs, game consoles, routers, Android, Windows, and Linux without installing an app.</p>
+  <p class="start"><a class="button" href="https://my.wdns.app">Open the Invite-Only Alpha</a><small>Coming soon · Invite code required</small></p>
 
   <figure id="how">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/></symbol><symbol id="tv" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="12" rx="1.500"/><path d="M8 20h8"/></symbol><symbol id="router" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.500h0M11 16.500h0M17 13V5"/></symbol><symbol id="console" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15 13.500h0M18 11.500h0"/></symbol></svg>
-  <svg viewBox="0 0 360 230" role="img" aria-label="DNS lookups from TVs, consoles, routers, and Android go to wDNS Everywhere. Allowed sites load and ad domains are blocked.">
+  <svg viewBox="10 8 358 204" role="img" aria-label="Site names from TVs, consoles, routers, and Android go to wDNS Everywhere. Allowed sites load and ad sites are blocked.">
     <path class="wire" d="M66 30C110 30 110 105 146 105"/><use class="icon" href="#tv" x="30" y="16" width="28" height="28"/><text class="label" x="44" y="55">TV</text>
     <path class="wire" d="M66 80C110 80 110 105 146 105"/><use class="icon" href="#console" x="30" y="66" width="28" height="28"/><text class="label" x="44" y="105">Console</text>
     <path class="wire" d="M66 130C110 130 110 105 146 105"/><use class="icon" href="#router" x="30" y="116" width="28" height="28"/><text class="label" x="44" y="155">Router</text>
     <path class="wire" d="M66 180C110 180 110 105 146 105"/><use class="icon" href="#phone" x="30" y="166" width="28" height="28"/><text class="label" x="44" y="205">Android</text>
-    <text class="label" x="108" y="24">DNS lookups</text>
+    <text class="label" x="108" y="24">Site names</text>
     <path class="wire on" d="M214 105C250 105 250 60 284 60"/><path class="wire dash" d="M214 105C250 105 250 150 284 150"/>
     <rect class="node" x="146" y="71" width="68" height="68" rx="16"/><path class="icon on" d="M180 86l16 7v11c0 11-7 18-16 22-9-4-16-11-16-22V93z"/>
     <text class="name label" x="180" y="160">wDNS Everywhere</text>
     <path class="icon on" d="M296 60l7 7 13-14"/><text class="name label" x="308" y="88">Allowed sites</text>
-    <path class="icon" d="M300 143l14 14M314 143l-14 14"/><text class="name label" x="308" y="178">Ad domains</text>
+    <path class="icon" d="M300 143l14 14M314 143l-14 14"/><text class="name label" x="308" y="178">Ad sites</text>
   </svg>
   </figure>
 
-  <h2>What it blocks</h2>
-  <p>You can pick whatever block lists and custom rules you want to block known ad and tracker domains across your devices. Because it works at the DNS layer, it can only block whole domains, so ads served from the same domain as an article, feed, or video stream will still show up. Blocking specific ad addresses inside websites is what <a href="/#dns">the paid wDNS app</a> does on Apple devices.</p>
+  <h2>Estimated price</h2>
+  <div class="table-wrap">
+  <table class="pricing" role="table" aria-label="Plans and prices">
+    <thead role="rowgroup">
+      <tr role="row"><th scope="col" role="columnheader">Plan</th><th scope="col" role="columnheader">Individual<small>1 person</small></th><th scope="col" role="columnheader">Family<small>Up to 6 people</small></th></tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <th scope="row" role="rowheader"><strong>wDNS Everywhere</strong><small class="soon">Coming soon · Invite-only alpha</small><small>wDNS+ on iPhone, iPad, and Mac, plus site blocking on TVs, routers, consoles, Android, Windows, and Linux</small></th>
+        <td role="cell"><em>Individual</em><strong>Est. $24.99/yr</strong><small>Est. $2.49/mo</small><small>2 rule sets, for you and your home Wi&#8209;Fi</small></td>
+        <td role="cell"><em>Family, up to 6</em><strong>Est. $39.99/yr</strong><small>Est. $3.99/mo</small><small>7 rule sets, for up to 6 people and your home Wi&#8209;Fi</small></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p>With wDNS Everywhere, each person on your plan gets one rule set, plus there is one shared rule set for your home Wi-Fi. This means that you will have 2 rule sets on the Individual plan and 7 rule sets on the Family plan. If you set up wDNS Everywhere on your router, it will block ad and tracker sites for all of the devices on your Wi-Fi that use the DNS provided by the router.</p>
 
-  <h2>Setup and using it with the app</h2>
-  <p>wDNS Everywhere is currently in alpha at <a href="https://my.wdns.app">my.wdns.app</a>. You can choose your block lists online without creating an account and get a link to your profile, which you can point a single device at or set once on your router to cover devices using your router's DNS. Queries go directly to my DNS server, which blocks matching ad domains and forwards everything else to Cloudflare or Quad9. It doesn't use Apple's relay, since only the paid Apple app uses that. If you're on an iPhone, iPad, or Mac, the paid version of the app blocks more on its own, though you can also run both at the same time.</p>
-  <p>If you are on an iPhone, iPad, or Mac, you can install a configuration profile from your wDNS Everywhere page to configure encrypted DNS. Note that the names of any Wi-Fi networks you exclude will be stored in the configuration profile, so if you want to change them later you will have to download and (re)install the configuration profile. If you would like to be able to edit your excluded Wi-Fi rules at any time without having to (re)install a configuration profile, you can instead copy your DoH URL or DoT hostname and the IP addresses of your DNS servers into an app that supports configuring encrypted DNS.</p>
+  <h2>How to set it up</h2>
+  <ol class="steps">
+    <li><strong>Create a profile</strong>You can go to <a href="https://my.wdns.app">my.wdns.app</a> and create a profile with your invite code.</li>
+    <li><strong>Pick your block lists</strong>You can then choose your block lists and you will be given a private link to your profile. Save this link somewhere as this browser will remember your profile but you will need the link to open it in another browser or if you clear your browser data.</li>
+    <li><strong>Set up your device or router</strong>You will have to choose the type of device you are using and then follow the instructions on the screen. Note that if you set it up on a router it will only be for the devices that use the DNS of the router.</li>
+  </ol>
+  <div class="faq">
+    <details>
+    <summary>Advanced setup options</summary>
+    <div>
+    <p>A configuration profile is available for use on iPhone, iPad, Mac, Apple TV, and visionOS. On iPhone, iPad, Mac, and visionOS, you can have the profile omit particular Wi-Fi networks that you select. Note that the names of any Wi-Fi networks you choose to exclude will be stored in the configuration profile, so if you want to change them you will need to download and reinstall the profile.</p>
+    <p>Some apps that are capable of using encrypted DNS will also be able to use either your DoH (DNS-over-HTTPS) URL or your DoT (DNS-over-TLS) hostname. Some of these apps will even allow you to change the list of excluded Wi-Fi networks without having to reinstall the profile.</p>
+    </div>
+    </details>
+  </div>
+
+  <h2>What it blocks</h2>
+  <p>With wDNS Everywhere, you choose which block lists to use and you can even add your own rules. But remember that wDNS Everywhere blocks entire sites, so an ad will still appear if it comes from the same site as the article you are reading or the video you are watching. If you want to block those ads on webpages, you can use wDNS+ on your iPhone, iPad, or Mac.</p>
+  <p><a href="/#dns">Compare Free and wDNS+</a></p>
+
+  <h2>Using it with the app</h2>
+  <p>You can use both wDNS Everywhere and the wDNS app at the same time, as wDNS+ in the app will additionally block more ads on your iPhone, iPad, and Mac than wDNS Everywhere does.</p>
 
   <h2>Privacy</h2>
-  <p>Any DNS server still has to see which domains your devices look up, so I don't log anything by default unless you ask me to, and even then it only keeps your last 500 queries in memory per server node with no IP addresses. See the <a href="/privacy">privacy statement</a> for full details.</p>
+  <p>In order to respond to queries from your devices, my server must be able to see the names of the sites being requested, as well as the IP address of the device making the request. When a site is not blocked, my server will by default pass the name of the site on to Cloudflare (but you can also choose to use Quad9).</p>
+  <p>I don't log which sites you look up unless you turn on logging. If you have logging on, each server will keep in memory up to the 500 most recent sites that you have looked up for each of your profiles. I don't keep your IP address with these. See the <a href="/privacy">privacy statement</a> for details.</p>
 </main>
-<footer>Alexander Skula · <a href="/terms">Terms</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
+<footer><a href="https://github.com/0xCUB3/wDNS">Open Source on GitHub</a> · <a href="/terms">Terms</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
 </body>
 </html>

@@ -3,92 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wDNS</title>
-<meta name="description" content="With wDNS you can get fewer ads and trackers in your browsers and many of your apps. wDNS is for iPhone, iPad, and Mac, and no account is needed.">
+<title>wDNS for iPhone, iPad, and Mac</title>
+<meta name="description" content="wDNS is an ad and tracker blocker for your browsers and apps. It works on iPhone, iPad, and Mac and there is no account to create.">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
-  <a href="/">wDNS</a>
-  <nav><a href="/everywhere">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
+  <a href="/" aria-current="page">wDNS</a>
+  <nav aria-label="Primary"><a href="/everywhere">wDNS Everywhere</a><a href="/costs">Costs</a><a href="/privacy">Privacy</a></nav>
 </header>
-<main>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></symbol><symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol><symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="cut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol><symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4"/></symbol><symbol id="wifi" viewBox="0 0 24 24"><path d="M3 9c5-5 13-5 18 0M6 13c3-3 9-3 12 0M9.500 16.500c1.500-1.500 3.500-1.500 5 0M12 20h0"/></symbol><symbol id="moon" viewBox="0 0 24 24"><path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z"/></symbol><symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.300 1.200A3.500 3.500 0 0 1 17.500 18z"/></symbol><symbol id="hourglass" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol><symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.500h0"/></symbol><symbol id="check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol></svg>
-  <h1>Fewer ads across your iPhone, iPad, and Mac.</h1>
-  <p class="lede">wDNS will block ads and trackers in your browsers and in many of your apps on your iPhone, iPad, and Mac. There is no account to create. Ads that are in video apps or in your social feeds will generally remain as blocking them tends to break the app.</p>
+<main class="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="cut" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol><symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4"/></symbol><symbol id="wifi" viewBox="0 0 24 24"><path d="M3 9c5-5 13-5 18 0M6 13c3-3 9-3 12 0M9.500 16.500c1.500-1.500 3.500-1.500 5 0M12 20h0"/></symbol><symbol id="moon" viewBox="0 0 24 24"><path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z"/></symbol><symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.300 1.200A3.500 3.500 0 0 1 17.500 18z"/></symbol><symbol id="hourglass" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol><symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.500h0"/></symbol><symbol id="check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></svg>
+  <h1>Block ads and trackers across your iPhone, iPad, and Mac.</h1>
+  <p class="lede">wDNS is free and <a href="https://github.com/0xCUB3/wDNS">open source</a> and will protect your browsers and apps with no account required. If you want even more blocking, there's also wDNS+.</p>
 
   <div class="get">
-    <p><a class="button" href="https://apps.apple.com/app/id6832267361">Download for iPhone and iPad</a><small>Needs iOS 26</small></p>
-    <p><a class="button" href="https://apps.apple.com/app/id6832267361">Download for Mac</a><small>Needs macOS 14, or macOS 26 for the paid version</small></p>
+    <p><a class="button" href="https://apps.apple.com/app/id6832267361">Download for iPhone and iPad</a><small>Free · iOS&nbsp;26 or iPadOS&nbsp;26</small></p>
+    <p><a class="button" href="https://apps.apple.com/app/id6832267361">Download for Mac</a><small>Free · macOS&nbsp;14, or macOS&nbsp;26 for wDNS+</small></p>
+    <p><a class="button quiet" href="/everywhere">wDNS Everywhere</a><small>Coming soon · All other devices</small></p>
   </div>
 
-  <h2 id="dns">Block Ad Sites or Block More Ads</h2>
-  <div class="explain" data-level="paid">
-    <fieldset class="segments" hidden>
-      <legend>Version</legend>
-      <label><input type="radio" name="level" value="off"><span>Off</span></label>
-      <label><input type="radio" name="level" value="free"><span>Free</span></label>
-      <label><input type="radio" name="level" value="paid" checked><span>Paid</span></label>
+  <div class="compare" id="dns">
+    <h2>Compare plans</h2>
+    <fieldset class="segments">
+      <legend>Compare plans</legend>
+      <label><input type="radio" name="version" value="free" aria-controls="plan-free" checked><span>Free<small>$0</small></span></label>
+      <label><input type="radio" name="version" value="plus" aria-controls="plan-plus"><span>wDNS+<small>$9.99/yr</small></span></label>
+      <label><input type="radio" name="version" value="everywhere" aria-controls="plan-everywhere"><span>Everywhere<small>Soon</small></span></label>
     </fieldset>
-    <div class="lead" aria-live="polite">
-      <p data-for="off" hidden>Notice how without wDNS, nothing is blocked and every single ad loads.</p>
-      <p data-for="free" hidden>The free version only sees the name of the site you are connecting to, so it can block known ad and tracker sites.</p>
-      <p data-for="paid">The paid version checks the full address, so it can for example block an ad but leave the rest of the site alone.</p>
-    </div>
-    <ul class="group">
-      <li>
-        <div class="row"><strong>Ad and tracker sites</strong><span class="pill warn" data-for="off" hidden>Loads</span><span class="pill good" data-for="free paid">Blocked</span></div>
-        <p><code class="site">ads.example</code> Across your device</p>
-      </li>
-      <li>
-        <div class="row"><strong>Ads inside websites</strong><span class="pill warn" data-for="off" hidden>Loads</span><span class="pill warn" data-for="free" hidden>Still there</span><span class="pill good" data-for="paid">Blocked</span></div>
-        <p><code>site.example<span class="path">/ads</span></code> <span data-for="off" hidden>Served on the site itself</span><span data-for="free" hidden>Same site as the page</span><span data-for="paid">Only /ads is blocked</span></p>
-      </li>
-      <li>
-        <div class="row"><strong>Video and feed ads</strong><span class="pill" data-for="off" hidden>Plays</span><span class="pill" data-for="free paid">Still there</span></div>
-        <p>Built into the video or feed itself</p>
-      </li>
-      <li>
-        <div class="row"><strong>Private Relay and VPNs</strong><span class="pill" data-for="off" hidden>Paid</span><span class="pill" data-for="free" hidden>Not with Free</span><span class="pill good" data-for="paid">Works together</span></div>
-      </li>
-      <li>
-        <div class="row"><strong>What you send to wDNS</strong></div>
-        <p class="sent" data-for="off free" hidden><svg class="i" aria-hidden="true"><use href="#check"/></svg>Nothing</p>
-        <p class="sent" data-for="paid"><svg class="i" aria-hidden="true"><use href="#lock"/></svg>Private checks wDNS can't read</p>
-        <p data-for="paid">In addition to the private checks, the sites you block and any custom lists you add are also sent to my server (on a Mac, this only happens if you have 'Work with VPNs' on).</p>
-      </li>
-    </ul>
-  </div>
-
-  <div class="cards">
-    <section>
-    <h3>Block Ad Sites <span>Free</span></h3>
-    <ul>
-      <li><svg class="i" aria-hidden="true"><use href="#shield"/></svg>Blocks known ad and tracker sites on your device</li>
-      <li><svg class="i" aria-hidden="true"><use href="#sliders"/></svg>All lists, custom rules, and Focus Modes</li>
-      <li class="off"><svg class="i" aria-hidden="true"><use href="#lock"/></svg>Not alongside Private Relay or a VPN</li>
-    </ul>
+    <section class="plan" id="plan-free" data-plan="free">
+      <div class="top">
+        <h3>wDNS</h3>
+        <p>Blocks ad and tracker sites.</p>
+      </div>
+      <div class="price">
+        <p class="cost">Free</p>
+      </div>
+      <ul role="list">
+        <li>
+          <div class="row"><strong>Ad and tracker sites</strong><span class="state good">Blocked</span></div>
+          <p><code class="cut">ads.example</code> Across your device</p>
+        </li>
+        <li>
+          <div class="row"><strong>Ads inside websites</strong><span class="state">Still there</span></div>
+          <p><code>site.example<span class="dim">/ads</span></code> Same site as the page</p>
+        </li>
+        <li>
+          <div class="row"><strong>Video and feed ads</strong><span class="state">Still there</span></div>
+          <p>Built into the video or feed itself</p>
+        </li>
+        <li>
+          <div class="row"><strong>Private Relay and VPNs</strong><span class="state">Not with Free</span></div>
+          <p>Switch to wDNS+ to use both</p>
+        </li>
+        <li>
+          <div class="row"><strong>Other devices</strong><span class="state">Not included</span></div>
+          <p>iPhone, iPad, and Mac only</p>
+        </li>
+        <li>
+          <div class="row"><strong>What you send to wDNS</strong></div>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#check"/></svg>Nothing</p>
+          <p>Unless you turn on wDNS Everywhere</p>
+        </li>
+        <li>
+          <div class="row"><strong>Included</strong></div>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#sliders"/></svg>All site-blocking lists, custom rules, and Focus Modes</p>
+        </li>
+      </ul>
     </section>
-    <section>
-    <h3>Block More Ads <span>$0.99 a month or $9.99 a year</span></h3>
-    <ul>
-      <li><svg class="i" aria-hidden="true"><use href="#shield"/></svg>Everything in the free version</li>
-      <li><svg class="i" aria-hidden="true"><use href="#globe"/></svg>Also blocks ads inside websites</li>
-      <li><svg class="i" aria-hidden="true"><use href="#lock"/></svg>Works with Private Relay and VPNs</li>
-    </ul>
+    <section class="plan" id="plan-plus" data-plan="plus">
+      <div class="top">
+        <h3>wDNS+</h3>
+        <p>Blocks ads inside websites too.</p>
+      </div>
+      <div class="price">
+        <p class="cost">$9.99/yr <span>($0.99/mo)</span></p>
+        <p>Family, up to 6, $17.99/yr ($1.79/mo)</p>
+        <p class="good">3-day free trial for eligible new subscribers</p>
+      </div>
+      <ul role="list">
+        <li>
+          <div class="row"><strong>Ad and tracker sites</strong><span class="state good">Blocked</span></div>
+          <p><code class="cut">ads.example</code> Across your device</p>
+        </li>
+        <li>
+          <div class="row"><strong>Ads inside websites</strong><span class="state good">Blocked</span></div>
+          <p><code>site.example<span class="cut">/ads</span></code> Only /ads is blocked</p>
+        </li>
+        <li>
+          <div class="row"><strong>Video and feed ads</strong><span class="state">Still there</span></div>
+          <p>Built into the video or feed itself</p>
+        </li>
+        <li>
+          <div class="row"><strong>Private Relay and VPNs</strong><span class="state good">Works together</span></div>
+          <p>On a Mac, turn on Work with VPNs</p>
+        </li>
+        <li>
+          <div class="row"><strong>Other devices</strong><span class="state">Not included</span></div>
+          <p>iPhone, iPad, and Mac only</p>
+        </li>
+        <li>
+          <div class="row"><strong>What you send to wDNS</strong></div>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#lock"/></svg>Private checks wDNS can't read</p>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#plus"/></svg>Sites and paths you block, custom list links, and Mac Focus Mode sites, stored without your IP address or device ID. On a Mac, only with Work with VPNs on</p>
+          <p>Links to your custom lists are never published. Rules that allow a site are never sent to my servers. But eligible blocked rules, as well as sites blocked in Mac Focus Mode, and your compiled custom lists may be published in the shared filter downloads, but without your name being published. See the <a href="/privacy">privacy statement</a> for details.</p>
+        </li>
+        <li>
+          <div class="row"><strong>Included</strong></div>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#sliders"/></svg>Everything in Free</p>
+        </li>
+      </ul>
+    </section>
+    <section class="plan" id="plan-everywhere" data-plan="everywhere">
+      <div class="top">
+        <h3>wDNS Everywhere</h3>
+        <p>Adds your other devices. <a href="/everywhere" aria-label="Learn more about wDNS Everywhere">Learn more</a></p>
+      </div>
+      <div class="price">
+        <p class="cost">Est. $24.99/yr <span>($2.49/mo)</span></p>
+        <p>Family, up to 6, est. $39.99/yr ($3.99/mo)</p>
+        <p class="soon">Coming soon · Invite-only alpha</p>
+      </div>
+      <ul role="list">
+        <li>
+          <div class="row"><strong>Ad and tracker sites</strong><span class="state good">Blocked</span></div>
+          <p><code class="cut">ads.example</code> On each device you set up</p>
+        </li>
+        <li>
+          <div class="row"><strong>Ads inside websites</strong><span class="state good">On Apple devices</span></div>
+          <p>With the included wDNS+. Whole sites only elsewhere</p>
+        </li>
+        <li>
+          <div class="row"><strong>Video and feed ads</strong><span class="state">Still there</span></div>
+          <p>Built into the video or feed itself</p>
+        </li>
+        <li>
+          <div class="row"><strong>Private Relay and VPNs</strong><span class="state good">Works together</span></div>
+          <p>With the included wDNS+ on Apple devices</p>
+        </li>
+        <li>
+          <div class="row"><strong>Other devices</strong><span class="state good">Included</span></div>
+          <p>TVs, routers, consoles, Android, Windows, and Linux</p>
+        </li>
+        <li>
+          <div class="row"><strong>What you send to wDNS</strong></div>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#globe"/></svg>Site names, to answer lookups</p>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#plus"/></svg>What wDNS+ sends, on Apple devices</p>
+          <p>My server will see the names of the sites that your devices look up, as well as the IP address from which they are connecting. But these lookups are only logged (and never with IP addresses) if you turn on logging. See the <a href="/privacy">privacy statement</a> for details.</p>
+        </li>
+        <li>
+          <div class="row"><strong>Included</strong></div>
+          <p class="fact"><svg class="i" aria-hidden="true"><use href="#sliders"/></svg>Everything in wDNS+, plus 2 rule sets for Individual or 7 for Family</p>
+        </li>
+      </ul>
     </section>
   </div>
-  <p class="muted">You can test the paid version during setup before subscribing, and new subscribers get a 3-day free trial. One plan covers every iPhone, iPad, and Mac signed in to your Apple Account, and a family plan is also available on the <a href="/costs">costs page</a>. On a Mac, turn on Work with VPNs to use it alongside Private Relay or a VPN.</p>
-
-  <h2>Does it work with my VPN or custom DNS?</h2>
-  <p>Yes, with the paid version. The paid version is not a VPN, so it will leave your Internet provider, VPN, or custom DNS alone. On a Mac you will need to turn on 'Work with VPNs'.</p>
-  <p>The free version is not compatible with a VPN, but you can choose your DNS provider in the app. You will be asked to allow a VPN on your iPhone, but this is the permission that the free version requires in order to block ad domains. All blocking is done on your device and there is no VPN server involved.</p>
+  <p class="muted">You can try out wDNS+ during the setup process, before you decide to subscribe. One subscription will be valid on all of your devices (iPhone, iPad, and Mac) that are signed in to your Apple Account. See the <a href="/costs">costs page</a> for details.</p>
 
   <h2>Also in the app</h2>
   <ul class="tiles">
       <li><svg class="i" aria-hidden="true"><use href="#moon"/></svg><span>Focus Modes<small>Block distractions on a timer or with a Focus</small></span></li>
       <li><svg class="i" aria-hidden="true"><use href="#cloud"/></svg><span>Sync with iCloud<small>Your lists, rules, and Focus Modes</small></span></li>
-      <li><svg class="i" aria-hidden="true"><use href="#hourglass"/></svg><span>Blocked Apps on iPhone<small>Block whole apps with Screen Time</small></span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#hourglass"/></svg><span>Blocked Apps on iPhone and iPad<small>Block whole apps with Screen Time</small></span></li>
       <li><svg class="i" aria-hidden="true"><use href="#help"/></svg><span>Something Not Working?<small>See what's blocked on a page and allow it</small></span></li>
   </ul>
 
@@ -99,32 +175,46 @@
       <li><svg class="i" aria-hidden="true"><use href="#bell"/></svg>Get a warning about new trackers</li>
       <li><svg class="i" aria-hidden="true"><use href="#wifi"/></svg>Turn off on Wi-Fi networks you pick</li>
   </ul>
-  <p class="muted">All four come with both the free and paid versions, and the first three turn off while Work with VPNs is on.</p>
+  <p class="muted">All four work in both Free and wDNS+. The first three turn off while Work with VPNs is on.</p>
 
-  <h2 id="devices">Other devices</h2>
-  <p>The wDNS app is for your iPhone/iPad/Mac. <a href="/everywhere">wDNS Everywhere</a> (currently in alpha) is a service that you can use without the app, for your devices such as your router, Apple TV, smart TV, or console, or on other platforms such as Android, Windows, or Linux.</p>
-  <p>Also consider using my free Safari extension, <a href="https://skula.me/project/wblock/">wBlock</a>, which tidies up web pages and hides many video ads. It works alongside wDNS.</p>
-
-  <h2>Can you see what I do?</h2>
-  <p>No, I cannot see which sites you visit. The free version of the app performs all of its checks on your device and does not send any of these checks to me. The paid version sends some of these checks (in scrambled form) to me via Apple, but neither Apple nor I can read these checks, and I cannot see your IP address. The <a href="/privacy">privacy statement</a> also discusses what happens with rules and lists that you add yourself.</p>
-
-  <h2>Why isn't it all free?</h2>
-  <p>The paid version requires server resources, which cost money. But most of what you pay for is for my time to maintain the software (fixing bugs, keeping up with changes to iOS and macOS, ensuring that sites don't break, etc.). Blocking ad sites will remain free. <a href="/costs">See the cost breakdown</a>.</p>
+  <h2>Questions</h2>
+  <div class="faq">
+    <details>
+    <summary>Is it open source?</summary>
+    <div>
+    <p>The wDNS apps as well as the filtering core and servers are all <a href="https://github.com/0xCUB3/wDNS">open source on GitHub</a>, so anyone can look at the code and verify the claims of privacy made on this site.</p>
+    </div>
+    </details>
+    <details>
+    <summary>Does it work with my VPN?</summary>
+    <div>
+    <p>wDNS+ works with your VPN. It is not a VPN, so your internet connection and VPN will remain as you have them configured. On the Mac, you will want to enable the option to Work with VPNs.</p>
+    <p>The free version of wDNS is not compatible with using a VPN at the same time. Your iPhone or iPad will ask for permission to use the VPN capability, but wDNS only uses this to look up the names of sites on your device. There is no VPN server involved and your other traffic is not touched.</p>
+    </div>
+    </details>
+    <details>
+    <summary>Can you see what I do?</summary>
+    <div>
+    <p>The free version of wDNS does all of its blocking on your device, so I don't see which sites you visit. But if you turn on wDNS Everywhere, this changes, as my server will then see the names of the sites that your device looks up.</p>
+    <p>With wDNS+ on your Apple devices, the URL lookups that you make are sent to my servers in an encrypted form via an Apple relay. I am not able to read these URL lookups nor can I see the IP address from which they originate. This is in contrast to wDNS Everywhere, where my DNS servers must still be able to see the names of the sites that your devices are looking up in order to respond to them.</p>
+    <p>With wDNS+, the sites and paths that you block, the links to your custom lists, and the sites that you have in your Mac's Focus Modes will be sent to my servers (on a Mac this only happens if you have Work with VPNs turned on). They will be stored, but not with any information that identifies you such as your IP address or the ID of your device. But any rules that allow a site will never be sent to my servers. Some of the rules that you have blocked, the sites that you have in a Focus Mode, and the compiled contents of your custom lists may be published in one of the downloads of shared filters, but without your name being associated with them. But the links to your custom lists will never be published. The <a href="/privacy">privacy statement</a> has the details.</p>
+    </div>
+    </details>
+    <details>
+    <summary>Why isn't it all free?</summary>
+    <div>
+    <p>wDNS+ relies on servers that are up all the time. Your subscriptions pay for these servers as well as for Apple's cut and for the continued development of these apps. The free version of wDNS will remain free. <a href="/costs">See the cost breakdown</a>.</p>
+    </div>
+    </details>
+    <details id="devices">
+    <summary>What about other devices?</summary>
+    <div>
+    <p>wDNS is available as an app for iPhone, iPad, and Mac. With <a href="/everywhere">wDNS Everywhere</a> you can also use wDNS on your TV, router, game console, or any device running Android, Windows, or Linux, with nothing to install. Coming soon, invite-only alpha today.</p>
+    <p>I am also the developer of <a href="https://github.com/0xCUB3/wBlock">wBlock</a>, a free and open source Safari extension which cleans up web pages and hides many video ads. It works alongside wDNS.</p>
+    </div>
+    </details>
+  </div>
 </main>
-<footer>Alexander Skula · <a href="/terms">Terms</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
-<script>
-(() => {
-  const box = document.querySelector('.explain');
-  const picker = box.querySelector('.segments');
-  const show = () => {
-    const level = picker.querySelector(':checked').value;
-    box.dataset.level = level;
-    for (const el of box.querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(level);
-  };
-  picker.addEventListener('change', show);
-  picker.hidden = false;
-  show();
-})();
-</script>
+<footer><a href="https://github.com/0xCUB3/wDNS">Open Source on GitHub</a> · <a href="/terms">Terms</a> · <a href="mailto:support@wdns.app">support@wdns.app</a></footer>
 </body>
 </html>
