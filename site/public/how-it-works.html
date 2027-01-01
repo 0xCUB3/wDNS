@@ -20,8 +20,8 @@
   <h2>wDNS</h2>
   <figure>
   <svg viewBox="2 2 356 216" role="img" aria-label="Apps on your device ask the local filter for a site. It blocks ads.example on the device and sends site.example to your own DNS provider. Nothing goes to wDNS servers.">
-    <rect class="node" x="6" y="6" width="232" height="180" rx="18"/>
-    <text class="label" x="122" y="30">On your device</text>
+    <rect class="node" x="6" y="6" width="244" height="180" rx="18"/>
+    <text class="label" x="128" y="30">On your device</text>
     <path class="wire" d="M66 84H112"/>
     <path class="wire on" d="M168 84H290"/>
     <path class="wire dash" d="M168 96C196 96 204 110 204 128"/>
@@ -31,8 +31,8 @@
     <use class="icon on" href="#shield" x="126" y="70" width="28" height="28"/>
     <text class="name label" x="140" y="134">Local filter</text>
     <path class="icon" d="M197 137l14 14M211 137l-14 14"/>
-    <text class="label" x="188" y="172">ads.example</text>
-    <text class="label" x="300" y="58">site.example</text>
+    <text class="label" x="204" y="172">ads.example</text>
+    <text class="label" x="310" y="58">site.example</text>
     <use class="icon" href="#globe" x="296" y="70" width="28" height="28"/>
     <text class="name label" x="310" y="120">Your DNS</text>
     <text class="name label" x="310" y="138">provider</text>
@@ -40,12 +40,12 @@
   </svg>
   </figure>
   <p>On iPhone and iPad, wDNS is implemented as an on-device packet tunnel (NEPacketTunnelProvider) which takes the VPN slot, but only DNS lookups are sent through the tunnel and there is no VPN server at the other end, which is why it is not possible to have wDNS running alongside another VPN or with iCloud Private Relay enabled.</p>
-  <p>On the Mac, wDNS is a DNS proxy (a NEDNSProxyProvider), so it can show you which sites each of your applications contacts. It also has a content filter (a NEFilterDataProvider) which can be used to block internet access for selected applications.</p>
+  <p>On the Mac, wDNS is a DNS proxy (an NEDNSProxyProvider), so it can show you which sites each of your applications contacts. It also has a content filter (an NEFilterDataProvider) which can be used to block internet access for selected applications.</p>
   <p>Block lists are downloaded directly from the hosts that publish them. These are DNSBunker, GitLab, Codeberg, GitHub, and OISD. Lookups that are allowed to go through are sent directly to your DNS provider.</p>
 
   <h2>wDNS+</h2>
   <figure>
-  <svg viewBox="2 2 356 318" role="img" aria-label="Every address is compared with a prefilter on your device. Most don't match and load. A possible match is encrypted and sent through Apple's relay, which hides your IP address, to the wDNS server, which can't read it. If it is a match, only site.example/ads is blocked.">
+  <svg viewBox="2 2 356 318" role="img" aria-label="Addresses from WebKit, URLSession, and opt-in apps are compared with a prefilter on your device. Most don't match and load. A possible match is encrypted and sent through Apple's relay, which hides your IP address, to the wDNS server, which can't read it. If it is a match, only site.example/ads is blocked.">
     <rect class="node" x="6" y="6" width="348" height="166" rx="18"/>
     <text class="label" x="180" y="30">On your device</text>
     <path class="wire" d="M72 90H124"/>
@@ -74,7 +74,7 @@
     <text class="label" x="288" y="308">Can't read it</text>
   </svg>
   </figure>
-  <p>wDNS+ uses Apple's URL filter (NEURLFilter). This never decrypts your HTTPS connections and therefore does not require installation of a root certificate. Each address you visit is first compared with a prefilter that is stored on your device. Most will not match, so nothing about them will be sent to my server.</p>
+  <p>wDNS+ uses Apple's URL filter (NEURLFilter), which covers all requests made by WebKit and URLSession, as well as any apps that have opted in to being covered. It never has to decrypt your HTTPS traffic and it never installs a root certificate on your device. Each address that is covered is checked against a Bloom prefilter on your device, and since most will not match, nothing about them will be sent to my server.</p>
   <p>If there is a match, this is confirmed with an encrypted check (known as private information retrieval, or PIR) through Apple's relay, which also has the benefit of hiding your IP address from my server. Neither Apple nor my server can read the address being checked.</p>
   <p>On a Mac, wDNS+ will normally be running both the DNS proxy and the URL filter at the same time. But if you have enabled the option to Work with VPNs then only the URL filter will be running, thus leaving room for a VPN or iCloud Private Relay to be used.</p>
   <p>In addition to the above private checks, wDNS+ also sends the additions listed here to my servers.</p>
@@ -83,9 +83,9 @@
     <li>Links to custom lists you turn on</li>
     <li>Sites in your Mac's Focus Modes</li>
   </ul>
-  <p>These additions are stored (without your IP address or device ID) and, on a Mac, are sent to my servers only if you have enabled the option to Work with VPNs.</p>
-  <p>My server rebuilds its filter files every night, so any new additions you make will be included in the next build of the filters.</p>
-  <p>The rules that allow a site to be visited are never sent, nor are any links to your custom lists ever published. However, some of the rules that you have that block sites, as well as sites that you have in Focus Mode, and also your compiled custom lists may be published in the shared filter downloads (but without your name associated with them). See the <a href="/privacy">privacy statement</a> for details.</p>
+  <p>When you add to these lists, those additions are sent to my server (rather than via Apple's relay), and are stored there (without your IP address or any ID of your device). On the Mac, they are only sent if you have Work with VPNs enabled.</p>
+  <p>My server rebuilds the filter files each night, so any additions that you make (and any custom lists that the server can reach) will normally appear in the next build of the filters.</p>
+  <p>The rules that allow a site to be visited are never sent, nor are any links to your custom lists ever published. However, some of the rules that you have that block sites, as well as sites that you have in your Mac's Focus Modes, and also your compiled custom lists may be published in the shared filter downloads (but without your name associated with them). See the <a href="/privacy">privacy statement</a> for details.</p>
 
   <h2>wDNS Everywhere</h2>
   <figure>
@@ -114,9 +114,9 @@
     <text class="name label" x="308" y="224">Ad sites</text>
   </svg>
   </figure>
-  <p>wDNS Everywhere is for devices which are not capable of running the wDNS app. You can point a device (or your router) at d.wdns.app using DoH, DoT, or plain DNS, from a linked home IP address.</p>
+  <p>wDNS Everywhere is for devices which are not capable of running the wDNS app. Each profile will give you a DoH URL and a DoT hostname (both under d.wdns.app), or you can use plain DNS with the IP address of the server after you link your home IP address.</p>
   <p>My server will block entire sites that are on your lists of sites to block, and otherwise will forward to either Cloudflare or to Quad9 for DNS. Thus it will see the names of sites you look up, as well as the IP address you are connecting from, in order to respond to you. An optional log (off by default) keeps up to the most recent 500 DNS lookups per profile on each server in memory (without the associated IP addresses).</p>
-  <p>If you are using wDNS Everywhere on the same device as the wDNS app, there is a setting in the wDNS app to have it skip whole site lists so that sites are not blocked twice. wDNS+ will still block ads within sites.</p>
+  <p>In alpha, if you have wDNS Everywhere enabled, there is a switch in wDNS+ that will have it skip the whole-site lists when it is running in URL-filter-only mode (on iPhone and iPad, or on the Mac with Work with VPNs on), thus preventing sites from being blocked twice, but wDNS+ will still block ads that are contained within sites.</p>
 
   <h2>Side by side</h2>
   <div class="table-wrap">
