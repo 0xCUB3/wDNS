@@ -37,7 +37,7 @@ struct OnboardingView: View {
     }
 
     @ViewBuilder private var welcome: some View {
-        Text("Fewer Ads on Your Mac").font(.title2.weight(.bold))
+        Text("Block Ads on Your Mac").font(.title2.weight(.bold))
         if let problem {
             Label(problem, systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(Tone.orange.color)
         }
@@ -46,12 +46,12 @@ struct OnboardingView: View {
             VStack(spacing: 8) {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(spacing: 6) {
-                        Button { startTurnOn(.local) } label: { Text("Block Ad Sites").frame(maxWidth: .infinity) }
+                        Button { startTurnOn(.local) } label: { Text(verbatim: "wDNS").frame(maxWidth: .infinity) }
                         Text("Free").font(.footnote).foregroundStyle(.secondary)
                     }
                     VStack(spacing: 6) {
                         Button { askingVPN = true } label: {
-                            Text("Block More Ads").frame(maxWidth: .infinity)
+                            Text(verbatim: "wDNS+").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                         .confirmationDialog("Do you use a VPN or Private Relay?", isPresented: $askingVPN) {
@@ -75,7 +75,7 @@ struct OnboardingView: View {
         } else {
             // The paid version needs macOS 26, so there's nothing to compare.
             VersionExplainer(initial: .free, interactive: false, showVPNRow: false)
-            Button { startTurnOn(.local) } label: { Text("Block Ad Sites").frame(maxWidth: .infinity) }
+            Button { startTurnOn(.local) } label: { Text("Turn On").frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).controlSize(.large)
         }
         Button("Set Up Later") { done() }.buttonStyle(.link).keyboardShortcut(.cancelAction)

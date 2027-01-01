@@ -42,7 +42,7 @@ struct SetupScreen: View {
     private var welcome: some View {
         SetupPage(centered: true) {
             VStack(spacing: 18) {
-                Text("Fewer Ads in Safari and Apps").font(.title.weight(.bold))
+                Text("Block Ads Across Your Device").font(.title.weight(.bold))
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 VersionExplainer()
             }
@@ -50,13 +50,13 @@ struct SetupScreen: View {
         } buttons: {
             Group {
                 VStack(spacing: 8) {
-                    primary("Block More Ads") { begin(free: false) }
+                    primary(verbatim: "wDNS+") { begin(free: false) }
                     Text(price ?? monthly.map { String(localized: "\($0.amount) \($0.period)") } ?? String(localized: "Paid"))
                         .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 if Plan.hasFree {
                     VStack(spacing: 8) {
-                        other("Block Ad Sites") { begin(free: true) }
+                        other(verbatim: "wDNS") { begin(free: true) }
                         Text("Free").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -118,8 +118,13 @@ struct SetupScreen: View {
                     Text(trouble)
                         .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(free && hasLocalProfile ? "Block Ad Sites" : (free ? "iOS Will Ask to Add a VPN" : "iOS Will Ask You to Allow wDNS"))
-                        .font(.largeTitle.weight(.bold)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    if free && hasLocalProfile {
+                        Text(verbatim: "wDNS")
+                            .font(.largeTitle.weight(.bold)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(free ? "iOS Will Ask to Add a VPN" : "iOS Will Ask You to Allow wDNS")
+                            .font(.largeTitle.weight(.bold)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    }
                     if !free || !hasLocalProfile { AllowPicture() }
                     // Why, what it can see, and what changes: iOS's own prompt sounds alarming.
                     VStack(alignment: .leading, spacing: 14) {
@@ -211,9 +216,19 @@ struct SetupScreen: View {
             .glassButtonStyleCompat(prominent: true).controlSize(.large)
     }
 
+    private func primary(verbatim title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(verbatim: title).fontWeight(.semibold).frame(maxWidth: .infinity) }
+            .glassButtonStyleCompat(prominent: true).controlSize(.large)
+    }
+
     /// As big as the primary one: it's a choice, not a way out.
     private func other(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(title).fontWeight(.semibold).frame(maxWidth: .infinity) }
+            .glassButtonStyleCompat().controlSize(.large)
+    }
+
+    private func other(verbatim title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Text(verbatim: title).fontWeight(.semibold).frame(maxWidth: .infinity) }
             .glassButtonStyleCompat().controlSize(.large)
     }
 

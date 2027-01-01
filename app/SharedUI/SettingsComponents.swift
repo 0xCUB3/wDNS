@@ -29,13 +29,13 @@ struct LevelRows: View {
 
     var body: some View {
         row(
-            "Block Ad Sites",
+            "wDNS",
             detail: "Free. Blocks known ad and tracker sites on your device.",
             price: nil,
             on: enhanced == false
         ) { pick(false) }
         row(
-            "Block More Ads",
+            "wDNS+",
             detail: "Also blocks ads inside websites and works with Private Relay and VPNs.",
             price: price,
             on: enhanced == true
@@ -43,11 +43,11 @@ struct LevelRows: View {
             .task(id: Plan.shared.needsPurchase) { price = Plan.shared.needsPurchase ? await PlanTerms.upFront() : nil }
     }
 
-    private func row(_ title: LocalizedStringKey, detail: LocalizedStringKey, price: String?, on: Bool, action: @escaping () -> Void) -> some View {
+    private func row(_ title: String, detail: LocalizedStringKey, price: String?, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.headline)
+                    Text(verbatim: title).font(.headline)
                     Text(detail).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     if let price { Text(price).font(.footnote).foregroundStyle(.secondary) }
                 }

@@ -81,7 +81,7 @@ enum SettingsSync {
     static func change(_ change: (inout Settings) -> Void) async throws {
         let current = Settings.load()
         if current.filterMethod != .local {
-            throw WDNSError(message: String(localized: "Open wDNS to pause or resume while Block More Ads is on."))
+            throw WDNSError(message: String(localized: "Open wDNS to pause or resume while wDNS+ is on."))
         }
         _ = try Settings.mutate { change(&$0) }
         notify_post(name)

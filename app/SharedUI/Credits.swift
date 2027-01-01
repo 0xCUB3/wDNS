@@ -104,7 +104,7 @@ struct LicenseText: View {
 
 /// The free version and the paid version, and what only the Mac does. Sections of a Form.
 struct FreeAndWhy: View {
-    static var title: LocalizedStringKey { Plan.hasFree ? "Compare Free and Paid" : "About the Paid Version" }
+    static var title: LocalizedStringKey { Plan.hasFree ? "Compare Free and wDNS+" : "About wDNS+" }
 
     var body: some View {
         Section {

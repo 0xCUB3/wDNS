@@ -29,7 +29,7 @@ struct PlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Block More Ads").font(.largeTitle.weight(.bold))
+                Text(verbatim: "wDNS+").font(.largeTitle.weight(.bold))
                 if products.isEmpty {
                     if problem == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 120) }
                 } else {

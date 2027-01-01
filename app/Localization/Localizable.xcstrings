@@ -9202,108 +9202,214 @@
         }
       }
     },
-    "About the Paid Version" : {
+    "About wDNS+" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حول النسخة المدفوعة"
+            "value" : "حول wDNS+"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über das Abo"
+            "value" : "Über wDNS+"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σχετικά με τη συνδρομή"
+            "value" : "Σχετικά με το wDNS+"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de la versión de pago"
+            "value" : "Acerca de wDNS+"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "درباره نسخه پولی"
+            "value" : "درباره wDNS+"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de la version payante"
+            "value" : "À propos de wDNS+"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A fizetős változatról"
+            "value" : "A wDNS+ névjegye"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni sulla versione a pagamento"
+            "value" : "Informazioni su wDNS+"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有料版について"
+            "value" : "wDNS+について"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "유료 버전 정보"
+            "value" : "wDNS+ 정보"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O wersji płatnej"
+            "value" : "O wDNS+"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre a versão paga"
+            "value" : "Sobre o wDNS+"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Despre versiunea cu plată"
+            "value" : "Despre wDNS+"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "О платной версии"
+            "value" : "О wDNS+"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretli Sürüm Hakkında"
+            "value" : "wDNS+ Hakkında"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于付费版"
+            "value" : "关于 wDNS+"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於付費版"
+            "value" : "關於 wDNS+"
+          }
+        }
+      }
+    },
+    "Across your device" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على جهازك بالكامل"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deinem ganzen Gerät"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε όλη τη συσκευή σας"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En todo tu dispositivo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در سراسر دستگاه شما"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur tout votre appareil"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az egész eszközön"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su tutto il tuo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイス全体で"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기 전체에서"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na całym urządzeniu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em todo o seu dispositivo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pe întregul dispozitiv"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На всём устройстве"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm cihazınızda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆盖整个设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "涵蓋整個裝置"
           }
         }
       }
@@ -20350,108 +20456,108 @@
         }
       }
     },
-    "Block Ad Sites" : {
+    "Block Ads Across Your Device" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حظر مواقع الإعلانات"
+            "value" : "احظر الإعلانات على جهازك"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Werbeseiten blockieren"
+            "value" : "Werbung auf deinem Gerät blockieren"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποκλεισμός σελίδων διαφημίσεων"
+            "value" : "Αποκλεισμός διαφημίσεων στη συσκευή σας"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bloquear sitios de anuncios"
+            "value" : "Bloquea anuncios en tu dispositivo"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مسدود کردن سایت‌های تبلیغاتی"
+            "value" : "مسدود کردن تبلیغات در دستگاه شما"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bloquer les sites de pub"
+            "value" : "Bloquez les pubs sur votre appareil"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hirdetési oldalak tiltása"
+            "value" : "Hirdetések tiltása az eszközén"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocca siti pubblicitari"
+            "value" : "Blocca gli annunci sul tuo dispositivo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "広告サイトをブロック"
+            "value" : "デバイス全体の広告をブロック"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "광고 사이트 차단"
+            "value" : "기기 전체의 광고 차단"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blokuj witryny reklamowe"
+            "value" : "Blokuj reklamy na swoim urządzeniu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bloquear sites de anúncios"
+            "value" : "Bloqueie anúncios no seu dispositivo"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocați site-urile de reclame"
+            "value" : "Blocați reclamele pe dispozitiv"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Блокировать рекламные сайты"
+            "value" : "Блокируйте рекламу на устройстве"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reklam Sitelerini Engelle"
+            "value" : "Cihazınızda Reklamları Engelleyin"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "拦截广告网站"
+            "value" : "在你的设备上拦截广告"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "封鎖廣告網站"
+            "value" : "在你的裝置上封鎖廣告"
           }
         }
       }
@@ -20558,6 +20664,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "封鎖廣告與追蹤器"
+          }
+        }
+      }
+    },
+    "Block Ads on Your Mac" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احظر الإعلانات على Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werbung auf deinem Mac blockieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποκλεισμός διαφημίσεων στο Mac σας"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea anuncios en tu Mac"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسدود کردن تبلیغات روی Mac شما"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquez les pubs sur votre Mac"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hirdetések tiltása a Macjén"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca gli annunci sul tuo Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macの広告をブロック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac의 광고 차단"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokuj reklamy na Macu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueie anúncios no seu Mac"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocați reclamele pe Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокируйте рекламу на Mac"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’inizde Reklamları Engelleyin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 Mac 上拦截广告"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的 Mac 上封鎖廣告"
           }
         }
       }
@@ -21194,112 +21406,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "阻斷網路連線"
-          }
-        }
-      }
-    },
-    "Block More Ads" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حظر المزيد من الإعلانات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Werbung blockieren"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αποκλεισμός περισσότερων διαφημίσεων"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloquear más anuncios"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مسدود کردن تبلیغات بیشتر"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloquer plus de pubs"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Több hirdetés tiltása"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blocca più annunci"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もっと多くの広告をブロック"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 많은 광고 차단"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blokuj więcej reklam"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloquear mais anúncios"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blocați mai multe reclame"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Блокировать больше рекламы"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha Fazla Reklam Engelle"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拦截更多广告"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "封鎖更多廣告"
           }
         }
       }
@@ -30638,108 +30744,108 @@
         }
       }
     },
-    "Compare Free and Paid" : {
+    "Compare Free and wDNS+" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مقارنة المجاني والمدفوع"
+            "value" : "مقارنة المجاني وwDNS+"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis und Abo vergleichen"
+            "value" : "Gratis und wDNS+ vergleichen"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σύγκριση δωρεάν και συνδρομής"
+            "value" : "Σύγκριση δωρεάν και wDNS+"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparar gratis y de pago"
+            "value" : "Comparar gratis y wDNS+"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مقایسه رایگان و پولی"
+            "value" : "مقایسه رایگان و wDNS+"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparer gratuit et payant"
+            "value" : "Comparer gratuit et wDNS+"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingyenes és fizetős összehasonlítása"
+            "value" : "Ingyenes és wDNS+ összehasonlítása"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confronta gratis e a pagamento"
+            "value" : "Confronta gratis e wDNS+"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無料と有料を比較"
+            "value" : "無料とwDNS+を比較"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무료와 유료 비교"
+            "value" : "무료와 wDNS+ 비교"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porównaj wersję bezpłatną i płatną"
+            "value" : "Porównaj wersję bezpłatną i wDNS+"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparar grátis e pago"
+            "value" : "Comparar grátis e wDNS+"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparați gratuit și cu plată"
+            "value" : "Comparați gratuit și wDNS+"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сравнить бесплатную и платную"
+            "value" : "Сравнить бесплатную и wDNS+"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz ve Ücretliyi Karşılaştır"
+            "value" : "Ücretsiz ve wDNS+ Karşılaştır"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比较免费版和付费版"
+            "value" : "比较免费版和 wDNS+"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比較免費版與付費版"
+            "value" : "比較免費版與 wDNS+"
           }
         }
       }
@@ -40402,218 +40508,6 @@
         }
       }
     },
-    "Fewer Ads in Safari and Apps" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعلانات أقل في Safari والتطبيقات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger Werbung in Safari und Apps"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Λιγότερες διαφημίσεις στο Safari και στις εφαρμογές"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menos anuncios en Safari y en las apps"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تبلیغات کمتر در Safari و برنامه‌ها"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moins de pubs dans Safari et les apps"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kevesebb hirdetés a Safariban és az appokban"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meno pubblicità in Safari e nelle app"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safariとアプリの広告を減らす"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari와 앱에서 광고 줄이기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mniej reklam w Safari i aplikacjach"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menos anúncios no Safari e nos apps"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mai puține reclame în Safari și în aplicații"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Меньше рекламы в Safari и приложениях"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari’de ve Uygulamalarda Daha Az Reklam"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari 和 App 中的广告更少"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari 和 App 中的廣告更少"
-          }
-        }
-      }
-    },
-    "Fewer Ads on Your Mac" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعلانات أقل على Mac"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weniger Werbung auf deinem Mac"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Λιγότερες διαφημίσεις στο Mac σας"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menos anuncios en tu Mac"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تبلیغات کمتر روی Mac شما"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moins de pubs sur votre Mac"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kevesebb hirdetés a Macjén"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meno annunci sul tuo Mac"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Macの広告を削減"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac의 광고 줄이기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mniej reklam na Macu"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menos anúncios no seu Mac"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mai puține reclame pe Mac"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Меньше рекламы на Mac"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac'inizde Daha Az Reklam"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "减少 Mac 上的广告"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "減少 Mac 上的廣告"
-          }
-        }
-      }
-    },
     "Filter Capacity" : {
       "localizations" : {
         "ar" : {
@@ -46126,112 +46020,6 @@
         }
       }
     },
-    "in Safari and many apps" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "في Safari والعديد من التطبيقات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Safari und vielen Apps"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "στο Safari και σε πολλές εφαρμογές"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "en Safari y muchas apps"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "در Safari و بسیاری از برنامه‌ها"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dans Safari et de nombreuses apps"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a Safariban és sok appban"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Safari e in molte app"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safariや多くのアプリで"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari와 여러 앱에서"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "w Safari i wielu aplikacjach"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no Safari e em vários apps"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "în Safari și în multe aplicații"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "в Safari и многих приложениях"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safari’de ve birçok uygulamada"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Safari 和许多 App 中"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Safari 與許多 App 中"
-          }
-        }
-      }
-    },
     "In Safari, our free wBlock extension hides many of them" : {
       "localizations" : {
         "ar" : {
@@ -51320,108 +51108,108 @@
         }
       }
     },
-    "Lookups are going around wDNS. Turn off any other DNS app, or turn off custom DNS in your VPN app. If you need to keep it, choose Block More Ads in Settings and turn on Work with VPNs." : {
+    "Lookups are going around wDNS. Turn off any other DNS app, or turn off custom DNS in your VPN app. If you need to keep it, choose wDNS+ in Settings and turn on Work with VPNs." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الاستعلامات تتجاوز wDNS. أوقف أي تطبيق DNS آخر، أو أوقف DNS المخصص في تطبيق VPN لديك. إذا كنت بحاجة إلى الاحتفاظ به، فاختر «حظر المزيد من الإعلانات» في الإعدادات وشغّل العمل مع خدمات VPN."
+            "value" : "الاستعلامات تتجاوز wDNS. أوقف أي تطبيق DNS آخر، أو أوقف DNS المخصص في تطبيق VPN لديك. إذا كنت بحاجة إلى الاحتفاظ به، فاختر wDNS+ في الإعدادات وشغّل العمل مع خدمات VPN."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abfragen umgehen wDNS. Schalte andere DNS-Apps oder eigenes DNS im VPN aus. Wenn du es brauchst, wähle in den Einstellungen „Mehr Werbung blockieren“ und aktiviere „Mit VPNs nutzen“."
+            "value" : "Abfragen umgehen wDNS. Schalte andere DNS-Apps oder eigenes DNS im VPN aus. Wenn du es brauchst, wähle in den Einstellungen wDNS+ und aktiviere „Mit VPNs nutzen“."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα αιτήματα παρακάμπτουν το wDNS. Απενεργοποιήστε κάθε άλλη εφαρμογή DNS ή το προσαρμοσμένο DNS στο VPN σας. Αν το χρειάζεστε, επιλέξτε «Αποκλεισμός περισσότερων διαφημίσεων» στις Ρυθμίσεις και ενεργοποιήστε Λειτουργία με VPN."
+            "value" : "Τα αιτήματα παρακάμπτουν το wDNS. Απενεργοποιήστε κάθε άλλη εφαρμογή DNS ή το προσαρμοσμένο DNS στο VPN σας. Αν το χρειάζεστε, επιλέξτε wDNS+ στις Ρυθμίσεις και ενεργοποιήστε Λειτουργία με VPN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las consultas evitan wDNS. Desactiva otra app de DNS o el DNS personalizado en tu VPN. Si la necesitas, elige «Bloquear más anuncios» en Ajustes y activa «Usar con VPN»."
+            "value" : "Las consultas evitan wDNS. Desactiva otra app de DNS o el DNS personalizado en tu VPN. Si la necesitas, elige wDNS+ en Ajustes y activa «Usar con VPN»."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "درخواست‌ها از wDNS عبور نمی‌کنند. هر برنامه DNS دیگر را خاموش کنید یا DNS سفارشی را در برنامه VPN خود خاموش کنید. اگر باید آن را نگه دارید، «مسدود کردن تبلیغات بیشتر» را در تنظیمات انتخاب کنید و کار با VPNها را روشن کنید."
+            "value" : "درخواست‌ها از wDNS عبور نمی‌کنند. هر برنامه DNS دیگر را خاموش کنید یا DNS سفارشی را در برنامه VPN خود خاموش کنید. اگر باید آن را نگه دارید، wDNS+ را در تنظیمات انتخاب کنید و کار با VPNها را روشن کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des requêtes contournent wDNS. Désactivez toute autre app DNS ou le DNS personnalisé de votre VPN. Sinon, choisissez « Bloquer plus de pubs » dans Réglages et activez « Utiliser avec les VPN »."
+            "value" : "Des requêtes contournent wDNS. Désactivez toute autre app DNS ou le DNS personnalisé de votre VPN. Sinon, choisissez wDNS+ dans Réglages et activez « Utiliser avec les VPN »."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A lekérdezések megkerülik a wDNS-t. Kapcsoljon ki minden más DNS-alkalmazást vagy az egyéni DNS-t a VPN-alkalmazásban. Ha szüksége van rá, válassza ezt: „Több hirdetés tiltása” a Beállításokban, és kapcsolja be a Használat VPN-ekkel opciót."
+            "value" : "A lekérdezések megkerülik a wDNS-t. Kapcsoljon ki minden más DNS-alkalmazást vagy az egyéni DNS-t a VPN-alkalmazásban. Ha szüksége van rá, válassza a wDNS+ opciót a Beállításokban, és kapcsolja be a Használat VPN-ekkel opciót."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le ricerche aggirano wDNS. Disattiva le altre app DNS o il DNS personalizzato nella VPN. Se ti serve tenerlo, scegli «Blocca più annunci» in Impostazioni e attiva Funziona con VPN."
+            "value" : "Le ricerche aggirano wDNS. Disattiva le altre app DNS o il DNS personalizzato nella VPN. Se ti serve tenerlo, scegli wDNS+ in Impostazioni e attiva Funziona con VPN."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ルックアップがwDNSを迂回しています。他のDNSアプリやVPNアプリのカスタムDNSをオフにしてください。使い続ける場合は「設定」で「もっと多くの広告をブロック」を選び、「VPNと併用」をオンにしてください。"
+            "value" : "ルックアップがwDNSを迂回しています。他のDNSアプリやVPNアプリのカスタムDNSをオフにしてください。使い続ける場合は「設定」でwDNS+を選び、「VPNと併用」をオンにしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "조회가 wDNS를 우회하고 있습니다. 다른 DNS 앱이나 VPN 앱의 사용자 지정 DNS를 끄세요. 유지해야 한다면 설정에서 ‘더 많은 광고 차단’을 선택하고 VPN과 함께 사용을 켜세요."
+            "value" : "조회가 wDNS를 우회하고 있습니다. 다른 DNS 앱이나 VPN 앱의 사용자 지정 DNS를 끄세요. 유지해야 한다면 설정에서 wDNS+를 선택하고 VPN과 함께 사용을 켜세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytania omijają wDNS. Wyłącz inną aplikację DNS lub własny DNS w aplikacji VPN. Jeśli musisz jej używać, wybierz „Blokuj więcej reklam” w Ustawieniach i włącz Praca z VPN."
+            "value" : "Zapytania omijają wDNS. Wyłącz inną aplikację DNS lub własny DNS w aplikacji VPN. Jeśli musisz jej używać, wybierz wDNS+ w Ustawieniach i włącz Praca z VPN."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As consultas estão contornando o wDNS. Desative qualquer outro app de DNS ou o DNS personalizado no app de VPN. Se precisar mantê-lo, escolha “Bloquear mais anúncios” em Ajustes e ative Funcionar com VPNs."
+            "value" : "As consultas estão contornando o wDNS. Desative qualquer outro app de DNS ou o DNS personalizado no app de VPN. Se precisar mantê-lo, escolha wDNS+ em Ajustes e ative Funcionar com VPNs."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Căutările ocolesc wDNS. Dezactivați orice altă aplicație DNS sau DNS-ul personalizat din VPN. Dacă trebuie să-l păstrați, alegeți „Blocați mai multe reclame” în Configurări și activați Funcționează cu VPN-uri."
+            "value" : "Căutările ocolesc wDNS. Dezactivați orice altă aplicație DNS sau DNS-ul personalizat din VPN. Dacă trebuie să-l păstrați, alegeți wDNS+ în Configurări și activați Funcționează cu VPN-uri."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запросы идут в обход wDNS. Выключите другое DNS-приложение или свой DNS в VPN. Если он нужен, выберите «Блокировать больше рекламы» в Настройках и включите «Работа с VPN»."
+            "value" : "Запросы идут в обход wDNS. Выключите другое DNS-приложение или свой DNS в VPN. Если он нужен, выберите wDNS+ в Настройках и включите «Работа с VPN»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sorgular wDNS'in etrafından dolaşıyor. Başka bir DNS uygulamasını kapatın veya VPN uygulamanızdaki özel DNS'i kapatın. Tutmanız gerekiyorsa Ayarlar'da “Daha Fazla Reklam Engelle” seçeneğini seçin ve VPN'lerle Çalış'ı açın."
+            "value" : "Sorgular wDNS'in etrafından dolaşıyor. Başka bir DNS uygulamasını kapatın veya VPN uygulamanızdaki özel DNS'i kapatın. Tutmanız gerekiyorsa Ayarlar'da wDNS+ seçeneğini seçin ve VPN'lerle Çalış'ı açın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查询正在绕过 wDNS。请关闭其他 DNS App，或关闭 VPN App 中的自定义 DNS。如需保留，请在“设置”中选择“拦截更多广告”并开启“配合 VPN 使用”。"
+            "value" : "查询正在绕过 wDNS。请关闭其他 DNS App，或关闭 VPN App 中的自定义 DNS。如需保留，请在“设置”中选择 wDNS+ 并开启“配合 VPN 使用”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查詢正在繞過 wDNS。請關閉其他 DNS App，或關閉 VPN App 中的自訂 DNS。若需要保留，請在「設定」中選擇「封鎖更多廣告」並開啟「搭配 VPN 使用」。"
+            "value" : "查詢正在繞過 wDNS。請關閉其他 DNS App，或關閉 VPN App 中的自訂 DNS。若需要保留，請在「設定」中選擇 wDNS+ 並開啟「搭配 VPN 使用」。"
           }
         }
       }
@@ -63934,108 +63722,108 @@
         }
       }
     },
-    "Open wDNS to pause or resume while Block More Ads is on." : {
+    "Open wDNS to pause or resume while wDNS+ is on." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح wDNS للإيقاف المؤقت أو الاستئناف أثناء تفعيل «حظر المزيد من الإعلانات»."
+            "value" : "افتح wDNS للإيقاف المؤقت أو الاستئناف أثناء تفعيل wDNS+."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne wDNS, um zu pausieren oder fortzusetzen, während „Mehr Werbung blockieren“ aktiv ist."
+            "value" : "Öffne wDNS, um zu pausieren oder fortzusetzen, während wDNS+ aktiv ist."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ανοίξτε το wDNS για παύση ή συνέχιση όσο είναι ενεργός ο «Αποκλεισμός περισσότερων διαφημίσεων»."
+            "value" : "Ανοίξτε το wDNS για παύση ή συνέχιση όσο είναι ενεργό το wDNS+."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre wDNS para pausar o reanudar mientras «Bloquear más anuncios» está activado."
+            "value" : "Abre wDNS para pausar o reanudar mientras wDNS+ está activado."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "وقتی «مسدود کردن تبلیغات بیشتر» روشن است، برای توقف موقت یا ادامه، wDNS را باز کنید."
+            "value" : "وقتی wDNS+ روشن است، برای توقف موقت یا ادامه، wDNS را باز کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez wDNS pour mettre en pause ou reprendre lorsque « Bloquer plus de pubs » est activé."
+            "value" : "Ouvrez wDNS pour mettre en pause ou reprendre lorsque wDNS+ est activé."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyissa meg a wDNS alkalmazást a szüneteltetéshez vagy folytatáshoz, amíg a „Több hirdetés tiltása” be van kapcsolva."
+            "value" : "Nyissa meg a wDNS alkalmazást a szüneteltetéshez vagy folytatáshoz, amíg a wDNS+ be van kapcsolva."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri wDNS per mettere in pausa o riprendere mentre «Blocca più annunci» è attivo."
+            "value" : "Apri wDNS per mettere in pausa o riprendere mentre wDNS+ è attivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「もっと多くの広告をブロック」がオンのときに一時停止または再開するには、wDNSを開いてください。"
+            "value" : "wDNS+がオンのときに一時停止または再開するには、wDNSを開いてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘더 많은 광고 차단’이 켜져 있을 때 일시 정지하거나 재개하려면 wDNS를 여세요."
+            "value" : "wDNS+가 켜져 있을 때 일시 정지하거나 재개하려면 wDNS를 여세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz wDNS, aby wstrzymać lub wznowić ochronę, gdy włączona jest opcja „Blokuj więcej reklam”."
+            "value" : "Otwórz wDNS, aby wstrzymać lub wznowić ochronę, gdy włączony jest wDNS+."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o wDNS para pausar ou retomar enquanto \"Bloquear mais anúncios\" estiver ativado."
+            "value" : "Abra o wDNS para pausar ou retomar enquanto o wDNS+ estiver ativado."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschideți wDNS pentru a pune în pauză sau a relua cât timp „Blocați mai multe reclame” este activat."
+            "value" : "Deschideți wDNS pentru a pune în pauză sau a relua cât timp wDNS+ este activat."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте wDNS, чтобы приостановить или возобновить защиту, пока включён режим «Блокировать больше рекламы»."
+            "value" : "Откройте wDNS, чтобы приостановить или возобновить защиту, пока включён wDNS+."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Daha Fazla Reklam Engelle” açıkken duraklatmak veya sürdürmek için wDNS’yi açın."
+            "value" : "wDNS+ açıkken duraklatmak veya sürdürmek için wDNS’yi açın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启“拦截更多广告”时，请打开 wDNS 以暂停或恢复。"
+            "value" : "开启 wDNS+ 时，请打开 wDNS 以暂停或恢复。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟「封鎖更多廣告」時，請打開 wDNS 以暫停或繼續。"
+            "value" : "開啟 wDNS+ 時，請打開 wDNS 以暫停或繼續。"
           }
         }
       }
@@ -81960,112 +81748,6 @@
         }
       }
     },
-    "The paid version sees the full address, so it can block an ad without blocking the site." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإصدار المدفوع يرى العنوان الكامل، لذا يمكنه حظر الإعلان دون حظر الموقع."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die kostenpflichtige Version sieht die volle Adresse und kann eine Werbung blockieren, ohne die Website zu blockieren."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η έκδοση με συνδρομή βλέπει την πλήρη διεύθυνση, οπότε μπορεί να αποκλείσει μια διαφήμιση χωρίς να μπλοκάρει τον ιστότοπο."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La versión de pago ve la dirección completa, así que puede bloquear un anuncio sin bloquear el sitio."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نسخه پولی نشانی کامل را می‌بیند، پس می‌تواند تبلیغ را بدون مسدود کردن سایت ببندد."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La version payante voit l’adresse complète, elle peut donc bloquer une publicité sans bloquer le site."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A fizetős verzió a teljes címet látja, így úgy tud tiltani egy hirdetést, hogy az oldal megmarad."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La versione a pagamento vede l’indirizzo completo, quindi può bloccare un annuncio senza bloccare il sito."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有料版は完全なアドレスを見るため、サイトをブロックせずに広告だけをブロックできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "유료 버전은 전체 주소를 보므로 사이트는 유지한 채 광고만 차단할 수 있습니다."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wersja płatna widzi pełny adres, więc może zablokować reklamę bez blokowania strony."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A versão paga vê o endereço completo, então pode bloquear um anúncio sem bloquear o site."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versiunea cu plată vede adresa completă, așa că poate bloca o reclamă fără să blocheze site-ul."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Платная версия видит полный адрес, поэтому может заблокировать рекламу, не блокируя сам сайт."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ücretli sürüm tam adresi görür, bu yüzden siteyi engellemeden yalnızca reklamı engelleyebilir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "付费版可以看到完整网址，因此可以只拦截广告而不影响网站本身。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "付費版看得到完整網址，因此可以只封鎖廣告而不影響網站本身。"
-          }
-        }
-      }
-    },
     "The report never leaves this device." : {
       "localizations" : {
         "ar" : {
@@ -96060,6 +95742,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "wDNS 已停止封鎖"
+          }
+        }
+      }
+    },
+    "wDNS+ sees the full address, so it can block an ad without blocking the site." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرى wDNS+ العنوان الكامل، لذا يمكنه حظر الإعلان دون حظر الموقع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ sieht die volle Adresse und kann eine Werbung blockieren, ohne die Website zu blockieren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το wDNS+ βλέπει την πλήρη διεύθυνση, οπότε μπορεί να αποκλείσει μια διαφήμιση χωρίς να μπλοκάρει τον ιστότοπο."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ ve la dirección completa, así que puede bloquear un anuncio sin bloquear el sitio."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ نشانی کامل را می‌بیند، پس می‌تواند تبلیغ را بدون مسدود کردن سایت ببندد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ voit l’adresse complète et peut donc bloquer une publicité sans bloquer le site."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A wDNS+ a teljes címet látja, így úgy tud tiltani egy hirdetést, hogy az oldal megmarad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ vede l’indirizzo completo, quindi può bloccare un annuncio senza bloccare il sito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+は完全なアドレスを見るため、サイトをブロックせずに広告だけをブロックできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+는 전체 주소를 보므로 사이트는 유지한 채 광고만 차단할 수 있습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ widzi pełny adres, więc może zablokować reklamę bez blokowania strony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O wDNS+ vê o endereço completo, então pode bloquear um anúncio sem bloquear o site."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ vede adresa completă, așa că poate bloca o reclamă fără să blocheze site-ul."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ видит полный адрес, поэтому может заблокировать рекламу, не блокируя сам сайт."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ tam adresi görür, bu yüzden siteyi engellemeden yalnızca reklamı engelleyebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ 可以看到完整网址，因此可以只拦截广告而不影响网站本身。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wDNS+ 看得到完整網址，因此可以只封鎖廣告而不影響網站本身。"
           }
         }
       }

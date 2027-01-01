@@ -17,7 +17,7 @@ struct SettingsScreen: View {
             Section {
                 if Plan.hasFree {
                     NavigationLink { BlockingScreen() } label: {
-                        LabeledContent("Blocking", value: model.isLocalOnly ? String(localized: "Free") : Plan.shared.isAllowed ? String(localized: "Paid") : "")
+                        LabeledContent("Blocking", value: model.isLocalOnly ? String(localized: "Free") : Plan.shared.isAllowed ? "wDNS+" : "")
                     }
                 }
                 Picker("Pause Delay", selection: Binding(get: { model.settings.pauseDelay }, set: { model.setPauseDelay($0) })) {

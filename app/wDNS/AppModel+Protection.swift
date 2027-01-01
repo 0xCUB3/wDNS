@@ -89,7 +89,7 @@ extension AppModel {
         case .seePlans: showingPlan = true
         case .explainConflict:
             if #available(macOS 26.0, *) {
-                message = String(localized: "Lookups are going around wDNS. Turn off any other DNS app, or turn off custom DNS in your VPN app. If you need to keep it, choose Block More Ads in Settings and turn on Work with VPNs.")
+                message = String(localized: "Lookups are going around wDNS. Turn off any other DNS app, or turn off custom DNS in your VPN app. If you need to keep it, choose wDNS+ in Settings and turn on Work with VPNs.")
             } else {
                 message = String(localized: "Lookups are going around wDNS. Turn off any other DNS app, or turn off custom DNS in your VPN app.")
             }

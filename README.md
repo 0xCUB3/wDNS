@@ -2,7 +2,9 @@
 
 wDNS is an ad and tracker blocker which is open source and licensed under the AGPL-3.0. It runs on iPhone, iPad, and Mac and is built on a common core written in Rust. There are also some experimental builds for these platforms which you can build locally for use on Linux, Windows, and Android.
 
-The free version of wDNS (Block Ad Sites) provides ad and tracker blocking by performing DNS blocking on your device. The paid version (Block More Ads) additionally uses Apple's URL Filter as well as Private Information Retrieval via Apple's OHTTP relay to additionally block particular ad paths (for example site.example/ads) without having to replace your DNS or use a VPN.
+wDNS (the free version) is an ad and tracker blocker that works on your device by using local DNS filtering to block ads and trackers. wDNS+ additionally uses Apple's URL Filter and Private Information Retrieval via Apple's OHTTP relay to block specific ad paths (ie. site.example/ads) without having to replace your DNS or use a VPN.
+
+wDNS Everywhere is a separate, hosted DNS that you can use on your TV, router, game console, as well as on Android, Windows, and Linux. (This is currently in alpha.)
 
 The website for wDNS is https://wdns.app. The privacy statement is at https://wdns.app/privacy and the terms of use are at https://wdns.app/terms.
 
@@ -10,7 +12,7 @@ The website for wDNS is https://wdns.app. The privacy statement is at https://wd
 
 wDNS does not have accounts, ads, or analytics. It does not install a root certificate or otherwise attempt to decrypt your HTTPS connections on any platform.
 
-In the Block Ad Sites mode, all filtering is performed on your device and allowed DNS lookups are sent directly to the DNS resolver of your choice. In the Block More Ads mode, your device consults locally maintained lists of known ad site addresses. If an address may match a list entry, your device performs an encrypted Private Information Retrieval to check the match through Apple's OHTTP relay, which hides your IP address from the server and additionally ensures that neither Apple nor the server can read the contents of the lookup.
+In the free version of wDNS, all of the filtering is done on your device, and any DNS lookups that are allowed by the filtering are sent directly to the DNS provider of your choice. In wDNS+, your device will check against some prefilter lists that are stored on your device containing known ad URLs. If there is a potential match, your device will perform a Private Information Retrieval to check against the server, via Apple's OHTTP relay. Neither Apple nor the server will be able to see what you are checking for, and the server will never see your IP address.
 
 On iPhone and iPad, the free version of wDNS requests Apple's VPN permission in order to perform per-domain name filtering on your device (no VPN server is involved). The paid version of wDNS is not a VPN.
 

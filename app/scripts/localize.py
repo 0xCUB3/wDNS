@@ -25,7 +25,7 @@ GUIDE = "CONTRIBUTING.md"
 LANGUAGES = "de fr es pt-BR it ro ja ko zh-Hans zh-Hant ru pl hu el ar fa tr".split()
 
 # Never translated.
-NAMES = ["wDNS", "wBlock", "iCloud", "Safari", "VPN", "DNS"]
+NAMES = ["wDNS+", "wDNS", "wBlock", "iCloud", "Safari", "VPN", "DNS"]
 # Settings that other texts mention by name. A translation has to use the same words.
 QUOTED = ["Work with VPNs"]
 

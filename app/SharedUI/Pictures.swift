@@ -40,7 +40,7 @@ struct VersionExplainer: View {
                     }
                 )) {
                     ForEach(choices, id: \.self) { item in
-                        Text(label(for: item)).tag(item)
+                        label(for: item).tag(item)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -76,7 +76,7 @@ struct VersionExplainer: View {
                         .strikethrough(level != .off, color: Tone.green.color)
                         .foregroundStyle(level != .off ? .secondary : .primary)
                         .environment(\.layoutDirection, .leftToRight)
-                    Text("in Safari and many apps")
+                    Text("Across your device")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -160,11 +160,11 @@ struct VersionExplainer: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func label(for item: Level) -> LocalizedStringKey {
+    private func label(for item: Level) -> Text {
         switch item {
-        case .off: "Off"
-        case .free: "Free"
-        case .paid: "Paid"
+        case .off: Text("Off")
+        case .free: Text("Free")
+        case .paid: Text(verbatim: "wDNS+")
         }
     }
 
@@ -176,7 +176,7 @@ struct VersionExplainer: View {
             "The free version only sees the site’s name, so it blocks known ad sites."
         case .paid:
             Plan.hasFree
-                ? "The paid version sees the full address, so it can block an ad without blocking the site."
+                ? "wDNS+ sees the full address, so it can block an ad without blocking the site."
                 : "wDNS sees the full address, so it can block an ad without blocking the site."
         }
     }
@@ -191,7 +191,7 @@ struct VersionExplainer: View {
 
     private var vpnLabel: String {
         switch level {
-        case .off: Plan.hasFree ? String(localized: "Paid") : String(localized: "Included")
+        case .off: Plan.hasFree ? "wDNS+" : String(localized: "Included")
         case .free: String(localized: "Not with Free")
         case .paid: String(localized: "Works together")
         }
