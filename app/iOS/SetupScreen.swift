@@ -128,7 +128,7 @@ struct SetupScreen: View {
                             IconRow("eye.slash.fill", "There’s no VPN server. Your pages and passwords don’t go through it.")
                             IconRow("arrow.left.arrow.right", "It replaces any other VPN or Private Relay while it’s on.")
                         } else {
-                            IconRow("checkmark.shield.fill", "This isn’t a VPN. It works with Private Relay and most VPNs.")
+                            IconRow("checkmark.shield.fill", "This isn’t a VPN. It works with Private Relay and VPNs.")
                             IconRow("gearshape.fill", "If Settings opens to VPN & Device Management, there’s nothing to change. Just come back.")
                         }
                     }

@@ -36,7 +36,7 @@ struct LevelRows: View {
         ) { pick(false) }
         row(
             "Block More Ads",
-            detail: "Also blocks ads inside websites and works with Private Relay and most VPNs.",
+            detail: "Also blocks ads inside websites and works with Private Relay and VPNs.",
             price: price,
             on: enhanced == true
         ) { pick(true) }

@@ -16958,108 +16958,108 @@
         }
       }
     },
-    "Also blocks ads inside websites and works with Private Relay and most VPNs." : {
+    "Also blocks ads inside websites and works with Private Relay and VPNs." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحظر أيضًا الإعلانات داخل المواقع ويعمل مع إخفاء العنوان ومعظم شبكات VPN."
+            "value" : "يحظر أيضًا الإعلانات داخل المواقع ويعمل مع إخفاء العنوان وشبكات VPN."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blockiert auch Werbung innerhalb von Websites und funktioniert mit Privat-Relay und den meisten VPNs."
+            "value" : "Blockiert auch Werbung innerhalb von Websites und funktioniert mit Privat-Relay und VPNs."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αποκλείει επίσης διαφημίσεις μέσα σε ιστότοπους και λειτουργεί με την Ιδιωτική αναμετάδοση και τα περισσότερα VPN."
+            "value" : "Αποκλείει επίσης διαφημίσεις μέσα σε ιστότοπους και λειτουργεί με την Ιδιωτική αναμετάδοση και VPN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También bloquea anuncios dentro de los sitios web y funciona con Relay privado y la mayoría de las VPN."
+            "value" : "También bloquea anuncios dentro de los sitios web y funciona con Relay privado y VPN."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تبلیغات داخل وب‌سایت‌ها را هم مسدود می‌کند و با رله خصوصی و بیشتر VPNها کار می‌کند."
+            "value" : "تبلیغات داخل وب‌سایت‌ها را هم مسدود می‌کند و با رله خصوصی و VPNها کار می‌کند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bloque aussi les publicités dans les sites web et fonctionne avec le Relais privé et la plupart des VPN."
+            "value" : "Bloque aussi les publicités dans les sites web et fonctionne avec le Relais privé et les VPN."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A weboldalakon belüli hirdetéseket is tiltja, és működik a Privát átjátszóval és a legtöbb VPN-nel."
+            "value" : "A weboldalakon belüli hirdetéseket is tiltja, és működik a Privát átjátszóval és VPN-ekkel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blocca anche la pubblicità dentro i siti web e funziona con Relay privato e la maggior parte delle VPN."
+            "value" : "Blocca anche la pubblicità dentro i siti web e funziona con Relay privato e VPN."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Webサイト内の広告もブロックし、プライベートリレーやほとんどのVPNと一緒に使えます。"
+            "value" : "Webサイト内の広告もブロックし、プライベートリレーやVPNと一緒に使えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "웹사이트 안의 광고도 차단하며 비공개 릴레이 및 대부분의 VPN과 함께 작동합니다."
+            "value" : "웹사이트 안의 광고도 차단하며 비공개 릴레이 및 VPN과 함께 작동합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blokuje też reklamy wewnątrz witryn i działa z Przekazywaniem prywatnym oraz większością VPN-ów."
+            "value" : "Blokuje też reklamy wewnątrz witryn i działa z Przekazywaniem prywatnym oraz VPN-ami."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também bloqueia anúncios dentro dos sites e funciona com a Retransmissão Privada e a maioria das VPNs."
+            "value" : "Também bloqueia anúncios dentro dos sites e funciona com a Retransmissão Privada e VPNs."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blochează și reclamele din interiorul site-urilor și funcționează cu Releu privat și majoritatea VPN-urilor."
+            "value" : "Blochează și reclamele din interiorul site-urilor și funcționează cu Releu privat și VPN-uri."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Также блокирует рекламу внутри сайтов и работает с Частным узлом и большинством VPN."
+            "value" : "Также блокирует рекламу внутри сайтов и работает с Частным узлом и VPN."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web sitelerinin içindeki reklamları da engeller; Özel Geçiş ve çoğu VPN ile birlikte çalışır."
+            "value" : "Web sitelerinin içindeki reklamları da engeller; Özel Geçiş ve VPN’lerle birlikte çalışır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还能拦截网站内的广告，并可与专用代理和大多数 VPN 一起使用。"
+            "value" : "还能拦截网站内的广告，并可与专用代理和 VPN 一起使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "也能封鎖網站內的廣告，並可與私密轉送和大多數 VPN 一起使用。"
+            "value" : "也能封鎖網站內的廣告，並可與私密轉送和 VPN 一起使用。"
           }
         }
       }
@@ -67644,108 +67644,108 @@
         }
       }
     },
-    "Private Relay and most VPNs" : {
+    "Private Relay and VPNs" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إخفاء العنوان ومعظم شبكات VPN"
+            "value" : "إخفاء العنوان وشبكات VPN"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privat-Relay und die meisten VPNs"
+            "value" : "Privat-Relay und VPNs"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ιδιωτική αναμετάδοση και τα περισσότερα VPN"
+            "value" : "Ιδιωτική αναμετάδοση και VPN"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relay privado y la mayoría de las VPN"
+            "value" : "Relay privado y VPN"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رله خصوصی و بیشتر VPNها"
+            "value" : "رله خصوصی و VPNها"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relais privé et plupart des VPN"
+            "value" : "Relais privé et VPN"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privát átjátszó és a legtöbb VPN"
+            "value" : "Privát átjátszó és VPN-ek"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relay privato e gran parte delle VPN"
+            "value" : "Relay privato e VPN"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プライベートリレーとほとんどのVPN"
+            "value" : "プライベートリレーとVPN"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비공개 릴레이 및 대부분의 VPN"
+            "value" : "비공개 릴레이 및 VPN"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przekazywanie prywatne i większość VPN-ów"
+            "value" : "Przekazywanie prywatne i VPN-y"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retransmissão Privada e maioria das VPNs"
+            "value" : "Retransmissão Privada e VPNs"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Releu privat și majoritatea VPN-urilor"
+            "value" : "Releu privat și VPN-uri"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Частный узел и большинство VPN"
+            "value" : "Частный узел и VPN"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Özel Geçiş ve çoğu VPN"
+            "value" : "Özel Geçiş ve VPN’ler"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "专用代理和大多数 VPN"
+            "value" : "专用代理和 VPN"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私密轉送和大多數 VPN"
+            "value" : "私密轉送和 VPN"
           }
         }
       }
@@ -84292,108 +84292,108 @@
         }
       }
     },
-    "This isn’t a VPN. It works with Private Relay and most VPNs." : {
+    "This isn’t a VPN. It works with Private Relay and VPNs." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هذا ليس VPN. يعمل مع إخفاء العنوان ومعظم شبكات VPN."
+            "value" : "هذا ليس VPN. يعمل مع إخفاء العنوان وشبكات VPN."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ist kein VPN. Es funktioniert mit Privat-Relay und den meisten VPNs."
+            "value" : "Das ist kein VPN. Es funktioniert mit Privat-Relay und VPNs."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτό δεν είναι VPN. Λειτουργεί με την Ιδιωτική αναμετάδοση και τα περισσότερα VPN."
+            "value" : "Αυτό δεν είναι VPN. Λειτουργεί με την Ιδιωτική αναμετάδοση και VPN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto no es una VPN. Funciona con Relay privado y la mayoría de las VPN."
+            "value" : "Esto no es una VPN. Funciona con Relay privado y VPN."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این VPN نیست. با رله خصوصی و بیشتر VPNها کار می‌کند."
+            "value" : "این VPN نیست. با رله خصوصی و VPNها کار می‌کند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n’est pas un VPN. Fonctionne avec le Relais privé et la plupart des VPN."
+            "value" : "Ce n’est pas un VPN. Fonctionne avec le Relais privé et les VPN."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ez nem VPN. Működik a Privát átjátszóval és a legtöbb VPN-nel."
+            "value" : "Ez nem VPN. Működik a Privát átjátszóval és VPN-ekkel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è una VPN. Funziona con Relay privato e la maggior parte delle VPN."
+            "value" : "Non è una VPN. Funziona con Relay privato e VPN."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これはVPNではありません。プライベートリレーやほとんどのVPNと併用できます。"
+            "value" : "これはVPNではありません。プライベートリレーやVPNと併用できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이것은 VPN이 아닙니다. 비공개 릴레이 및 대부분의 VPN과 함께 작동합니다."
+            "value" : "이것은 VPN이 아닙니다. 비공개 릴레이 및 VPN과 함께 작동합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To nie jest VPN. Działa z Przekazywaniem prywatnym i większością VPN-ów."
+            "value" : "To nie jest VPN. Działa z Przekazywaniem prywatnym i VPN-ami."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isto não é uma VPN. Funciona com a Retransmissão Privada e a maioria das VPNs."
+            "value" : "Isto não é uma VPN. Funciona com a Retransmissão Privada e VPNs."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acesta nu este un VPN. Funcționează cu Releu privat și cu majoritatea VPN-urilor."
+            "value" : "Acesta nu este un VPN. Funcționează cu Releu privat și VPN-uri."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это не VPN. Работает с Частным узлом и большинством VPN."
+            "value" : "Это не VPN. Работает с Частным узлом и VPN."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bir VPN değil. Özel Geçiş ve çoğu VPN ile çalışır."
+            "value" : "Bu bir VPN değil. Özel Geçiş ve VPN’lerle çalışır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这不是 VPN。它可与专用代理和大多数 VPN 一起使用。"
+            "value" : "这不是 VPN。它可与专用代理和 VPN 一起使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這不是 VPN。它可與私密轉送和大多數 VPN 一起使用。"
+            "value" : "這不是 VPN。它可與私密轉送和 VPN 一起使用。"
           }
         }
       }

@@ -124,7 +124,7 @@ struct VersionExplainer: View {
             if showVPNRow {
                 Divider().padding(.leading, inCard ? 16 : 0)
                 HStack(spacing: 10) {
-                    Text("Private Relay and most VPNs")
+                    Text("Private Relay and VPNs")
                         .font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
